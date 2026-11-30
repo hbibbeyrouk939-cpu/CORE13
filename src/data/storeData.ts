@@ -30,7 +30,7 @@ export interface ProductArtDirection {
   visualScale: number;
   visualOffset: { x: number; y: number };
   shadowStyle: 'soft' | 'grounded' | 'none';
-  surfaceTone: 'dark-flagship' | 'light-precision' | 'warm-biscuit' | 'dark-grid' | 'light-sky' | 'cobalt-measure';
+  surfaceTone: 'dark-flagship' | 'sky-crimson' | 'light-precision' | 'warm-biscuit' | 'dark-grid' | 'light-sky' | 'cobalt-measure';
   accentLineHex: string;
   stageTag: Record<Lang, string>;
 }
@@ -113,8 +113,8 @@ export const PRODUCTS: Product[] = [
     category: 'protein',
     goals: ['muscle', 'recovery'],
     priceMru: 2050,
-    accentHex: '#B91C1C',
-    themeVariant: 'dark',
+    accentHex: '#DC2626',
+    themeVariant: 'editorial',
     stageMetric: '76',
     image: '/images/whey-large-76.webp',
     lifestyleImage: '/images/lifestyle-whey-large.webp',
@@ -128,13 +128,13 @@ export const PRODUCTS: Product[] = [
       targetLifestylePath: '/images/products/lifestyle/lifestyle-whey-large.webp',
     },
     artDirection: {
-      stageBackground: 'linear-gradient(148deg, #101A33 0%, #060D1F 54%, #261018 100%)',
+      stageBackground: 'linear-gradient(148deg, #BAE6FD 0%, #E0F2FE 52%, #FEE2E2 100%)',
       glowType: 'beam',
       decorativeElement: 'beam',
       visualScale: 1,
       visualOffset: { x: 0, y: 0 },
       shadowStyle: 'grounded',
-      surfaceTone: 'dark-flagship',
+      surfaceTone: 'sky-crimson',
       accentLineHex: '#DC2626',
       stageTag: { ar: '76 حصة • حجم اقتصادي', fr: '76 doses • Grand format' },
     },

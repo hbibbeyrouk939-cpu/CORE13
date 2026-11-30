@@ -1,4 +1,4 @@
-import type { Transition, Variants } from 'framer-motion';
+import type { TargetAndTransition, Transition, Variants } from 'framer-motion';
 
 /**
  * CORE Storefront — Unified Motion Hierarchy & Timing Tokens
@@ -125,7 +125,7 @@ export function staggerChildren(
  * Gentle slow floating motion for studio product cutouts (restored per owner request).
  * Respects prefers-reduced-motion: completely static when reduced is true.
  */
-export function productFloat(reduced: boolean) {
+export function productFloat(reduced: boolean): TargetAndTransition {
   if (reduced) {
     return { y: 0 };
   }
