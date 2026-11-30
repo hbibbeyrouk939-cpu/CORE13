@@ -280,7 +280,7 @@ export const ProductStageModal: React.FC<ProductStageModalProps> = ({
                 </div>
 
                 {/* Short Crossfade Image Stage (Verified dimensions: cutout natural / lifestyle 563x1000) */}
-                <div className="relative z-10 my-3 sm:my-5 flex h-40 sm:h-52 md:h-64 w-full items-center justify-center">
+                <div className="relative z-10 my-3 sm:my-5 flex h-40 sm:h-52 md:h-64 w-full items-center justify-center overflow-hidden">
                   <AnimatePresence mode="wait" initial={false}>
                     {imageMode === 'studio' ? (
                       <motion.div
@@ -306,8 +306,8 @@ export const ProductStageModal: React.FC<ProductStageModalProps> = ({
                           loading="lazy"
                           decoding="async"
                           fallbackLabel={activeProduct.name[lang]}
-                          containerClassName="h-full w-full flex items-center justify-center"
-                          className="max-h-36 sm:max-h-48 md:max-h-60 w-auto object-contain"
+                          containerClassName="h-full w-full max-h-36 sm:max-h-48 md:max-h-60 flex items-center justify-center"
+                          className="h-full max-h-full max-w-full w-auto object-contain"
                         />
                       </motion.div>
                     ) : (

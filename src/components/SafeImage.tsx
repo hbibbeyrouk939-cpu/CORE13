@@ -68,7 +68,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     imgStyle.maxWidth = `min(100%, ${maxDisplayWidth}px)`;
   }
   if (typeof maxDisplayHeight === 'number') {
-    imgStyle.maxHeight = `${maxDisplayHeight}px`;
+    imgStyle.maxHeight = `min(100%, ${maxDisplayHeight}px)`;
   }
   if (objectPosition) {
     imgStyle.objectPosition = objectPosition;
@@ -101,7 +101,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   }
 
   return (
-    <div className={`relative ${containerClassName || 'h-full w-full flex items-center justify-center'}`}>
+    <div className={`relative overflow-hidden min-h-0 min-w-0 ${containerClassName || 'h-full w-full flex items-center justify-center'}`}>
       {!loaded && (
         <div
           aria-hidden="true"

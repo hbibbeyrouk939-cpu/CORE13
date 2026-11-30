@@ -317,8 +317,8 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
             decoding="async"
             darkSkeleton={isDarkSurface}
             fallbackLabel={product.name[lang]}
-            containerClassName="h-full w-full flex items-center justify-center"
-            className={`${imageHeightClass} w-auto object-contain`}
+            containerClassName={`h-full w-full ${imageHeightClass} flex items-center justify-center`}
+            className="h-full max-h-full max-w-full w-auto object-contain"
           />
         </motion.div>
       </button>

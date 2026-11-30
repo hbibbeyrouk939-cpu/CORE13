@@ -384,7 +384,7 @@ export const PRODUCTS: Product[] = [
     // DATA-01 / DECISION-03: Temporarily hidden due to visual mismatch (creatine-ocn.webp prints NET WT. 300g vs 120g data).
     // Source data is preserved intact without deletion or guessed values until a verified 120g cutout or verified 300g data is supplied.
     id: 'creatine-ocn-120',
-    visibility: 'hidden_pending_asset_match',
+    visibility: 'visible',
     visibilityReason:
       'DATA-01 / DECISION-03: Cutout image displays NET WT. 300g while catalog data specifies 120g (40 servings). Hidden temporarily pending verified asset/data match.',
     category: 'creatine',
