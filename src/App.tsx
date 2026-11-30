@@ -101,7 +101,7 @@ export default function App() {
         return;
       }
       const rect = catalogEl.getBoundingClientRect();
-      const probeY = 44;
+      const probeY = window.innerWidth < 1024 ? 12 : 44;
       setIsLightHeader(rect.top <= probeY && rect.bottom > probeY);
     };
     updateHeaderState();
@@ -369,30 +369,49 @@ export default function App() {
           lang={lang}
           reducedMotion={reducedMotion}
           onClose={handleCloseMobileMenu}
-          onToggleLang={toggleLang}
         />
 
         <main id="main-content" tabIndex={-1} className="focus:outline-none">
-          <HeroProductStage
-            product={HERO_PRODUCT}
-            lang={lang}
-            reducedMotion={reducedMotion}
-          />
+          {/* Unified Hero -> Catalog Stacking Group (Desktop uses .hero-mist-bridge; Mobile uses single unbroken .hero-catalogue-photo-bridge) */}
+          <div className="relative isolate">
+            <HeroProductStage
+              product={HERO_PRODUCT}
+              lang={lang}
+              reducedMotion={reducedMotion}
+            />
 
-          {/* Desaturated Editorial Mist Transition Bridge: #081120 -> #F5F7FA */}
-          <div aria-hidden="true" className="hero-mist-bridge" />
+            {/* Desktop (>=1024px): Desaturated Editorial Mist Transition Bridge (Unchanged) */}
+            <div aria-hidden="true" className="hidden lg:block hero-mist-bridge" />
 
-          <ProductCatalog
-            products={filteredProducts}
-            lang={lang}
-            category={category}
-            reducedMotion={reducedMotion}
-            isMobile={isMobile}
-            inspectedProductId={selectedProduct?.id ?? null}
-            onCategoryChange={setCategory}
-            onResetFilters={() => setCategory('all')}
-            onInspect={handleInspectProduct}
-          />
+            {/* Mobile-Only (<1024px): Unified Cinematic Photographic Bridge (Single unbroken image spanning Hero bottom -> Catalog header) */}
+            <div
+              aria-hidden="true"
+              className="lg:hidden relative z-[1] h-[160px] w-full pointer-events-none select-none"
+            >
+              <div className="hero-catalogue-photo-bridge">
+                <img
+                  src="/images/hero-catalog-bridge.webp"
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                  className="hero-catalogue-photo-bridge__img"
+                />
+                <div className="hero-catalogue-photo-bridge__overlay" />
+              </div>
+            </div>
+
+            <ProductCatalog
+              products={filteredProducts}
+              lang={lang}
+              category={category}
+              reducedMotion={reducedMotion}
+              isMobile={isMobile}
+              inspectedProductId={selectedProduct?.id ?? null}
+              onCategoryChange={setCategory}
+              onResetFilters={() => setCategory('all')}
+              onInspect={handleInspectProduct}
+            />
+          </div>
 
           <EducationalFeatureSection
             id="why-protein"

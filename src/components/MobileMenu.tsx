@@ -1,32 +1,31 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles, Store, Truck, X, Zap } from 'lucide-react';
 import { BRAND_LINKS, COPY, Lang } from '../data/storeData';
-import { EASE_EDITORIAL } from '../motion/MotionPresets';
-import { CoreLogo, WhatsAppIcon } from './BrandAssets';
+import { EASE_EDITORIAL, MOTION_TRANSITIONS } from '../motion/MotionPresets';
+import { CoreLogo, SnapchatIcon, WhatsAppIcon } from './BrandAssets';
 
 interface MobileMenuProps {
   open: boolean;
   lang: Lang;
   reducedMotion: boolean;
   onClose: () => void;
-  onToggleLang: () => void;
+  onToggleLang?: () => void;
 }
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function unlockMenuScroll() {
+  document.body.style.removeProperty('overflow');
+  document.documentElement.style.removeProperty('overflow');
+}
 
 export const MobileMenu: React.FC<MobileMenuProps> = ({
   open,
   lang,
   reducedMotion,
   onClose,
-  onToggleLang,
 }) => {
   const t = COPY[lang];
-  const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -34,154 +33,169 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   }, [onClose]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      unlockMenuScroll();
+      return;
+    }
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 40);
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus({ preventScroll: true });
+    }, 30);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         onCloseRef.current();
-        return;
-      }
-
-      if (e.key === 'Tab' && drawerRef.current) {
-        const focusables = Array.from(
-          drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-        ).filter((el) => el.offsetParent !== null && !el.hasAttribute('aria-hidden'));
-        if (focusables.length === 0) {
-          e.preventDefault();
-          return;
-        }
-
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement as HTMLElement | null;
-
-        if (!active || !drawerRef.current.contains(active)) {
-          e.preventDefault();
-          first.focus();
-          return;
-        }
-
-        if (e.shiftKey && active === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && active === last) {
-          e.preventDefault();
-          first.focus();
-        }
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
-
     return () => {
       window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
+      unlockMenuScroll();
       window.removeEventListener('keydown', onKeyDown);
-      previousFocusRef.current?.focus();
     };
   }, [open]);
 
-  const links = [
-    { href: '#catalog', label: t.nav.catalog },
-    { href: '#why-protein', label: t.nav.whyProtein },
-    { href: '#why-creatine', label: t.nav.whyCreatine },
-    { href: '#trust-delivery', label: t.nav.delivery },
-  ];
+  const navItems = [
+    { href: '#catalog', label: t.nav.catalog, Icon: Store },
+    { href: '#why-protein', label: t.nav.whyProtein, Icon: Sparkles },
+    { href: '#why-creatine', label: t.nav.whyCreatine, Icon: Zap },
+    { href: '#trust-delivery', label: t.nav.delivery, Icon: Truck },
+  ] as const;
+
+  const isRtl = lang === 'ar';
+  const slideX = isRtl ? '-100%' : '100%';
+  const DirectionalChevron = isRtl ? ChevronLeft : ChevronRight;
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={unlockMenuScroll}>
       {open && (
         <motion.div
-          id="mobile-navigation-drawer"
+          key="mobile-glass-menu"
           role="dialog"
           aria-modal="true"
           aria-label={t.nav.ariaLabel}
-          initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+          initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reducedMotion ? 0.01 : 0.2 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={reducedMotion ? MOTION_TRANSITIONS.instant : { duration: 0.2 }}
           onClick={() => onCloseRef.current()}
-          className="fixed inset-0 z-50 bg-[#060D1F]/80 backdrop-blur-md md:hidden flex justify-end"
+          className="fixed inset-0 z-50 md:hidden bg-[#040915]/55 backdrop-blur-md flex justify-end"
         >
-          <motion.div
-            ref={drawerRef}
+          <motion.aside
+            id="mobile-navigation-drawer"
             onClick={(e) => e.stopPropagation()}
-            initial={
-              reducedMotion
-                ? { opacity: 1, x: 0 }
-                : { x: lang === 'ar' ? '-100%' : '100%', opacity: 1 }
-            }
+            initial={reducedMotion ? false : { x: slideX, opacity: 0.7 }}
             animate={{ x: 0, opacity: 1 }}
-            exit={
-              reducedMotion
-                ? { opacity: 0 }
-                : { x: lang === 'ar' ? '-100%' : '100%', opacity: 1 }
-            }
+            exit={reducedMotion ? { opacity: 0 } : { x: slideX, opacity: 0.6 }}
             transition={
               reducedMotion
-                ? { duration: 0.01 }
-                : { duration: 0.28, ease: EASE_EDITORIAL }
+                ? MOTION_TRANSITIONS.instant
+                : { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }
             }
-            className="w-[min(88vw,320px)] h-full bg-[#0B132B] border-s border-white/10 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col justify-between text-white shadow-2xl overflow-y-auto overscroll-contain"
+            className="core-glass-shell relative h-full w-[82vw] max-w-[330px] border-s border-white/15 px-5 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col justify-between overflow-y-auto"
           >
-            <div className="space-y-6">
-              <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <CoreLogo className="h-6" color="white" decorative />
+            {/* Soft top ambient glass reflection */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-50"
+              style={{
+                background:
+                  'radial-gradient(ellipse 85% 65% at 50% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 100%)',
+              }}
+            />
+
+            <div className="relative z-10 space-y-6">
+              {/* Top Brand + Frosted Close Button */}
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+                <a
+                  href="#top"
+                  onClick={() => onCloseRef.current()}
+                  aria-label={t.nav.homeLabel}
+                  className="inline-flex items-center min-h-[44px] touch-manipulation"
+                >
+                  <CoreLogo className="h-6" color="white" decorative />
+                </a>
+
                 <button
                   ref={closeBtnRef}
                   type="button"
                   onClick={() => onCloseRef.current()}
                   aria-label={t.nav.closeMenu}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white hover:text-[#0B132B] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B132B]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sky-200/20 bg-white/[0.08] text-sky-200 hover:bg-white/[0.16] active:scale-95 transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <nav aria-label={t.nav.ariaLabel} className="flex flex-col gap-1.5">
-                {links.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
+              {/* Dynamic Translucent Frosted Navigation Tiles */}
+              <nav aria-label={t.nav.ariaLabel} className="space-y-2.5">
+                {navItems.map(({ href, label, Icon }, idx) => (
+                  <motion.a
+                    key={href}
+                    href={href}
                     onClick={() => onCloseRef.current()}
-                    className="min-h-[48px] flex items-center rounded-2xl px-4 text-base font-bold text-white/90 hover:bg-white/10 hover:text-white transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B132B]"
+                    initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={
+                      reducedMotion
+                        ? MOTION_TRANSITIONS.instant
+                        : { duration: 0.34, delay: 0.05 + idx * 0.055, ease: EASE_EDITORIAL }
+                    }
+                    className="core-glass-tile group flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-sm font-bold text-sky-100 hover:bg-white/[0.12] hover:border-sky-300/35 active:scale-[0.98] transition-all duration-150 touch-manipulation"
                   >
-                    {item.label}
-                  </a>
+                    <span className="inline-flex items-center gap-3 min-w-0">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/15 border border-sky-300/25 text-sky-300 group-hover:bg-sky-400/25 transition-colors">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="truncate">{label}</span>
+                    </span>
+                    <DirectionalChevron
+                      className="h-4 w-4 shrink-0 text-sky-300/55 group-hover:text-sky-200 transition-colors"
+                      aria-hidden="true"
+                    />
+                  </motion.a>
                 ))}
               </nav>
             </div>
 
-            <div className="space-y-3 border-t border-white/10 pt-5 mt-6">
+            {/* Bottom Social Dock: Professional Centered WhatsApp & Snapchat Icons Only */}
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={
+                reducedMotion
+                  ? MOTION_TRANSITIONS.instant
+                  : { duration: 0.36, delay: 0.24, ease: EASE_EDITORIAL }
+              }
+              className="relative z-10 pt-5 mt-6 border-t border-white/10 flex items-center justify-center gap-5"
+            >
               <a
                 href={BRAND_LINKS.whatsappBase}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => onCloseRef.current()}
-                className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-bold text-[#060D1F] hover:bg-emerald-400 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B132B]"
+                aria-label={t.footer.whatsappLabel}
+                title={t.footer.whatsappLabel}
+                className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/35 bg-emerald-500/15 backdrop-blur-md text-emerald-400 shadow-[0_8px_22px_rgba(16,185,129,0.16)] hover:bg-emerald-500 hover:text-[#050D20] hover:scale-105 active:scale-95 transition-all duration-200 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
               >
-                <WhatsAppIcon className="h-5 w-5 shrink-0" />
-                <span>{t.nav.whatsapp}</span>
+                <WhatsAppIcon className="h-7 w-7" />
               </a>
-              <button
-                type="button"
-                onClick={() => {
-                  onToggleLang();
-                  onCloseRef.current();
-                }}
-                className="min-h-[44px] w-full rounded-full border border-white/20 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/15 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B132B]"
+
+              <a
+                href={BRAND_LINKS.snapchatUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.footer.snapchatLabel}
+                title={t.footer.snapchatLabel}
+                className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-[#FFFC00]/35 bg-[#FFFC00]/15 backdrop-blur-md text-[#FFFC00] shadow-[0_8px_22px_rgba(255,252,0,0.12)] hover:bg-[#FFFC00] hover:text-[#050D20] hover:scale-105 active:scale-95 transition-all duration-200 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
               >
-                {t.footer.switchLang}
-              </button>
-            </div>
-          </motion.div>
+                <SnapchatIcon className="h-7 w-7" />
+              </a>
+            </motion.div>
+          </motion.aside>
         </motion.div>
       )}
     </AnimatePresence>

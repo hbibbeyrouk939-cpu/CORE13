@@ -123,7 +123,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-[#081120] text-white pt-0 pb-[44px] lg:pt-28 lg:pb-[44px]"
+      className="relative lg:overflow-hidden bg-[#060D1A] lg:bg-[#081120] text-white pt-0 pb-6 lg:pt-28 lg:pb-[44px]"
     >
       {/* L1 Ambient Navy/Blue Radial Lighting */}
       <motion.div
@@ -192,7 +192,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
         />
       </motion.div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="relative z-[2] mx-auto max-w-6xl px-4 sm:px-6">
         {/* Mobile Full-Bleed Seamless Hero Visual — Top Color Gradient beneath Glass Header + Bottom Melt */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, scale: 1.02 }}
@@ -218,7 +218,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, #081120 0%, rgba(11,27,58,0.72) 18%, rgba(23,63,120,0.22) 38%, rgba(11,27,58,0.18) 56%, rgba(8,17,32,0.76) 84%, #081120 100%)',
+                'linear-gradient(180deg, #060D1A 0%, rgba(11,27,58,0.70) 18%, rgba(23,63,120,0.20) 38%, rgba(11,27,58,0.16) 56%, rgba(6,13,26,0.78) 84%, #060D1A 100%)',
             }}
           />
         </motion.div>
