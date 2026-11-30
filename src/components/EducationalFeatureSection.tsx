@@ -57,10 +57,6 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
       ? '270deg'
       : '90deg';
 
-  // Cinematic vertical gradient for Protein (top cool white -> ice blue -> steel -> royal -> deep navy at red line -> #050D20)
-  const proteinCinematicGradient =
-    'linear-gradient(180deg, #F7F6F2 0%, #FFFFFF 6%, #EAF3FF 16%, #BBD8FF 30%, #6598D8 46%, #173F78 64%, #0B1B3A 82%, #050D20 100%)';
-
   const desktopBackdropInitial = disableDesktopVisualMotion
     ? false
     : isProtein
@@ -95,7 +91,9 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
     <section
       id={id}
       className={`scroll-mt-20 relative overflow-hidden bg-[#050D20] text-white ${
-        isProtein ? 'pt-0 pb-14 sm:pb-16 lg:pt-28 lg:pb-24' : 'pt-12 pb-0 sm:pt-16 lg:pt-24'
+        isProtein
+          ? 'pt-0 pb-14 sm:pb-16 lg:pt-28 lg:pb-24'
+          : 'pt-6 pb-14 sm:pt-10 sm:pb-16 lg:pt-24 lg:pb-24'
       }`}
     >
       {/* Desktop Top Cinematic Gradient Band for Protein (seamless entry from Off-White Catalog) */}
@@ -110,7 +108,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
         />
       )}
 
-      {/* Subtle ambient texture strictly in deep-navy zone */}
+      {/* Subtle ambient texture */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20"
@@ -121,6 +119,51 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
           className="hidden lg:block pointer-events-none absolute inset-y-0 end-0 w-[46%] stage-grid-pattern opacity-25"
         />
       )}
+
+      {/* Mobile Full-Height Continuous Athlete Backdrop — Lower half continues cleanly behind text */}
+      <div
+        aria-hidden="true"
+        className="lg:hidden pointer-events-none absolute inset-x-0 top-0 h-[820px] sm:h-[900px] overflow-hidden"
+      >
+        <SafeImage
+          src={imageSrc}
+          alt=""
+          ariaHidden
+          width={667}
+          height={1000}
+          loading="lazy"
+          decoding="async"
+          hideSkeleton
+          darkSkeleton
+          containerClassName="h-full w-full"
+          className={`h-full w-full object-cover ${
+            isProtein ? 'object-[50%_6%] opacity-90' : 'object-[50%_8%] opacity-95'
+          } ${photoGradeClass}`}
+        />
+
+        {isProtein ? (
+          /* Protein Mobile Overlay:
+             Upper cinematic white->ice->royal->navy gradient up to red line (~44%),
+             then translucent navy veil so lower body stays subtly visible behind readable text */
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, #F7F6F2 0%, rgba(255,255,255,0.90) 4%, rgba(234,243,255,0.74) 11%, rgba(187,216,255,0.46) 20%, rgba(101,152,216,0.28) 30%, rgba(23,63,120,0.44) 40%, rgba(11,27,58,0.68) 49%, rgba(5,13,32,0.74) 68%, rgba(5,13,32,0.92) 86%, #050D20 100%)',
+            }}
+          />
+        ) : (
+          /* Creatine Mobile Overlay:
+             Leverages natural black studio background so full silhouette & lower half shine cleanly behind text */
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, #050D20 0%, rgba(5,13,32,0.16) 12%, rgba(5,13,32,0.14) 42%, rgba(5,13,32,0.46) 64%, rgba(5,13,32,0.78) 84%, #050D20 100%)',
+            }}
+          />
+        )}
+      </div>
 
       {/* Desktop Atmospheric Campaign Scene */}
       <motion.div
@@ -169,83 +212,11 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
         />
       </motion.div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Mobile Full-Bleed Cinematic Athlete Visual */}
-        <div
-          className={`lg:hidden relative -mx-4 sm:-mx-6 mb-5 overflow-hidden ${
-            isProtein ? 'h-[400px] sm:h-[460px]' : '-mt-4 h-[350px] sm:h-[420px]'
-          }`}
-          style={isProtein ? { background: proteinCinematicGradient } : undefined}
-        >
-          <SafeImage
-            src={imageSrc}
-            alt=""
-            ariaHidden
-            width={667}
-            height={1000}
-            loading="lazy"
-            decoding="async"
-            hideSkeleton
-            darkSkeleton
-            containerClassName="h-full w-full"
-            className={`h-full w-full object-cover ${
-              isProtein ? 'object-[50%_18%] opacity-90' : 'object-[50%_14%]'
-            } ${photoGradeClass}`}
-          />
-
-          {isProtein ? (
-            <>
-              {/* Cinematic Vertical Gradient Overlay on Protein Mobile:
-                  Cool White -> Ice Blue -> Royal Blue -> Deep Navy right at the Red Line */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(180deg, #F7F6F2 0%, rgba(255,255,255,0.92) 7%, rgba(234,243,255,0.78) 18%, rgba(187,216,255,0.52) 32%, rgba(101,152,216,0.34) 48%, rgba(23,63,120,0.55) 66%, rgba(11,27,58,0.88) 82%, #050D20 96%)',
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 75% 70% at 50% 38%, rgba(56, 189, 248, 0.22) 0%, rgba(5, 13, 32, 0.36) 66%, #050D20 100%)',
-                }}
-              />
-              <div
-                className="absolute inset-x-0 top-0 h-20"
-                style={{
-                  background: `linear-gradient(180deg, ${baseHex} 0%, transparent 100%)`,
-                }}
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: `linear-gradient(180deg, transparent 0%, rgba(5,13,32,0.22) 55%, ${baseHex} 98%)`,
-                }}
-              />
-            </>
-          )}
-
-          {/* Reference Index & Red/Sky Line Anchor */}
-          <div className="absolute bottom-3.5 inset-x-4 sm:inset-x-6 flex items-center gap-2.5" dir="ltr">
-            <span
-              className={`font-display text-xs font-bold tracking-[0.22em] uppercase ${accentTextClass}`}
-            >
-              {indexLabel}
-            </span>
-            <span
-              aria-hidden="true"
-              className="h-[2px] flex-1 max-w-[72px]"
-              style={{
-                background: `linear-gradient(90deg, ${accentColor} 0%, transparent 100%)`,
-              }}
-            />
-          </div>
-        </div>
-
+      <div
+        className={`relative z-10 mx-auto max-w-6xl px-4 sm:px-6 ${
+          isProtein ? 'pt-[340px] sm:pt-[400px] lg:pt-0' : 'pt-[300px] sm:pt-[360px] lg:pt-0'
+        }`}
+      >
         <div
           className={`grid grid-cols-1 lg:grid-cols-12 gap-8 ${
             isProtein ? '' : 'lg:justify-items-end'
@@ -260,7 +231,8 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
             className={`lg:col-span-7 space-y-5 sm:space-y-6 ${isProtein ? '' : 'lg:col-start-6'}`}
           >
             <div className="space-y-3">
-              <div className="hidden lg:flex items-center gap-3" dir="ltr">
+              {/* Index & Red/Sky Line Anchor (visible on both mobile & desktop right above headline) */}
+              <div className="flex items-center gap-3" dir="ltr">
                 <span
                   className={`font-display text-xs font-bold tracking-[0.24em] uppercase ${accentTextClass}`}
                 >
@@ -277,20 +249,23 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
                         ? MOTION_TRANSITIONS.section
                         : { duration: 0.5, times: [0, 0.65, 1], ease: EASE_MICRO }
                   }
-                  style={{ transformOrigin: 'left', backgroundColor: accentColor }}
-                  className="h-[2px] w-14 opacity-85"
+                  style={{
+                    transformOrigin: 'left',
+                    background: `linear-gradient(90deg, ${accentColor} 0%, transparent 100%)`,
+                  }}
+                  className="h-[2px] w-16 opacity-90"
                 />
               </div>
 
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight [text-wrap:balance]">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight [text-wrap:balance] drop-shadow-[0_2px_10px_rgba(5,13,32,0.75)]">
                 {title}
               </h2>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl drop-shadow-[0_1px_6px_rgba(5,13,32,0.85)]">
                 {lead}
               </p>
             </div>
 
-            <div className="divide-y divide-white/10 rounded-3xl border border-white/10 bg-[#050D20]/75 backdrop-blur-sm">
+            <div className="divide-y divide-white/10 rounded-3xl border border-white/15 bg-[#050D20]/60 backdrop-blur-md">
               {points.map((pt, idx) => (
                 <motion.div
                   key={idx}
@@ -323,7 +298,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
                     <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
                       {pt.title}
                     </h3>
-                    <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
+                    <p className="mt-1 text-xs sm:text-sm text-white/80 leading-relaxed">
                       {pt.desc}
                     </p>
                   </div>
@@ -331,7 +306,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
               ))}
             </div>
 
-            <p className="flex items-start gap-2 text-[11px] text-white/65 leading-relaxed pt-1">
+            <p className="flex items-start gap-2 text-[11px] text-white/70 leading-relaxed pt-1">
               <AlertCircle
                 className={`h-4 w-4 shrink-0 mt-0.5 ${accentTextClass}`}
                 aria-hidden="true"
@@ -341,14 +316,6 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
           </motion.div>
         </div>
       </div>
-
-      {/* Reversed Cinematic Vertical Gradient at Bottom of Creatine (#050D20 -> #0B1B3A -> #173F78 -> #6598D8 -> #BBD8FF -> #EAF3FF -> #F7F6F2) */}
-      {!isProtein && (
-        <div
-          aria-hidden="true"
-          className="relative z-10 mt-12 sm:mt-16 lg:mt-20 h-36 sm:h-44 lg:h-48 w-full section-transition-dark-to-light"
-        />
-      )}
     </section>
   );
 };

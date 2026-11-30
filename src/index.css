@@ -255,8 +255,8 @@
   );
 }
 
-/* Mobile Hero Gym-Bag deep vertical melt mask (eliminates any visible bottom edge) */
+/* Mobile Hero Gym-Bag deep top & bottom vertical melt mask (seamless under glass header + zero bottom edge) */
 .hero-bag-mobile-mask {
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, #000000 32%, rgba(0, 0, 0, 0.55) 66%, rgba(0, 0, 0, 0) 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, #000000 32%, rgba(0, 0, 0, 0.55) 66%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.85) 22%, #000000 44%, rgba(0, 0, 0, 0.52) 74%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.85) 22%, #000000 44%, rgba(0, 0, 0, 0.52) 74%, rgba(0, 0, 0, 0) 100%);
 }

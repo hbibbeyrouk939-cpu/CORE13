@@ -286,7 +286,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
               isDarkSurface
                 ? 'bg-white/12 text-white border border-white/15 backdrop-blur-sm'
                 : isSkyCrimson
-                  ? 'bg-[#DC2626] text-white'
+                  ? 'bg-gradient-to-r from-[#B45309] via-[#D97706] to-[#F59E0B] text-white shadow-sm shadow-amber-600/25 ring-1 ring-amber-300/40'
                   : art.surfaceTone === 'light-sky'
                     ? 'bg-[#0284C7] text-white'
                     : art.surfaceTone === 'cobalt-measure'

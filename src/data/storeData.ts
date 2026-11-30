@@ -611,10 +611,15 @@ export const COPY = {
     },
     hero: {
       eyebrow: 'مكملات رياضية مختارة • موريتانيا',
-      titleLine1: 'ادعم تمرينك.',
-      titleLine2: 'وواصل تقدّمك.',
+      titleLine1: 'ادعم تمـــرينك',
+      titleLine2: 'وواصــل تقـــدُّمك',
       subtitle:
         'مكملات مختارة بمواصفات واضحة وأسعار مناسبة، لتنظيم احتياجك اليومي من البروتين ضمن روتين متوازن.',
+      benefits: [
+        { key: 'muscle', title: 'بناء عضل صافٍ', desc: 'بروتين عالي الجودة' },
+        { key: 'recovery', title: 'يدعم الاستشفاء', desc: 'بعد التمرين المكثّف' },
+        { key: 'taste', title: 'طعم وذوبان ممتاز', desc: 'قوام سلس وسهل الخلط' },
+      ],
       featuredTag: 'المنتج الرئيسي',
       inspectFeatured: 'استكشف المواصفات',
       orderWhatsapp: 'اطلب عبر واتساب',
@@ -628,7 +633,9 @@ export const COPY = {
     },
     trust: {
       eyebrow: 'وضوح وجودة قبل الطلب',
-      title: 'اختيار واضح لروتينك الرياضي',
+      title: 'اختيـــار واضـــح لروتيـــنك الرياضي',
+      titleLine1: 'اختيـــار واضـــح',
+      titleLine2: 'لروتيـــنك الرياضي',
       subtitle:
         'نعرض المنتجات بمواصفاتها وأحجامها وأسعارها بوضوح، ونساعدك على اختيار ما يناسب هدفك التدريبي قبل تأكيد الطلب.',
       pillars: [
@@ -650,10 +657,12 @@ export const COPY = {
       ],
       deliveryCard: {
         status: 'متوفر حالياً حسب آخر تحديث',
-        title: 'توصيل مجاني — أكّد منطقتك عبر WhatsApp',
+        title: 'توصيـــل مجـــاني — أكّد موقعـــك عبر WhatsApp',
+        titleLine1: 'توصيـــل مجـــاني',
+        titleLine2: 'أكّد موقعـــك عبر WhatsApp',
         desc: 'التوصيل مجاني في نواكشوط وإلى مختلف الولايات حسب التوفر ومواعيد الإرسال المؤكدة عند الطلب.',
         origin: 'CORE',
-        destination: 'منطقتك',
+        destination: 'موقعك',
         cta: 'أكّد التوصيل عبر واتساب',
       },
     },
@@ -701,7 +710,9 @@ export const COPY = {
     },
     catalog: {
       eyebrow: 'تشكيلة CORE',
-      title: 'مكملات مختارة',
+      title: 'مكمّــلات مختـــارة',
+      titlePart1: 'مكمّــلات',
+      titlePart2: 'مختـــارة',
       subtitle: 'اضغط على أي عبوة أو اسم منتج لاستعراض المكونات والماكروز وطريقة الاستخدام.',
       categoryGroupLabel: 'تصفية حسب الفئة',
       goalGroupLabel: 'تصفية حسب الهدف',
@@ -750,7 +761,9 @@ export const COPY = {
         'المعلومات الواردة لأغراض تعريفية وتسويقية عامة وليست نصيحة طبية أو تشخيصاً أو علاجاً. المكملات لا تغني عن التغذية المتوازنة ونمط الحياة الصحي. اقرأ ملصق المنتج والتزم بالجرعة الموصى بها، واستشر طبيباً أو اختصاصي تغذية عند وجود حالة صحية أو تناول أدوية أو أثناء الحمل أو الرضاعة.',
     },
     footer: {
-      headline: 'هل لديك سؤال قبل اختيار مكملك؟',
+      headline: 'هل لديك ســـؤال قبل اختيـــار مكمّـــلك الغذائي؟',
+      headlineLine1: 'هل لديك ســـؤال',
+      headlineLine2: 'قبل اختيـــار مكمّـــلك الغذائي؟',
       sub: 'تواصل معنا مباشرة عبر WhatsApp للتحقق من التوفر وطلب التوصيل المجاني، أو تابع جديدنا على Snapchat.',
       deliveryNote: 'توصيل مجاني إلى مختلف أنحاء موريتانيا • أكّد منطقتك عند الطلب',
       whatsappLabel: 'الطلب والاستفسار عبر WhatsApp',
@@ -778,10 +791,15 @@ export const COPY = {
     },
     hero: {
       eyebrow: 'COMPLÉMENTS SÉLECTIONNÉS • MAURITANIE',
-      titleLine1: 'Soutenez l’effort.',
-      titleLine2: 'Tenez le rythme.',
+      titleLine1: 'Soutenez l’effort',
+      titleLine2: 'Tenez le rythme',
       subtitle:
         'Des compléments sélectionnés avec des fiches claires et des prix accessibles pour organiser votre apport quotidien en protéines.',
+      benefits: [
+        { key: 'muscle', title: 'Muscle sec', desc: 'Protéine de haute qualité' },
+        { key: 'recovery', title: 'Récupération', desc: 'Après l’effort intense' },
+        { key: 'taste', title: 'Goût & mixabilité', desc: 'Texture fluide et douce' },
+      ],
       featuredTag: 'Produit phare',
       inspectFeatured: 'Voir les détails',
       orderWhatsapp: 'Commander sur WhatsApp',
@@ -796,6 +814,8 @@ export const COPY = {
     trust: {
       eyebrow: 'TRANSPARENCE & QUALITÉ',
       title: 'Un choix clair pour votre routine sportive',
+      titleLine1: 'Un choix clair',
+      titleLine2: 'pour votre routine sportive',
       subtitle:
         'Nous présentons chaque produit avec ses formats, ses informations et ses prix de manière transparente avant toute commande.',
       pillars: [
@@ -817,10 +837,12 @@ export const COPY = {
       ],
       deliveryCard: {
         status: 'Disponible selon la dernière mise à jour',
-        title: 'Livraison gratuite — confirmez votre zone sur WhatsApp',
+        title: 'Livraison gratuite — confirmez votre position sur WhatsApp',
+        titleLine1: 'Livraison gratuite',
+        titleLine2: 'confirmez votre position sur WhatsApp',
         desc: 'Livraison gratuite à Nouakchott et vers les autres wilayas selon les disponibilités confirmées lors de la commande.',
         origin: 'CORE',
-        destination: 'Votre zone',
+        destination: 'Votre position',
         cta: 'Confirmer sur WhatsApp',
       },
     },
@@ -869,6 +891,8 @@ export const COPY = {
     catalog: {
       eyebrow: 'SÉLECTION CORE',
       title: 'Catalogue CORE',
+      titlePart1: 'Catalogue',
+      titlePart2: 'CORE',
       subtitle: 'Touchez un produit ou son nom pour consulter sa fiche complète et ses macros.',
       categoryGroupLabel: 'Filtrer par catégorie',
       goalGroupLabel: 'Filtrer par objectif',
@@ -917,7 +941,9 @@ export const COPY = {
         'Les informations présentées sont générales et ne constituent pas un avis médical, un diagnostic ou un traitement. Les compléments ne remplacent pas une alimentation équilibrée ni un mode de vie sain. Lisez l’étiquette, respectez la portion recommandée et consultez un professionnel de santé en cas de besoin.',
     },
     footer: {
-      headline: 'Une question avant de commander ?',
+      headline: 'Une question avant de choisir votre complément ?',
+      headlineLine1: 'Une question',
+      headlineLine2: 'avant de choisir votre complément ?',
       sub: 'Contactez-nous directement sur WhatsApp pour vérifier le stock et organiser la livraison gratuite, ou retrouvez nos actualités sur Snapchat.',
       deliveryNote: 'Livraison gratuite partout en Mauritanie • Confirmez votre zone à la commande',
       whatsappLabel: 'Commander & vérifier sur WhatsApp',
