@@ -16,7 +16,7 @@ interface HeroProductStageProps {
   reducedMotion: boolean;
 }
 
-const HERO_BASE_HEX = '#050D20';
+const HERO_BASE_HEX = '#081120';
 
 /** High-precision editorial vector icons matching the 3 core performance pillars */
 const HeroBenefitIcon: React.FC<{ iconKey: 'muscle' | 'recovery' | 'taste' }> = ({ iconKey }) => {
@@ -36,7 +36,7 @@ const HeroBenefitIcon: React.FC<{ iconKey: 'muscle' | 'recovery' | 'taste' }> = 
         />
         <path
           d="M25.6 28.4C26.8 27.2 28.8 27.3 29.8 28.6"
-          stroke="#050D20"
+          stroke="#081120"
           strokeWidth="1.6"
           strokeLinecap="round"
         />
@@ -118,12 +118,12 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
   const desktopFadeAngle = lang === 'ar' ? '90deg' : '270deg';
 
   const heroCampaignTint =
-    'radial-gradient(ellipse 76% 70% at 50% 46%, rgba(5, 13, 32, 0.14) 0%, rgba(5, 13, 32, 0.56) 66%, #050D20 100%)';
+    'radial-gradient(ellipse 76% 70% at 50% 46%, rgba(8, 17, 32, 0.14) 0%, rgba(8, 17, 32, 0.56) 66%, #081120 100%)';
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-[#050D20] text-white pt-0 pb-12 sm:pb-16 lg:pt-28 lg:pb-24"
+      className="relative overflow-hidden bg-[#081120] text-white pt-0 pb-[44px] lg:pt-28 lg:pb-[44px]"
     >
       {/* L1 Ambient Navy/Blue Radial Lighting */}
       <motion.div
@@ -135,11 +135,11 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
         style={{
           background: `radial-gradient(ellipse 56% 52% at ${
             lang === 'ar' ? '26%' : '74%'
-          } 46%, rgba(56,189,248,0.16) 0%, rgba(29,78,216,0.12) 38%, rgba(5,13,32,0) 74%)`,
+          } 46%, rgba(56,189,248,0.16) 0%, rgba(29,78,216,0.12) 38%, rgba(8,17,32,0) 74%)`,
         }}
       />
 
-      {/* Desktop Atmospheric Gym-Bag Hero Visual — Melts Seamlessly into Midnight Navy (#050D20) */}
+      {/* Desktop Atmospheric Gym-Bag Hero Visual — Melts Seamlessly into Midnight Navy (#081120) */}
       <motion.div
         aria-hidden="true"
         initial={reducedMotion ? false : { opacity: 0, scale: 1.03 }}
@@ -166,7 +166,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(5,13,32,0.55) 0%, rgba(14,32,68,0.20) 44%, rgba(5,13,32,0.52) 100%)',
+              'linear-gradient(180deg, rgba(8,17,32,0.55) 0%, rgba(14,32,68,0.20) 44%, rgba(8,17,32,0.52) 100%)',
           }}
         />
         <div className="absolute inset-0" style={{ background: heroCampaignTint }} />
@@ -174,14 +174,14 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(${desktopFadeAngle}, rgba(5,13,32,0.04) 0%, rgba(5,13,32,0.44) 50%, ${HERO_BASE_HEX} 93%)`,
+            background: `linear-gradient(${desktopFadeAngle}, rgba(8,17,32,0.04) 0%, rgba(8,17,32,0.44) 50%, ${HERO_BASE_HEX} 93%)`,
           }}
         />
         <div
           className="absolute inset-x-0 top-0 h-32"
           style={{
             background:
-              'linear-gradient(180deg, #050D20 0%, rgba(11,27,58,0.68) 45%, transparent 100%)',
+              'linear-gradient(180deg, #081120 0%, rgba(11,27,58,0.68) 45%, transparent 100%)',
           }}
         />
         <div
@@ -218,7 +218,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, #050D20 0%, rgba(11,27,58,0.72) 18%, rgba(23,63,120,0.22) 38%, rgba(11,27,58,0.18) 56%, rgba(5,13,32,0.76) 84%, #050D20 100%)',
+                'linear-gradient(180deg, #081120 0%, rgba(11,27,58,0.72) 18%, rgba(23,63,120,0.22) 38%, rgba(11,27,58,0.18) 56%, rgba(8,17,32,0.76) 84%, #081120 100%)',
             }}
           />
         </motion.div>

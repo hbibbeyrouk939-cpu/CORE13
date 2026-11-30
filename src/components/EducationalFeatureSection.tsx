@@ -103,7 +103,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
           className="hidden lg:block pointer-events-none absolute inset-x-0 top-0 h-56 z-[1]"
           style={{
             background:
-              'linear-gradient(180deg, #F7F6F2 0%, #FFFFFF 10%, #EAF3FF 22%, #BBD8FF 38%, #6598D8 56%, #173F78 74%, #0B1B3A 88%, rgba(5,13,32,0) 100%)',
+              'linear-gradient(180deg, #F5F7FA 0%, #FFFFFF 10%, #EAF3FF 22%, #BBD8FF 38%, #6598D8 56%, #173F78 74%, #0B1B3A 88%, rgba(5,13,32,0) 100%)',
           }}
         />
       )}
@@ -149,7 +149,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, #F7F6F2 0%, rgba(255,255,255,0.90) 4%, rgba(234,243,255,0.74) 11%, rgba(187,216,255,0.46) 20%, rgba(101,152,216,0.28) 30%, rgba(23,63,120,0.44) 40%, rgba(11,27,58,0.68) 49%, rgba(5,13,32,0.74) 68%, rgba(5,13,32,0.92) 86%, #050D20 100%)',
+                'linear-gradient(180deg, #F5F7FA 0%, rgba(255,255,255,0.90) 4%, rgba(234,243,255,0.74) 11%, rgba(187,216,255,0.46) 20%, rgba(101,152,216,0.28) 30%, rgba(23,63,120,0.44) 40%, rgba(11,27,58,0.68) 49%, rgba(5,13,32,0.74) 68%, rgba(5,13,32,0.92) 86%, #050D20 100%)',
             }}
           />
         ) : (

@@ -37,8 +37,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const showFeaturedLayout = isUnfiltered && products.length >= 4;
 
   return (
-    <section id="catalog" className="scroll-mt-20 py-14 sm:py-20 bg-[#F7F6F2] text-[#0B132B]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section id="catalog" className="scroll-mt-20 flow-root relative z-10 pt-0 pb-14 sm:pb-20 bg-[#F5F7FA] text-[#081120]">
+      <div className="relative z-10 -mt-4 mx-auto max-w-6xl px-4 sm:px-6">
         {/* Header & Category Filters (>= 44px hit targets) */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-black/10">
           <div className="space-y-2">

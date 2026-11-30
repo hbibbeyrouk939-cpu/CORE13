@@ -137,7 +137,15 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
     !reducedMotion && !isMobile && !isInspected ? `product-stage-${product.id}` : undefined;
 
   return (
-    <article
+    <motion.article
+      initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={
+        reducedMotion
+          ? MOTION_TRANSITIONS.instant
+          : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+      }
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className={`group relative rounded-2xl sm:rounded-3xl border overflow-hidden transition-colors duration-200 flex flex-col ${
@@ -563,6 +571,6 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
           </a>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 };

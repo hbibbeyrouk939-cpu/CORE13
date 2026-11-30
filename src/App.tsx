@@ -79,6 +79,7 @@ export default function App() {
   const [category, setCategory] = useState<Category>('all');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [isLightHeader, setIsLightHeader] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     if (window.innerWidth < 768) return false;
@@ -92,12 +93,24 @@ export default function App() {
   const t = COPY[lang];
 
   useEffect(() => {
-    const onScroll = () => {
+    const updateHeaderState = () => {
       setScrolled(window.scrollY > 36);
+      const catalogEl = document.getElementById('catalog');
+      if (!catalogEl) {
+        setIsLightHeader(false);
+        return;
+      }
+      const rect = catalogEl.getBoundingClientRect();
+      const probeY = 44;
+      setIsLightHeader(rect.top <= probeY && rect.bottom > probeY);
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    updateHeaderState();
+    window.addEventListener('scroll', updateHeaderState, { passive: true });
+    window.addEventListener('resize', updateHeaderState, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateHeaderState);
+      window.removeEventListener('resize', updateHeaderState);
+    };
   }, []);
 
   useEffect(() => {
@@ -237,12 +250,14 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* Glassmorphic Header — Translucent at top, softens & lightens smoothly while scrolling */}
+        {/* Adaptive Glassmorphic Header — Smooth 300ms switch to light frost over #F5F7FA catalog */}
         <header
-          className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-            scrolled
-              ? 'bg-[#050D20]/30 backdrop-blur-md border-b border-white/[0.06] opacity-85 hover:opacity-100'
-              : 'bg-[#050D20]/45 backdrop-blur-xl border-b border-white/10'
+          className={`fixed top-0 inset-x-0 z-40 border-b core-sticky-header ${
+            isLightHeader
+              ? 'core-sticky-header--light'
+              : scrolled
+                ? 'bg-[#081120]/35 backdrop-blur-md border-white/[0.06] opacity-90 hover:opacity-100'
+                : 'bg-[#081120]/45 backdrop-blur-xl border-white/10'
           }`}
         >
           <div
@@ -253,36 +268,52 @@ export default function App() {
             <a
               href="#top"
               aria-label={t.nav.homeLabel}
-              className="inline-flex items-center min-h-[44px] shrink-0 touch-manipulation rounded-lg drop-shadow-[0_2px_8px_rgba(5,13,32,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050D20]"
+              className={`inline-flex items-center min-h-[44px] shrink-0 touch-manipulation rounded-lg core-logo-adaptive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
+                isLightHeader
+                  ? 'core-logo-adaptive--dark focus-visible:ring-offset-[#F5F7FA]'
+                  : 'drop-shadow-[0_2px_8px_rgba(8,17,32,0.55)] focus-visible:ring-offset-[#081120]'
+              }`}
             >
               <CoreLogo className="h-5 min-[360px]:h-6 sm:h-7" color="white" decorative />
             </a>
 
             <nav
               aria-label={t.nav.ariaLabel}
-              className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-bold text-white/85 drop-shadow-[0_1px_6px_rgba(5,13,32,0.6)]"
+              className={`hidden md:flex items-center gap-6 lg:gap-7 text-xs font-bold transition-colors duration-300 ${
+                isLightHeader
+                  ? 'text-[#081120]/80'
+                  : 'text-white/85 drop-shadow-[0_1px_6px_rgba(8,17,32,0.6)]'
+              }`}
             >
               <a
                 href="#catalog"
-                className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+                className={`min-h-[44px] inline-flex items-center transition-colors ${
+                  isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
+                }`}
               >
                 {t.nav.catalog}
               </a>
               <a
                 href="#why-protein"
-                className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+                className={`min-h-[44px] inline-flex items-center transition-colors ${
+                  isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
+                }`}
               >
                 {t.nav.whyProtein}
               </a>
               <a
                 href="#why-creatine"
-                className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+                className={`min-h-[44px] inline-flex items-center transition-colors ${
+                  isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
+                }`}
               >
                 {t.nav.whyCreatine}
               </a>
               <a
                 href="#trust-delivery"
-                className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+                className={`min-h-[44px] inline-flex items-center transition-colors ${
+                  isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
+                }`}
               >
                 {t.nav.delivery}
               </a>
@@ -293,7 +324,11 @@ export default function App() {
                 type="button"
                 onClick={toggleLang}
                 aria-label={t.nav.switchLang}
-                className="min-h-[40px] min-w-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-[#050D20]/35 backdrop-blur-md px-2.5 min-[360px]:px-3.5 text-xs font-bold text-white hover:bg-white hover:text-[#0B132B] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050D20]"
+                className={`min-h-[40px] min-w-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 min-[360px]:px-3.5 text-xs font-bold transition-colors duration-300 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
+                  isLightHeader
+                    ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120] hover:text-white focus-visible:ring-offset-[#F5F7FA]'
+                    : 'border-white/25 bg-[#081120]/35 backdrop-blur-md text-white hover:bg-white hover:text-[#081120] focus-visible:ring-offset-[#081120]'
+                }`}
               >
                 <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{lang === 'ar' ? 'FR' : 'عربي'}</span>
@@ -303,7 +338,9 @@ export default function App() {
                 href={BRAND_LINKS.whatsappBase}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-4 text-xs font-bold text-[#050D20] hover:bg-emerald-400 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050D20]"
+                className={`hidden sm:inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-4 text-xs font-bold text-[#081120] hover:bg-emerald-400 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
+                  isLightHeader ? 'focus-visible:ring-offset-[#F5F7FA]' : 'focus-visible:ring-offset-[#081120]'
+                }`}
               >
                 <WhatsAppIcon className="h-4 w-4 shrink-0" />
                 <span>{t.nav.whatsapp}</span>
@@ -315,7 +352,11 @@ export default function App() {
                 aria-label={t.nav.openMenu}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation-drawer"
-                className="md:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#050D20]/35 backdrop-blur-md text-white hover:bg-white/15 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050D20]"
+                className={`md:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
+                  isLightHeader
+                    ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120]/10 focus-visible:ring-offset-[#F5F7FA]'
+                    : 'border-white/25 bg-[#081120]/35 backdrop-blur-md text-white hover:bg-white/15 focus-visible:ring-offset-[#081120]'
+                }`}
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -338,8 +379,8 @@ export default function App() {
             reducedMotion={reducedMotion}
           />
 
-          {/* Cinematic Vertical Transition: Midnight Navy -> Off-White */}
-          <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-dark-to-light" />
+          {/* Desaturated Editorial Mist Transition Bridge: #081120 -> #F5F7FA */}
+          <div aria-hidden="true" className="hero-mist-bridge" />
 
           <ProductCatalog
             products={filteredProducts}
