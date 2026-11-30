@@ -17,6 +17,7 @@ import {
 } from '../motion/MotionPresets';
 import { WhatsAppIcon } from './BrandAssets';
 import { SafeImage } from './SafeImage';
+import { CountUpMetric } from './CountUpMetric';
 
 interface HeroProductStageProps {
   product: Product;
@@ -33,7 +34,6 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
 }) => {
   const t = COPY[lang];
 
-  // PERF-03 / ASSET-15: Grant eager LCP priority only when the hero image meets quality eligibility
   const isHeroQualityReady =
     product.assetConstraints.eligibility === 'hero-eligible' &&
     product.assetConstraints.naturalWidth >= 500;
@@ -41,7 +41,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-[#060D1F] text-white pt-8 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24"
+      className="relative overflow-hidden bg-[#060D1F] text-white pt-6 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
     >
       {/* L1 Background Reveal (280ms, once only) */}
       <motion.div
@@ -53,12 +53,12 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
         style={{
           background: `radial-gradient(ellipse 56% 52% at ${
             lang === 'ar' ? '26%' : '74%'
-          } 46%, ${product.accentHex}38 0%, rgba(18,35,74,0.34) 40%, rgba(6,13,31,0) 74%)`,
+          } 42%, ${product.accentHex}34 0%, rgba(18,35,74,0.34) 40%, rgba(6,13,31,0) 74%)`,
         }}
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           {/* Editorial Copy Column */}
           <div className="lg:col-span-6 space-y-6 order-2 lg:order-1">
             <motion.p
@@ -75,7 +75,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
               <span>{t.hero.eyebrow}</span>
             </motion.p>
 
-            {/* L1 Headline Clip Reveal (500ms, zero tatweels) */}
+            {/* L1 Headline Clip Reveal */}
             <motion.h1
               variants={fadeClip(reducedMotion, 0.14)}
               initial={reducedMotion ? false : 'hidden'}
@@ -95,7 +95,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
               {t.hero.subtitle}
             </motion.p>
 
-            {/* Strictly 3 Product-Grounded Metrics (Stagger: 90ms) */}
+            {/* Strictly 3 Product-Grounded Metrics with CountUp from 0 -> target */}
             <motion.div
               variants={staggerChildren(reducedMotion, MOTION_TIMING.heroMetricStagger, 0.26)}
               initial={reducedMotion ? false : 'hidden'}
@@ -112,7 +112,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
                     dir="ltr"
                     className="font-display text-xl sm:text-2xl font-bold text-white tabular-nums leading-none"
                   >
-                    {m.value}
+                    <CountUpMetric value={m.value} reducedMotion={reducedMotion} />
                   </div>
                   <div className="mt-1.5 text-[11px] font-semibold text-white/75 leading-tight">
                     {m.label}
@@ -148,7 +148,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
                 </a>
               </div>
 
-              {/* Quiet Product Spec & Price Line */}
+              {/* Quiet Product Spec & Price Line (Price stays static — never count-up) */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/70">
                 <span className="font-bold text-white/90">{product.name[lang]}</span>
                 <span aria-hidden="true" className="text-white/25">
@@ -161,37 +161,18 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
             </motion.div>
           </div>
 
-          {/* Clean Product Launch Stage — One-Shot Entrance (620ms), then Completely Static */}
+          {/* Clean Product Launch Stage — Zero Unnecessary Frame, Zero Pre-Appear Shadow Flash */}
           <div className="lg:col-span-6 order-1 lg:order-2 flex items-center justify-center">
-            <div className="relative w-full max-w-[300px] sm:max-w-[390px] lg:max-w-[420px] flex items-center justify-center">
-              {/* Single Precision Geometric Element */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-4 left-1/2 -translate-x-1/2 w-[72%] rounded-[2rem] border border-white/[0.08]"
-              >
-                <div
-                  className="absolute top-0 inset-x-10 h-[2px]"
-                  style={{
-                    background: `linear-gradient(90deg, transparent 0%, ${product.artDirection.accentLineHex} 50%, transparent 100%)`,
-                  }}
-                />
-              </div>
-
+            <div className="relative w-full max-w-[300px] sm:max-w-[390px] lg:max-w-[430px] flex items-center justify-center">
               <motion.button
                 type="button"
                 onClick={() => onInspect(product)}
                 aria-label={`${t.hero.inspectFeatured}: ${product.name[lang]}`}
-                initial={reducedMotion ? false : { opacity: 0, y: 34, scale: 0.97 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={reducedMotion ? MOTION_TRANSITIONS.instant : MOTION_TRANSITIONS.heroProduct}
-                className="group relative w-full py-6 sm:py-8 flex flex-col items-center justify-center cursor-pointer active:scale-[0.99] transition-transform duration-150 touch-manipulation rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-4 focus-visible:ring-offset-[#060D1F]"
+                className="group relative w-full py-2 sm:py-4 flex flex-col items-center justify-center cursor-pointer active:scale-[0.99] transition-transform duration-150 touch-manipulation rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-4 focus-visible:ring-offset-[#060D1F]"
               >
-                {/* Independent Grounded CSS Contact Shadow */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 h-7 w-48 sm:w-60 rounded-full product-contact-shadow-dark"
-                />
-
                 <div className="relative z-10 w-full flex items-center justify-center">
                   <SafeImage
                     src={product.image}
@@ -203,10 +184,11 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
                     loading={isHeroQualityReady ? 'eager' : 'lazy'}
                     decoding={isHeroQualityReady ? 'sync' : 'async'}
                     highPriority={isHeroQualityReady}
+                    hideSkeleton
                     darkSkeleton
                     fallbackLabel={product.name[lang]}
-                    containerClassName="w-full h-[270px] sm:h-[360px] lg:h-[400px] flex items-center justify-center"
-                    className="h-full w-auto object-contain hero-tub-hover"
+                    containerClassName="w-full h-[270px] sm:h-[360px] lg:h-[410px] flex items-center justify-center"
+                    className="h-full max-h-full max-w-full w-auto object-contain hero-tub-hover"
                   />
                 </div>
               </motion.button>
@@ -214,6 +196,16 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Seamless Bottom Melt: Navy (#060D1F) dissolving softly into Warm Canvas (#F7F6F2) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(6,13,31,0) 0%, rgba(16,28,54,0.45) 38%, rgba(247,246,242,0.88) 82%, #F7F6F2 100%)',
+        }}
+      />
     </section>
   );
 };

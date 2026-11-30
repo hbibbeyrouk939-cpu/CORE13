@@ -30,7 +30,7 @@ export interface ProductArtDirection {
   visualScale: number;
   visualOffset: { x: number; y: number };
   shadowStyle: 'soft' | 'grounded' | 'none';
-  surfaceTone: 'dark-flagship' | 'light-precision' | 'warm-biscuit' | 'dark-grid' | 'cobalt-measure';
+  surfaceTone: 'dark-flagship' | 'light-precision' | 'warm-biscuit' | 'dark-grid' | 'light-sky' | 'cobalt-measure';
   accentLineHex: string;
   stageTag: Record<Lang, string>;
 }
@@ -390,8 +390,8 @@ export const PRODUCTS: Product[] = [
     category: 'creatine',
     goals: ['strength', 'muscle'],
     priceMru: 550,
-    accentHex: '#38BDF8',
-    themeVariant: 'dark',
+    accentHex: '#0284C7',
+    themeVariant: 'editorial',
     stageMetric: '40',
     image: '/images/creatine-ocn.webp',
     lifestyleImage: '/images/lifestyle-creatine.webp',
@@ -400,19 +400,19 @@ export const PRODUCTS: Product[] = [
       naturalHeight: 1400,
       maxDisplayWidth: 1200,
       maxDisplayHeight: 1400,
-      eligibility: 'hidden-mismatch',
+      eligibility: 'card-and-modal',
       targetCutoutPath: '/images/products/cutout/creatine-ocn.webp',
       targetLifestylePath: '/images/products/lifestyle/lifestyle-creatine.webp',
     },
     artDirection: {
-      stageBackground: 'linear-gradient(160deg, #09142B 0%, #060D1F 100%)',
+      stageBackground: 'linear-gradient(165deg, #E0F2FE 0%, #F0F9FF 55%, #FFFFFF 100%)',
       glowType: 'grid',
       decorativeElement: 'grid',
       visualScale: 1,
       visualOffset: { x: 0, y: 0 },
-      shadowStyle: 'grounded',
-      surfaceTone: 'dark-grid',
-      accentLineHex: '#38BDF8',
+      shadowStyle: 'soft',
+      surfaceTone: 'light-sky',
+      accentLineHex: '#0284C7',
       stageTag: { ar: '40 حصة • بدون نكهة', fr: '40 doses • Sans arôme' },
     },
     badgeKey: 'purePower',

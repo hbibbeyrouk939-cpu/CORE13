@@ -11,6 +11,7 @@ import {
 import { MOTION_TRANSITIONS } from '../motion/MotionPresets';
 import { WhatsAppIcon } from './BrandAssets';
 import { SafeImage } from './SafeImage';
+import { CountUpMetric } from './CountUpMetric';
 
 interface ProductSpotlightCardProps {
   product: Product;
@@ -80,6 +81,8 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
         return 'bg-[#0B132B] text-white border-white/12';
       case 'dark-grid':
         return 'bg-[#060D1F] text-white border-sky-400/20';
+      case 'light-sky':
+        return 'bg-gradient-to-b from-[#F5FAFF] to-[#FFFFFF] text-[#0B132B] border-[#0284C7]/20';
       case 'warm-biscuit':
         return 'bg-[#FFFDF9] text-[#0B132B] border-[#9A3412]/15';
       case 'cobalt-measure':
@@ -96,6 +99,8 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
         return '#FCA5A5';
       case 'dark-grid':
         return '#7DD3FC';
+      case 'light-sky':
+        return '#0369A1';
       case 'warm-biscuit':
         return '#9A3412';
       case 'cobalt-measure':
@@ -234,12 +239,14 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
               ? 'text-white/[0.065]'
               : art.surfaceTone === 'cobalt-measure'
                 ? 'text-[#1D4ED8]/[0.08]'
-                : art.surfaceTone === 'warm-biscuit'
-                  ? 'text-[#9A3412]/[0.075]'
-                  : 'text-[#0B132B]/[0.065]'
+                : art.surfaceTone === 'light-sky'
+                  ? 'text-[#0284C7]/[0.11]'
+                  : art.surfaceTone === 'warm-biscuit'
+                    ? 'text-[#9A3412]/[0.075]'
+                    : 'text-[#0B132B]/[0.065]'
           }`}
         >
-          {product.stageMetric}
+          <CountUpMetric value={product.stageMetric} reducedMotion={reducedMotion} />
         </span>
 
         {/* Single-Shot Desktop-Only Light Sweep (600ms, inside Stage only, directional RTL/LTR) */}
@@ -374,8 +381,10 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
                   ? 'text-white/80'
                   : art.surfaceTone === 'warm-biscuit'
                     ? 'text-[#7C2D12]'
-                    : art.surfaceTone === 'cobalt-measure'
-                      ? 'text-[#1E40AF]'
+                    : art.surfaceTone === 'light-sky'
+                      ? 'text-[#0369A1]'
+                      : art.surfaceTone === 'cobalt-measure'
+                        ? 'text-[#1E40AF]'
                       : 'text-[#57554F]'
               }`}
             >

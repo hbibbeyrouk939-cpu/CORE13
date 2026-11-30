@@ -231,7 +231,7 @@ export default function App() {
         </AnimatePresence>
 
         {/* Clean Sticky Header — Safe at 320px in AR (RTL) & FR (LTR) with >= 44px Hit Targets */}
-        <header className="sticky top-0 z-40 bg-[#060D1F]/92 backdrop-blur-lg border-b border-white/10">
+        <header className="sticky top-0 z-40 bg-[#060D1F]/95 backdrop-blur-lg border-b border-white/10">
           <div className="mx-auto max-w-6xl px-3 min-[360px]:px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
             <a
               href="#top"
@@ -339,6 +339,16 @@ export default function App() {
             onInspect={handleInspectProduct}
           />
 
+          {/* Seamless Melt: Warm Canvas (#F7F6F2) dissolving into Navy (#0B132B) */}
+          <div
+            aria-hidden="true"
+            className="h-16 sm:h-24 w-full"
+            style={{
+              background:
+                'linear-gradient(180deg, #F7F6F2 0%, rgba(247,246,242,0.72) 28%, rgba(11,19,43,0.72) 72%, #0B132B 100%)',
+            }}
+          />
+
           <EducationalFeatureSection
             id="why-protein"
             lang={lang}
@@ -365,6 +375,16 @@ export default function App() {
             imageSrc="/images/why-creatine.webp"
             reducedMotion={reducedMotion}
             isMobile={isMobile}
+          />
+
+          {/* Seamless Melt: Navy (#060D1F) dissolving into Warm Canvas (#F7F6F2) */}
+          <div
+            aria-hidden="true"
+            className="h-16 sm:h-24 w-full"
+            style={{
+              background:
+                'linear-gradient(180deg, #060D1F 0%, rgba(6,13,31,0.72) 28%, rgba(247,246,242,0.78) 74%, #F7F6F2 100%)',
+            }}
           />
 
           <section id="trust-delivery" className="scroll-mt-20 py-14 sm:py-20 bg-[#F7F6F2] text-[#0B132B]">
@@ -408,6 +428,16 @@ export default function App() {
             </div>
           </section>
         </main>
+
+        {/* Seamless Melt: Warm Canvas (#F7F6F2) dissolving into Footer Navy (#060D1F) */}
+        <div
+          aria-hidden="true"
+          className="h-16 sm:h-24 w-full"
+          style={{
+            background:
+              'linear-gradient(180deg, #F7F6F2 0%, rgba(247,246,242,0.7) 26%, rgba(6,13,31,0.78) 74%, #060D1F 100%)',
+          }}
+        />
 
         {/* UI-08 & ART-16: Polished Editorial Footer (Single Social Placement for Snapchat — Zero Floating Dock) */}
         <footer className="relative overflow-hidden bg-[#060D1F] text-white border-t border-white/10 pt-14 sm:pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))]">

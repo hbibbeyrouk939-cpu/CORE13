@@ -151,8 +151,8 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
       </motion.div>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Mobile-Dedicated Compact Visual Header */}
-        <div className="lg:hidden relative mb-6 h-[215px] sm:h-[260px] w-full overflow-hidden rounded-3xl border border-white/10">
+        {/* Mobile-Dedicated Full-Bleed Seamless Athlete Visual (No bordered box, fuller height) */}
+        <div className="lg:hidden relative -mx-4 sm:-mx-6 -mt-4 mb-5 h-[350px] sm:h-[420px] overflow-hidden">
           <SafeImage
             src={imageSrc}
             alt=""
@@ -161,18 +161,26 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
             height={1000}
             loading="lazy"
             decoding="async"
+            hideSkeleton
             darkSkeleton
             containerClassName="h-full w-full"
-            className={`h-full w-full object-cover object-[50%_20%] ${photoGradeClass}`}
+            className={`h-full w-full object-cover object-[50%_14%] ${photoGradeClass}`}
           />
           <div className="absolute inset-0" style={{ background: campaignTintGradient }} />
+          {/* Top & Bottom Seamless Melt into Section Navy */}
+          <div
+            className="absolute inset-x-0 top-0 h-20"
+            style={{
+              background: `linear-gradient(180deg, ${baseHex} 0%, transparent 100%)`,
+            }}
+          />
           <div
             className="absolute inset-0"
             style={{
-              background: `linear-gradient(180deg, rgba(6,13,31,0.08) 0%, rgba(6,13,31,0.35) 56%, ${baseHex} 100%)`,
+              background: `linear-gradient(180deg, transparent 0%, rgba(6,13,31,0.22) 55%, ${baseHex} 98%)`,
             }}
           />
-          <div className="absolute bottom-3.5 inset-x-4 flex items-center gap-2.5" dir="ltr">
+          <div className="absolute bottom-3 inset-x-4 sm:inset-x-6 flex items-center gap-2.5" dir="ltr">
             <span
               className={`font-display text-xs font-bold tracking-[0.22em] uppercase ${accentTextClass}`}
             >

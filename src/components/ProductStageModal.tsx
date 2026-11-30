@@ -18,6 +18,7 @@ import {
 } from '../motion/MotionPresets';
 import { WhatsAppIcon } from './BrandAssets';
 import { SafeImage } from './SafeImage';
+import { CountUpMetric } from './CountUpMetric';
 
 interface ProductStageModalProps {
   product: Product | null;
@@ -144,7 +145,7 @@ export const ProductStageModal: React.FC<ProductStageModalProps> = ({
             <div className="flex justify-between text-xs font-bold mb-1">
               <span className="text-[#57554F]">{m.label[lang]}</span>
               <span dir="ltr" className="tabular-nums text-[#0B132B]">
-                {m.value}
+                <CountUpMetric value={m.value} reducedMotion={reducedMotion} durationMs={700} />
               </span>
             </div>
             <div className="h-2 w-full rounded-full bg-black/[0.08] overflow-hidden">

@@ -18,6 +18,7 @@ interface SafeImageProps {
   highPriority?: boolean;
   fallbackLabel?: string;
   darkSkeleton?: boolean;
+  hideSkeleton?: boolean;
   ariaHidden?: boolean;
 }
 
@@ -38,6 +39,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   highPriority = false,
   fallbackLabel = 'CORE',
   darkSkeleton = false,
+  hideSkeleton = false,
   ariaHidden = false,
 }) => {
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -102,7 +104,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
 
   return (
     <div className={`relative overflow-hidden min-h-0 min-w-0 ${containerClassName || 'h-full w-full flex items-center justify-center'}`}>
-      {!loaded && (
+      {!loaded && !hideSkeleton && (
         <div
           aria-hidden="true"
           className={`absolute inset-0 rounded-2xl animate-pulse motion-reduce:animate-none ${
