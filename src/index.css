@@ -110,6 +110,10 @@
 }
 
 /* Unified campaign color grading for educational imagery (no mix-blend-mode) */
+.hero-bag-grade {
+  filter: contrast(1.06) saturate(0.96) brightness(0.92);
+}
+
 .edu-grade-protein {
   filter: contrast(1.08) saturate(0.76) brightness(0.92);
 }
@@ -220,4 +224,27 @@
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* Precision 5-stop vertical section transitions (no blur, no box-shadow) */
+.section-transition-light-to-dark {
+  background: linear-gradient(
+    180deg,
+    #F7F6F2 0%,
+    #DCE6F2 25%,
+    #91A9CC 50%,
+    #344B75 76%,
+    #080F26 100%
+  );
+}
+
+.section-transition-dark-to-light {
+  background: linear-gradient(
+    180deg,
+    #080F26 0%,
+    #344B75 24%,
+    #91A9CC 50%,
+    #DCE6F2 75%,
+    #F7F6F2 100%
+  );
 }

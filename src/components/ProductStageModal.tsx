@@ -15,6 +15,7 @@ import {
   MOTION_TIMING,
   MOTION_TRANSITIONS,
   imageCrossfade,
+  productFloat,
 } from '../motion/MotionPresets';
 import { WhatsAppIcon } from './BrandAssets';
 import { SafeImage } from './SafeImage';
@@ -297,6 +298,10 @@ export const ProductStageModal: React.FC<ProductStageModalProps> = ({
                           aria-hidden="true"
                           className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 h-4 sm:h-5 w-32 sm:w-40 rounded-full product-contact-shadow"
                         />
+                        <motion.div
+                          animate={productFloat(reducedMotion)}
+                          className="h-full w-full flex items-center justify-center"
+                        >
                         <SafeImage
                           src={activeProduct.image}
                           alt={activeProduct.name[lang]}
@@ -310,6 +315,7 @@ export const ProductStageModal: React.FC<ProductStageModalProps> = ({
                           containerClassName="h-full w-full max-h-36 sm:max-h-48 md:max-h-60 flex items-center justify-center"
                           className="h-full max-h-full max-w-full w-auto object-contain"
                         />
+                        </motion.div>
                       </motion.div>
                     ) : (
                       <motion.div

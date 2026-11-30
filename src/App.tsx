@@ -319,8 +319,10 @@ export default function App() {
             product={HERO_PRODUCT}
             lang={lang}
             reducedMotion={reducedMotion}
-            onInspect={handleInspectProduct}
           />
+
+          {/* 5-Stop Vertical Transition: Midnight Navy -> Off-White */}
+          <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-dark-to-light" />
 
           <ProductCatalog
             products={filteredProducts}
@@ -339,15 +341,8 @@ export default function App() {
             onInspect={handleInspectProduct}
           />
 
-          {/* Seamless Melt: Warm Canvas (#F7F6F2) dissolving into Navy (#0B132B) */}
-          <div
-            aria-hidden="true"
-            className="h-16 sm:h-24 w-full"
-            style={{
-              background:
-                'linear-gradient(180deg, #F7F6F2 0%, rgba(247,246,242,0.72) 28%, rgba(11,19,43,0.72) 72%, #0B132B 100%)',
-            }}
-          />
+          {/* 5-Stop Vertical Transition: Off-White -> Midnight Navy */}
+          <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-light-to-dark" />
 
           <EducationalFeatureSection
             id="why-protein"
@@ -377,15 +372,8 @@ export default function App() {
             isMobile={isMobile}
           />
 
-          {/* Seamless Melt: Navy (#060D1F) dissolving into Warm Canvas (#F7F6F2) */}
-          <div
-            aria-hidden="true"
-            className="h-16 sm:h-24 w-full"
-            style={{
-              background:
-                'linear-gradient(180deg, #060D1F 0%, rgba(6,13,31,0.72) 28%, rgba(247,246,242,0.78) 74%, #F7F6F2 100%)',
-            }}
-          />
+          {/* 5-Stop Vertical Transition: Midnight Navy -> Off-White */}
+          <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-dark-to-light" />
 
           <section id="trust-delivery" className="scroll-mt-20 py-14 sm:py-20 bg-[#F7F6F2] text-[#0B132B]">
             <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
@@ -429,19 +417,11 @@ export default function App() {
           </section>
         </main>
 
-        {/* Seamless Melt: Warm Canvas (#F7F6F2) dissolving into Footer Navy (#060D1F) */}
-        <div
-          aria-hidden="true"
-          className="h-16 sm:h-24 w-full"
-          style={{
-            background:
-              'linear-gradient(180deg, #F7F6F2 0%, rgba(247,246,242,0.7) 26%, rgba(6,13,31,0.78) 74%, #060D1F 100%)',
-          }}
-        />
+        {/* 5-Stop Vertical Transition: Off-White -> Midnight Navy */}
+        <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-light-to-dark" />
 
         {/* UI-08 & ART-16: Polished Editorial Footer (Single Social Placement for Snapchat — Zero Floating Dock) */}
-        <footer className="relative overflow-hidden bg-[#060D1F] text-white border-t border-white/10 pt-14 sm:pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px footer-top-sheen" />
+        <footer className="relative overflow-hidden bg-[#080F26] text-white pt-14 sm:pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-25"
@@ -528,16 +508,8 @@ export default function App() {
                 </a>
               </nav>
 
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/65">
+              <div className="flex items-center justify-center sm:justify-start text-xs text-white/65">
                 <p className="text-center sm:text-start">{t.footer.rights}</p>
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-white/85 hover:text-white transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F]"
-                >
-                  <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{t.footer.switchLang}</span>
-                </button>
               </div>
             </div>
           </div>

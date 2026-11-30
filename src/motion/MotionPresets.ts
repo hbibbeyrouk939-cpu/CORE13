@@ -120,3 +120,21 @@ export function staggerChildren(
     visible: { transition: { staggerChildren: stagger, delayChildren } },
   };
 }
+
+/**
+ * Gentle slow floating motion for studio product cutouts (restored per owner request).
+ * Respects prefers-reduced-motion: completely static when reduced is true.
+ */
+export function productFloat(reduced: boolean) {
+  if (reduced) {
+    return { y: 0 };
+  }
+  return {
+    y: [0, -7, 0],
+    transition: {
+      duration: 4.6,
+      repeat: Infinity,
+      ease: 'easeInOut' as const,
+    },
+  };
+}

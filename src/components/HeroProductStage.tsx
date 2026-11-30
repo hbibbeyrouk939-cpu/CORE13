@@ -6,7 +6,6 @@ import {
   Lang,
   Product,
   buildWhatsAppOrderUrl,
-  formatPriceMru,
 } from '../data/storeData';
 import {
   MOTION_TIMING,
@@ -23,27 +22,29 @@ interface HeroProductStageProps {
   product: Product;
   lang: Lang;
   reducedMotion: boolean;
-  onInspect: (product: Product) => void;
 }
+
+const HERO_BASE_HEX = '#080F26';
 
 export const HeroProductStage: React.FC<HeroProductStageProps> = ({
   product,
   lang,
   reducedMotion,
-  onInspect,
 }) => {
   const t = COPY[lang];
 
-  const isHeroQualityReady =
-    product.assetConstraints.eligibility === 'hero-eligible' &&
-    product.assetConstraints.naturalWidth >= 500;
+  // Directional seamless blend angle matching RTL/LTR reading flow (identical craft to EducationalFeatureSection)
+  const desktopFadeAngle = lang === 'ar' ? '90deg' : '270deg';
+
+  const heroCampaignTint =
+    'radial-gradient(ellipse 76% 70% at 50% 46%, rgba(8, 15, 38, 0.14) 0%, rgba(8, 15, 38, 0.56) 66%, #080F26 100%)';
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-[#060D1F] text-white pt-6 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
+      className="relative overflow-hidden bg-[#080F26] text-white pt-6 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24"
     >
-      {/* L1 Background Reveal (280ms, once only) */}
+      {/* L1 Ambient Navy/Blue Radial Lighting */}
       <motion.div
         aria-hidden="true"
         initial={reducedMotion ? false : { opacity: 0 }}
@@ -53,14 +54,110 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
         style={{
           background: `radial-gradient(ellipse 56% 52% at ${
             lang === 'ar' ? '26%' : '74%'
-          } 42%, ${product.accentHex}34 0%, rgba(18,35,74,0.34) 40%, rgba(6,13,31,0) 74%)`,
+          } 46%, rgba(56,189,248,0.16) 0%, rgba(29,78,216,0.12) 38%, rgba(8,15,38,0) 74%)`,
         }}
       />
 
+      {/* Desktop Atmospheric Gym-Bag Hero Visual — Melts Seamlessly into Midnight Navy (#080F26) */}
+      <motion.div
+        aria-hidden="true"
+        initial={reducedMotion ? false : { opacity: 0, scale: 1.03 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={reducedMotion ? MOTION_TRANSITIONS.instant : MOTION_TRANSITIONS.heroProduct}
+        className="hidden lg:block pointer-events-none absolute inset-y-0 end-0 w-[56%]"
+      >
+        <SafeImage
+          src="/images/hero-gym-bag.webp"
+          alt=""
+          ariaHidden
+          width={1200}
+          height={1200}
+          loading="eager"
+          decoding="sync"
+          highPriority
+          hideSkeleton
+          darkSkeleton
+          containerClassName="h-full w-full"
+          className="h-full w-full object-cover object-center hero-bag-grade"
+        />
+
+        {/* Subtle Navy Campaign Color Integration */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(8,15,38,0.34) 0%, rgba(14,32,68,0.22) 48%, rgba(8,15,38,0.5) 100%)',
+          }}
+        />
+        <div className="absolute inset-0" style={{ background: heroCampaignTint }} />
+
+        {/* Directional Edge Melt into Text Column + Top/Bottom Seamless Melt */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(${desktopFadeAngle}, rgba(8,15,38,0.04) 0%, rgba(8,15,38,0.44) 50%, ${HERO_BASE_HEX} 93%)`,
+          }}
+        />
+        <div
+          className="absolute inset-x-0 top-0 h-24"
+          style={{
+            background: `linear-gradient(180deg, ${HERO_BASE_HEX} 0%, transparent 100%)`,
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-28"
+          style={{
+            background: `linear-gradient(180deg, transparent 0%, ${HERO_BASE_HEX} 100%)`,
+          }}
+        />
+      </motion.div>
+
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        {/* Mobile Full-Bleed Seamless Hero Visual (Melts directly into #080F26 on top & bottom, zero box) */}
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, scale: 1.02 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={reducedMotion ? MOTION_TRANSITIONS.instant : MOTION_TRANSITIONS.heroProduct}
+          className="lg:hidden relative -mx-4 sm:-mx-6 -mt-6 mb-4 h-[300px] sm:h-[380px] overflow-hidden"
+        >
+          <SafeImage
+            src="/images/hero-gym-bag.webp"
+            alt={t.hero.titleLine1}
+            width={1200}
+            height={1200}
+            loading="eager"
+            decoding="sync"
+            highPriority
+            hideSkeleton
+            darkSkeleton
+            containerClassName="h-full w-full"
+            className="h-full w-full object-cover object-center hero-bag-grade"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(8,15,38,0.28) 0%, rgba(14,32,68,0.18) 50%, rgba(8,15,38,0.4) 100%)',
+            }}
+          />
+          <div className="absolute inset-0" style={{ background: heroCampaignTint }} />
+          <div
+            className="absolute inset-x-0 top-0 h-16"
+            style={{
+              background: `linear-gradient(180deg, ${HERO_BASE_HEX} 0%, transparent 100%)`,
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-28"
+            style={{
+              background: `linear-gradient(180deg, transparent 0%, rgba(8,15,38,0.72) 55%, ${HERO_BASE_HEX} 100%)`,
+            }}
+          />
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Editorial Copy Column */}
-          <div className="lg:col-span-6 space-y-6 order-2 lg:order-1">
+          <div className="lg:col-span-6 space-y-6">
             <motion.p
               initial={reducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -106,7 +203,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
                 <motion.div
                   key={idx}
                   variants={revealUp(reducedMotion, 0, 10)}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center"
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm px-3 py-3 text-center"
                 >
                   <div
                     dir="ltr"
@@ -126,14 +223,14 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
               variants={revealUp(reducedMotion, 0.42, 10)}
               initial={reducedMotion ? false : 'hidden'}
               animate="visible"
-              className="space-y-4 pt-2"
+              className="pt-2"
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <a
                   href={buildWhatsAppOrderUrl(product, lang)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-[#060D1F] hover:bg-emerald-400 active:scale-[0.985] transition-transform duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F]"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-[#060D1F] hover:bg-emerald-400 active:scale-[0.985] transition-transform duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080F26]"
                 >
                   <WhatsAppIcon className="h-5 w-5 shrink-0" />
                   <span>{t.hero.orderWhatsapp}</span>
@@ -141,71 +238,16 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
 
                 <a
                   href="#catalog"
-                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 active:scale-[0.985] transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F]"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 active:scale-[0.985] transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080F26]"
                 >
                   <span>{t.hero.exploreCatalog}</span>
                   <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
               </div>
-
-              {/* Quiet Product Spec & Price Line (Price stays static — never count-up) */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/70">
-                <span className="font-bold text-white/90">{product.name[lang]}</span>
-                <span aria-hidden="true" className="text-white/25">
-                  •
-                </span>
-                <span dir="ltr" className="font-display font-bold text-sky-300 tabular-nums">
-                  {formatPriceMru(product.priceMru, lang)}
-                </span>
-              </div>
             </motion.div>
-          </div>
-
-          {/* Clean Product Launch Stage — Zero Unnecessary Frame, Zero Pre-Appear Shadow Flash */}
-          <div className="lg:col-span-6 order-1 lg:order-2 flex items-center justify-center">
-            <div className="relative w-full max-w-[300px] sm:max-w-[390px] lg:max-w-[430px] flex items-center justify-center">
-              <motion.button
-                type="button"
-                onClick={() => onInspect(product)}
-                aria-label={`${t.hero.inspectFeatured}: ${product.name[lang]}`}
-                initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={reducedMotion ? MOTION_TRANSITIONS.instant : MOTION_TRANSITIONS.heroProduct}
-                className="group relative w-full py-2 sm:py-4 flex flex-col items-center justify-center cursor-pointer active:scale-[0.99] transition-transform duration-150 touch-manipulation rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-4 focus-visible:ring-offset-[#060D1F]"
-              >
-                <div className="relative z-10 w-full flex items-center justify-center">
-                  <SafeImage
-                    src={product.image}
-                    alt={product.name[lang]}
-                    width={product.assetConstraints.naturalWidth}
-                    height={product.assetConstraints.naturalHeight}
-                    maxDisplayWidth={product.assetConstraints.maxDisplayWidth}
-                    maxDisplayHeight={product.assetConstraints.maxDisplayHeight}
-                    loading={isHeroQualityReady ? 'eager' : 'lazy'}
-                    decoding={isHeroQualityReady ? 'sync' : 'async'}
-                    highPriority={isHeroQualityReady}
-                    hideSkeleton
-                    darkSkeleton
-                    fallbackLabel={product.name[lang]}
-                    containerClassName="w-full h-[270px] sm:h-[360px] lg:h-[410px] flex items-center justify-center"
-                    className="h-full max-h-full max-w-full w-auto object-contain hero-tub-hover"
-                  />
-                </div>
-              </motion.button>
-            </div>
           </div>
         </div>
       </div>
-
-      {/* Seamless Bottom Melt: Navy (#060D1F) dissolving softly into Warm Canvas (#F7F6F2) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(6,13,31,0) 0%, rgba(16,28,54,0.45) 38%, rgba(247,246,242,0.88) 82%, #F7F6F2 100%)',
-        }}
-      />
     </section>
   );
 };
