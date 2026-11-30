@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import {
   COPY,
   Lang,
@@ -212,7 +211,11 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 start-0 w-1.5"
-            style={{ backgroundColor: art.accentLineHex }}
+            style={{
+              background: isSkyCrimson
+                ? 'linear-gradient(180deg, #FDE047 0%, #F59E0B 45%, #B45309 100%)'
+                : art.accentLineHex,
+            }}
           />
         )}
 
@@ -375,7 +378,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
         }
         style={{
           background: isSkyCrimson
-            ? `linear-gradient(${lang === 'ar' ? '270deg' : '90deg'}, #DC2626 0%, #38BDF8 62%, transparent 100%)`
+            ? `linear-gradient(${lang === 'ar' ? '270deg' : '90deg'}, #D97706 0%, #F59E0B 48%, #38BDF8 85%, transparent 100%)`
             : `linear-gradient(${lang === 'ar' ? '270deg' : '90deg'}, ${art.accentLineHex} 0%, ${art.accentLineHex}33 62%, transparent 100%)`,
         }}
       >
@@ -410,7 +413,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
             className="hidden md:block pointer-events-none absolute top-7 bottom-7 start-0 w-[3px] rounded-full transition-transform duration-200 motion-reduce:transition-none"
             style={{
               background: isSkyCrimson
-                ? 'linear-gradient(180deg, #DC2626 0%, #38BDF8 100%)'
+                ? 'linear-gradient(180deg, #F59E0B 0%, #D97706 55%, #38BDF8 100%)'
                 : `linear-gradient(180deg, ${art.accentLineHex} 0%, ${art.accentLineHex}22 100%)`,
               transformOrigin: 'top',
               transform: isInteractiveHover ? 'scaleY(1.04)' : 'scaleY(0.92)',
@@ -479,14 +482,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
               >
                 {product.name[lang]}
               </h3>
-              <ArrowUpRight
-                className={`${featured ? 'h-4 w-4' : 'h-3.5 w-3.5 sm:h-4 sm:w-4'} shrink-0 mt-0.5 sm:mt-1 transition-colors duration-150 ${
-                  isDarkSurface
-                    ? 'text-white/55 group-hover/title:text-white'
-                    : 'text-[#0B132B]/45 group-hover/title:text-[#0B132B]'
-                }`}
-                aria-hidden="true"
-              />
+
             </div>
           </button>
 
@@ -543,7 +539,6 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
               }`}
             >
               <span>{t.catalog.inspectBtn}</span>
-              <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
             </button>
           </div>
 

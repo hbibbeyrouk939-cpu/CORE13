@@ -41,8 +41,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
   const Icon = isProtein ? Sparkles : Zap;
   const disableDesktopVisualMotion = reducedMotion || isMobile;
 
-  const sectionBg = isProtein ? 'bg-[#0B132B]' : 'bg-[#060D1F]';
-  const baseHex = isProtein ? '#0B132B' : '#060D1F';
+  const baseHex = '#050D20';
   const accentColor = isProtein ? '#EF4444' : '#38BDF8';
   const accentTextClass = isProtein ? 'text-red-300' : 'text-sky-300';
   const accentIconBoxClass = isProtein
@@ -58,11 +57,10 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
       ? '270deg'
       : '90deg';
 
-  const campaignTintGradient = isProtein
-    ? `radial-gradient(ellipse 75% 70% at 50% 35%, rgba(185, 28, 28, 0.28) 0%, rgba(11, 19, 43, 0.45) 68%, ${baseHex} 100%)`
-    : `radial-gradient(ellipse 75% 70% at 50% 38%, rgba(56, 189, 248, 0.22) 0%, rgba(6, 13, 31, 0.36) 66%, ${baseHex} 100%)`;
+  // Cinematic vertical gradient for Protein (top cool white -> ice blue -> steel -> royal -> deep navy at red line -> #050D20)
+  const proteinCinematicGradient =
+    'linear-gradient(180deg, #F7F6F2 0%, #FFFFFF 6%, #EAF3FF 16%, #BBD8FF 30%, #6598D8 46%, #173F78 64%, #0B1B3A 82%, #050D20 100%)';
 
-  // MOTION-11 (Protein: calm layered wave reveal) vs MOTION-12 (Creatine: crisp grid/scale snap, one-shot only)
   const desktopBackdropInitial = disableDesktopVisualMotion
     ? false
     : isProtein
@@ -96,12 +94,26 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
   return (
     <section
       id={id}
-      className={`scroll-mt-20 relative overflow-hidden py-12 sm:py-16 lg:py-24 text-white ${sectionBg}`}
+      className={`scroll-mt-20 relative overflow-hidden bg-[#050D20] text-white ${
+        isProtein ? 'pt-0 pb-14 sm:pb-16 lg:pt-28 lg:pb-24' : 'pt-12 pb-0 sm:pt-16 lg:pt-24'
+      }`}
     >
-      {/* ART-16: Ultra-subtle ambient texture (never obscures imagery or text legibility) */}
+      {/* Desktop Top Cinematic Gradient Band for Protein (seamless entry from Off-White Catalog) */}
+      {isProtein && (
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute inset-x-0 top-0 h-56 z-[1]"
+          style={{
+            background:
+              'linear-gradient(180deg, #F7F6F2 0%, #FFFFFF 10%, #EAF3FF 22%, #BBD8FF 38%, #6598D8 56%, #173F78 74%, #0B1B3A 88%, rgba(5,13,32,0) 100%)',
+          }}
+        />
+      )}
+
+      {/* Subtle ambient texture strictly in deep-navy zone */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-25"
+        className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20"
       />
       {!isProtein && (
         <div
@@ -110,7 +122,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
         />
       )}
 
-      {/* Desktop Atmospheric Campaign Scene (Distinct one-shot L2 motion per section, zero mobile parallax) */}
+      {/* Desktop Atmospheric Campaign Scene */}
       <motion.div
         aria-hidden="true"
         initial={desktopBackdropInitial}
@@ -134,25 +146,37 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
           className={`h-full w-full object-cover object-top ${photoGradeClass}`}
         />
 
-        <div className="absolute inset-0" style={{ background: campaignTintGradient }} />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isProtein
+              ? 'radial-gradient(ellipse 75% 70% at 50% 35%, rgba(23, 63, 120, 0.28) 0%, rgba(11, 27, 58, 0.48) 68%, #050D20 100%)'
+              : 'radial-gradient(ellipse 75% 70% at 50% 38%, rgba(56, 189, 248, 0.22) 0%, rgba(5, 13, 32, 0.36) 66%, #050D20 100%)',
+          }}
+        />
 
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(${desktopFadeAngle}, rgba(6,13,31,0.06) 0%, rgba(11,19,43,0.46) 52%, ${baseHex} 94%)`,
+            background: `linear-gradient(${desktopFadeAngle}, rgba(5,13,32,0.06) 0%, rgba(11,27,58,0.46) 52%, ${baseHex} 94%)`,
           }}
         />
         <div
-          className="absolute inset-x-0 bottom-0 h-28"
+          className="absolute inset-x-0 bottom-0 h-32"
           style={{
             background: `linear-gradient(180deg, transparent 0%, ${baseHex} 100%)`,
           }}
         />
       </motion.div>
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Mobile-Dedicated Full-Bleed Seamless Athlete Visual (No bordered box, fuller height) */}
-        <div className="lg:hidden relative -mx-4 sm:-mx-6 -mt-4 mb-5 h-[350px] sm:h-[420px] overflow-hidden">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Mobile Full-Bleed Cinematic Athlete Visual */}
+        <div
+          className={`lg:hidden relative -mx-4 sm:-mx-6 mb-5 overflow-hidden ${
+            isProtein ? 'h-[400px] sm:h-[460px]' : '-mt-4 h-[350px] sm:h-[420px]'
+          }`}
+          style={isProtein ? { background: proteinCinematicGradient } : undefined}
+        >
           <SafeImage
             src={imageSrc}
             alt=""
@@ -164,23 +188,49 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
             hideSkeleton
             darkSkeleton
             containerClassName="h-full w-full"
-            className={`h-full w-full object-cover object-[50%_14%] ${photoGradeClass}`}
+            className={`h-full w-full object-cover ${
+              isProtein ? 'object-[50%_18%] opacity-90' : 'object-[50%_14%]'
+            } ${photoGradeClass}`}
           />
-          <div className="absolute inset-0" style={{ background: campaignTintGradient }} />
-          {/* Top & Bottom Seamless Melt into Section Navy */}
-          <div
-            className="absolute inset-x-0 top-0 h-20"
-            style={{
-              background: `linear-gradient(180deg, ${baseHex} 0%, transparent 100%)`,
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `linear-gradient(180deg, transparent 0%, rgba(6,13,31,0.22) 55%, ${baseHex} 98%)`,
-            }}
-          />
-          <div className="absolute bottom-3 inset-x-4 sm:inset-x-6 flex items-center gap-2.5" dir="ltr">
+
+          {isProtein ? (
+            <>
+              {/* Cinematic Vertical Gradient Overlay on Protein Mobile:
+                  Cool White -> Ice Blue -> Royal Blue -> Deep Navy right at the Red Line */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, #F7F6F2 0%, rgba(255,255,255,0.92) 7%, rgba(234,243,255,0.78) 18%, rgba(187,216,255,0.52) 32%, rgba(101,152,216,0.34) 48%, rgba(23,63,120,0.55) 66%, rgba(11,27,58,0.88) 82%, #050D20 96%)',
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 75% 70% at 50% 38%, rgba(56, 189, 248, 0.22) 0%, rgba(5, 13, 32, 0.36) 66%, #050D20 100%)',
+                }}
+              />
+              <div
+                className="absolute inset-x-0 top-0 h-20"
+                style={{
+                  background: `linear-gradient(180deg, ${baseHex} 0%, transparent 100%)`,
+                }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(180deg, transparent 0%, rgba(5,13,32,0.22) 55%, ${baseHex} 98%)`,
+                }}
+              />
+            </>
+          )}
+
+          {/* Reference Index & Red/Sky Line Anchor */}
+          <div className="absolute bottom-3.5 inset-x-4 sm:inset-x-6 flex items-center gap-2.5" dir="ltr">
             <span
               className={`font-display text-xs font-bold tracking-[0.22em] uppercase ${accentTextClass}`}
             >
@@ -188,8 +238,10 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
             </span>
             <span
               aria-hidden="true"
-              className="h-px flex-1 max-w-[64px]"
-              style={{ backgroundColor: `${accentColor}99` }}
+              className="h-[2px] flex-1 max-w-[72px]"
+              style={{
+                background: `linear-gradient(90deg, ${accentColor} 0%, transparent 100%)`,
+              }}
             />
           </div>
         </div>
@@ -199,7 +251,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
             isProtein ? '' : 'lg:justify-items-end'
           }`}
         >
-          {/* L2 Section Content Reveal (Protein wave vs Creatine crisp snap — once only, static in reducedMotion) */}
+          {/* L2 Section Content Reveal */}
           <motion.div
             initial={contentInitial}
             whileInView={contentAnimate}
@@ -214,7 +266,6 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
                 >
                   {indexLabel}
                 </span>
-                {/* MOTION-11 linear wave vs MOTION-12 one-shot crisp line pulse (zero loop) */}
                 <motion.span
                   initial={reducedMotion ? false : { scaleX: 0 }}
                   whileInView={isProtein ? { scaleX: 1 } : { scaleX: [0, 1.14, 1] }}
@@ -239,7 +290,7 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
               </p>
             </div>
 
-            <div className="divide-y divide-white/10 rounded-3xl border border-white/10 bg-[#060D1F]/68 backdrop-blur-sm">
+            <div className="divide-y divide-white/10 rounded-3xl border border-white/10 bg-[#050D20]/75 backdrop-blur-sm">
               {points.map((pt, idx) => (
                 <motion.div
                   key={idx}
@@ -290,6 +341,14 @@ export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps>
           </motion.div>
         </div>
       </div>
+
+      {/* Reversed Cinematic Vertical Gradient at Bottom of Creatine (#050D20 -> #0B1B3A -> #173F78 -> #6598D8 -> #BBD8FF -> #EAF3FF -> #F7F6F2) */}
+      {!isProtein && (
+        <div
+          aria-hidden="true"
+          className="relative z-10 mt-12 sm:mt-16 lg:mt-20 h-36 sm:h-44 lg:h-48 w-full section-transition-dark-to-light"
+        />
+      )}
     </section>
   );
 };

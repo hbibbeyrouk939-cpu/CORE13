@@ -24,7 +24,7 @@ interface HeroProductStageProps {
   reducedMotion: boolean;
 }
 
-const HERO_BASE_HEX = '#080F26';
+const HERO_BASE_HEX = '#050D20';
 
 export const HeroProductStage: React.FC<HeroProductStageProps> = ({
   product,
@@ -37,12 +37,12 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
   const desktopFadeAngle = lang === 'ar' ? '90deg' : '270deg';
 
   const heroCampaignTint =
-    'radial-gradient(ellipse 76% 70% at 50% 46%, rgba(8, 15, 38, 0.14) 0%, rgba(8, 15, 38, 0.56) 66%, #080F26 100%)';
+    'radial-gradient(ellipse 76% 70% at 50% 46%, rgba(5, 13, 32, 0.14) 0%, rgba(5, 13, 32, 0.56) 66%, #050D20 100%)';
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-[#080F26] text-white pt-6 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24"
+      className="relative overflow-hidden bg-[#050D20] text-white pt-6 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24"
     >
       {/* L1 Ambient Navy/Blue Radial Lighting */}
       <motion.div
@@ -54,11 +54,11 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
         style={{
           background: `radial-gradient(ellipse 56% 52% at ${
             lang === 'ar' ? '26%' : '74%'
-          } 46%, rgba(56,189,248,0.16) 0%, rgba(29,78,216,0.12) 38%, rgba(8,15,38,0) 74%)`,
+          } 46%, rgba(56,189,248,0.16) 0%, rgba(29,78,216,0.12) 38%, rgba(5,13,32,0) 74%)`,
         }}
       />
 
-      {/* Desktop Atmospheric Gym-Bag Hero Visual — Melts Seamlessly into Midnight Navy (#080F26) */}
+      {/* Desktop Atmospheric Gym-Bag Hero Visual — Melts Seamlessly into Midnight Navy (#050D20) */}
       <motion.div
         aria-hidden="true"
         initial={reducedMotion ? false : { opacity: 0, scale: 1.03 }}
@@ -86,7 +86,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(8,15,38,0.34) 0%, rgba(14,32,68,0.22) 48%, rgba(8,15,38,0.5) 100%)',
+              'linear-gradient(180deg, rgba(5,13,32,0.34) 0%, rgba(14,32,68,0.22) 48%, rgba(5,13,32,0.5) 100%)',
           }}
         />
         <div className="absolute inset-0" style={{ background: heroCampaignTint }} />
@@ -95,7 +95,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(${desktopFadeAngle}, rgba(8,15,38,0.04) 0%, rgba(8,15,38,0.44) 50%, ${HERO_BASE_HEX} 93%)`,
+            background: `linear-gradient(${desktopFadeAngle}, rgba(5,13,32,0.04) 0%, rgba(5,13,32,0.44) 50%, ${HERO_BASE_HEX} 93%)`,
           }}
         />
         <div
@@ -113,12 +113,12 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
       </motion.div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Mobile Full-Bleed Seamless Hero Visual (Melts directly into #080F26 on top & bottom, zero box) */}
+        {/* Mobile Full-Bleed Seamless Hero Visual — Deep Alpha Mask Dissolve into #050D20 (Zero bottom edge) */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, scale: 1.02 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={reducedMotion ? MOTION_TRANSITIONS.instant : MOTION_TRANSITIONS.heroProduct}
-          className="lg:hidden relative -mx-4 sm:-mx-6 -mt-6 mb-4 h-[300px] sm:h-[380px] overflow-hidden"
+          className="lg:hidden relative -mx-4 sm:-mx-6 -mt-6 -mb-8 h-[330px] sm:h-[400px] overflow-hidden hero-bag-mobile-mask"
         >
           <SafeImage
             src="/images/hero-gym-bag.webp"
@@ -137,20 +137,13 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(8,15,38,0.28) 0%, rgba(14,32,68,0.18) 50%, rgba(8,15,38,0.4) 100%)',
+                'linear-gradient(180deg, rgba(5,13,32,0.22) 0%, rgba(11,27,58,0.16) 44%, rgba(5,13,32,0.72) 82%, #050D20 100%)',
             }}
           />
-          <div className="absolute inset-0" style={{ background: heroCampaignTint }} />
           <div
-            className="absolute inset-x-0 top-0 h-16"
+            className="absolute inset-x-0 top-0 h-14"
             style={{
               background: `linear-gradient(180deg, ${HERO_BASE_HEX} 0%, transparent 100%)`,
-            }}
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 h-28"
-            style={{
-              background: `linear-gradient(180deg, transparent 0%, rgba(8,15,38,0.72) 55%, ${HERO_BASE_HEX} 100%)`,
             }}
           />
         </motion.div>
@@ -230,7 +223,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
                   href={buildWhatsAppOrderUrl(product, lang)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-[#060D1F] hover:bg-emerald-400 active:scale-[0.985] transition-transform duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080F26]"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-[#060D1F] hover:bg-emerald-400 active:scale-[0.985] transition-transform duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050D20]"
                 >
                   <WhatsAppIcon className="h-5 w-5 shrink-0" />
                   <span>{t.hero.orderWhatsapp}</span>
@@ -238,7 +231,7 @@ export const HeroProductStage: React.FC<HeroProductStageProps> = ({
 
                 <a
                   href="#catalog"
-                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 active:scale-[0.985] transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080F26]"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 active:scale-[0.985] transition touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050D20]"
                 >
                   <span>{t.hero.exploreCatalog}</span>
                   <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />

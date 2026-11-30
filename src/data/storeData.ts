@@ -135,7 +135,7 @@ export const PRODUCTS: Product[] = [
       visualOffset: { x: 0, y: 0 },
       shadowStyle: 'grounded',
       surfaceTone: 'sky-crimson',
-      accentLineHex: '#DC2626',
+      accentLineHex: '#D97706',
       stageTag: { ar: '76 حصة • حجم اقتصادي', fr: '76 doses • Grand format' },
     },
     badgeKey: 'bestValue',

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { Globe, Menu } from 'lucide-react';
+import { Globe, Menu, Truck } from 'lucide-react';
 import {
   AVAILABLE_CATEGORIES,
   AVAILABLE_GOALS,
@@ -341,9 +341,6 @@ export default function App() {
             onInspect={handleInspectProduct}
           />
 
-          {/* 5-Stop Vertical Transition: Off-White -> Midnight Navy */}
-          <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-light-to-dark" />
-
           <EducationalFeatureSection
             id="why-protein"
             lang={lang}
@@ -371,9 +368,6 @@ export default function App() {
             reducedMotion={reducedMotion}
             isMobile={isMobile}
           />
-
-          {/* 5-Stop Vertical Transition: Midnight Navy -> Off-White */}
-          <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-dark-to-light" />
 
           <section id="trust-delivery" className="scroll-mt-20 py-14 sm:py-20 bg-[#F7F6F2] text-[#0B132B]">
             <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
@@ -409,7 +403,7 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="lg:col-span-5">
+                <div className="hidden lg:block lg:col-span-5">
                   <DeliverySignalCard lang={lang} />
                 </div>
               </div>
@@ -420,24 +414,72 @@ export default function App() {
         {/* 5-Stop Vertical Transition: Off-White -> Midnight Navy */}
         <div aria-hidden="true" className="h-28 sm:h-40 lg:h-44 w-full section-transition-light-to-dark" />
 
-        {/* UI-08 & ART-16: Polished Editorial Footer (Single Social Placement for Snapchat — Zero Floating Dock) */}
-        <footer className="relative overflow-hidden bg-[#080F26] text-white pt-14 sm:pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+        {/* UI-08 & ART-16: Polished Editorial Footer (Mobile merges free delivery + floating delivery backdrop) */}
+        <footer className="relative overflow-hidden bg-[#050D20] text-white pt-12 sm:pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+          {/* Mobile-Only Atmospheric Delivery Handover Backdrop swimming softly behind the merged section */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-25"
+            className="lg:hidden pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/images/delivery-handover.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-center opacity-[0.22] scale-105"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, #050D20 0%, rgba(5,13,32,0.68) 26%, rgba(11,27,58,0.62) 58%, #050D20 96%)',
+              }}
+            />
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20"
           />
 
-          <div className="relative mx-auto max-w-6xl px-4 sm:px-6 space-y-10">
+          <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 space-y-8 sm:space-y-10">
+            {/* Mobile-Only Integrated Delivery Signal (Replaces standalone card on mobile) */}
+            <div className="lg:hidden space-y-3 pb-6 border-b border-white/12">
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-400/15 border border-emerald-400/25 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span>{t.trust.deliveryCard.status}</span>
+              </div>
+              <h3 className="text-xl font-extrabold leading-snug text-white [text-wrap:balance]">
+                {t.trust.deliveryCard.title}
+              </h3>
+              <p className="text-sm text-white/80 leading-relaxed">
+                {t.trust.deliveryCard.desc}
+              </p>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#050D20]/60 backdrop-blur-sm px-4 py-3 text-xs font-bold">
+                <span className="inline-flex items-center gap-2 text-white">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sky-400/15 text-sky-300">
+                    <Truck className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span>{t.trust.deliveryCard.origin}</span>
+                </span>
+                <span className="flex-1 border-t border-dashed border-white/25" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                  <span>{t.trust.deliveryCard.destination}</span>
+                </span>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
               <div className="lg:col-span-7 space-y-4">
                 <CoreLogo className="h-9" color="white" showSubtitle ariaLabel="CORE" />
                 <h2 className="text-2xl sm:text-3xl font-extrabold pt-2 [text-wrap:balance]">
                   {t.footer.headline}
                 </h2>
-                <p className="text-sm sm:text-base text-white/75 max-w-lg leading-relaxed">
+                <p className="text-sm sm:text-base text-white/80 max-w-lg leading-relaxed">
                   {t.footer.sub}
                 </p>
-                <p className="inline-flex items-center gap-2 text-xs font-semibold text-sky-300">
+                <p className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-sky-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shrink-0" aria-hidden="true" />
                   <span>{t.footer.deliveryNote}</span>
                 </p>
