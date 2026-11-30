@@ -384,33 +384,22 @@ export default function App() {
           {/* Seamless Deep-to-Mid-Blue Quality Bridge linking Why Creatine directly into Footer (Zero white gap) */}
           <section
             id="trust-delivery"
-            className="scroll-mt-20 relative overflow-hidden py-16 sm:py-24 text-white"
-            style={{
-              background:
-                'linear-gradient(180deg, #050D20 0%, #0C2147 26%, #133163 50%, #0C2147 76%, #050D20 100%)',
-            }}
+            className="scroll-mt-20 relative overflow-hidden py-16 sm:py-24 bg-[#050D20] text-white"
           >
-            {/* Atmospheric Shadowy Supplements Shelf Backdrop (same subtle shadow approach as Why Protein) */}
+            {/* High-Clarity Atmospheric Supplements Shelf Backdrop (Matched contrast & depth to Delivery Footer) */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
               <img
                 src="/images/supplements-shelf.webp"
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover object-center opacity-[0.17] grayscale-[35%] contrast-110 scale-105"
+                className="h-full w-full object-cover object-center opacity-[0.34] contrast-110 scale-105"
               />
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, #050D20 0%, rgba(12,33,71,0.72) 22%, rgba(19,49,99,0.62) 50%, rgba(12,33,71,0.74) 78%, #050D20 100%)',
-                }}
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 75% 65% at 50% 50%, rgba(56,189,248,0.08) 0%, rgba(5,13,32,0.52) 76%, #050D20 100%)',
+                    'linear-gradient(180deg, #050D20 0%, rgba(5,13,32,0.58) 20%, rgba(11,27,58,0.54) 52%, rgba(5,13,32,0.62) 82%, #050D20 98%)',
                 }}
               />
             </div>
@@ -439,7 +428,7 @@ export default function App() {
                     return (
                       <div
                         key={pillar.index}
-                        className="group relative overflow-hidden rounded-3xl border border-sky-300/20 bg-[#050D20]/60 backdrop-blur-md p-5 flex flex-col justify-between gap-5 transition-colors duration-200 hover:border-sky-300/40"
+                        className="group relative overflow-hidden rounded-3xl border border-sky-300/25 bg-[#050D20]/45 backdrop-blur-sm p-5 flex flex-col justify-between gap-5 transition-colors duration-200 hover:border-sky-300/45"
                       >
                         {/* Top subtle sky hairline */}
                         <span
