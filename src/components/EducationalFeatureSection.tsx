@@ -1,0 +1,287 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { AlertCircle, Sparkles, Zap } from 'lucide-react';
+import { Lang } from '../data/storeData';
+import {
+  EASE_EDITORIAL,
+  EASE_MICRO,
+  MOTION_TIMING,
+  MOTION_TRANSITIONS,
+} from '../motion/MotionPresets';
+import { SafeImage } from './SafeImage';
+
+interface EducationalFeatureSectionProps {
+  id: string;
+  lang: Lang;
+  variant: 'protein' | 'creatine';
+  indexLabel: string;
+  title: string;
+  lead: string;
+  points: readonly { readonly title: string; readonly desc: string }[];
+  disclaimer: string;
+  imageSrc: string;
+  reducedMotion: boolean;
+  isMobile: boolean;
+}
+
+export const EducationalFeatureSection: React.FC<EducationalFeatureSectionProps> = ({
+  id,
+  lang,
+  variant,
+  indexLabel,
+  title,
+  lead,
+  points,
+  disclaimer,
+  imageSrc,
+  reducedMotion,
+  isMobile,
+}) => {
+  const isProtein = variant === 'protein';
+  const Icon = isProtein ? Sparkles : Zap;
+  const disableDesktopVisualMotion = reducedMotion || isMobile;
+
+  const sectionBg = isProtein ? 'bg-[#0B132B]' : 'bg-[#060D1F]';
+  const baseHex = isProtein ? '#0B132B' : '#060D1F';
+  const accentColor = isProtein ? '#EF4444' : '#38BDF8';
+  const accentTextClass = isProtein ? 'text-red-300' : 'text-sky-300';
+  const accentIconBoxClass = isProtein
+    ? 'bg-red-500/15 text-red-300 border border-red-400/20'
+    : 'bg-sky-400/15 text-sky-300 border border-sky-400/20';
+  const photoGradeClass = isProtein ? 'edu-grade-protein' : 'edu-grade-creatine';
+
+  const desktopFadeAngle = isProtein
+    ? lang === 'ar'
+      ? '90deg'
+      : '270deg'
+    : lang === 'ar'
+      ? '270deg'
+      : '90deg';
+
+  const campaignTintGradient = isProtein
+    ? `radial-gradient(ellipse 75% 70% at 50% 35%, rgba(185, 28, 28, 0.28) 0%, rgba(11, 19, 43, 0.45) 68%, ${baseHex} 100%)`
+    : `radial-gradient(ellipse 75% 70% at 50% 38%, rgba(56, 189, 248, 0.22) 0%, rgba(6, 13, 31, 0.36) 66%, ${baseHex} 100%)`;
+
+  // MOTION-11 (Protein: calm layered wave reveal) vs MOTION-12 (Creatine: crisp grid/scale snap, one-shot only)
+  const desktopBackdropInitial = disableDesktopVisualMotion
+    ? false
+    : isProtein
+      ? { opacity: 0.72, clipPath: 'inset(6% 0% 0% 0%)' }
+      : { opacity: 0.74, scale: 1.03 };
+
+  const desktopBackdropAnimate = isProtein
+    ? { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }
+    : { opacity: 1, scale: 1 };
+
+  const desktopBackdropTransition = disableDesktopVisualMotion
+    ? MOTION_TRANSITIONS.instant
+    : isProtein
+      ? { duration: MOTION_TIMING.sectionReveal, ease: EASE_EDITORIAL }
+      : { duration: 0.48, ease: EASE_MICRO };
+
+  const contentInitial = reducedMotion
+    ? false
+    : isProtein
+      ? { opacity: 0, y: isMobile ? 8 : 14 }
+      : { opacity: 0, scale: isMobile ? 1 : 0.985 };
+
+  const contentAnimate = isProtein ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1 };
+
+  const contentTransition = reducedMotion
+    ? MOTION_TRANSITIONS.instant
+    : isProtein
+      ? MOTION_TRANSITIONS.section
+      : { duration: 0.48, ease: EASE_MICRO };
+
+  return (
+    <section
+      id={id}
+      className={`scroll-mt-20 relative overflow-hidden py-12 sm:py-16 lg:py-24 text-white ${sectionBg}`}
+    >
+      {/* ART-16: Ultra-subtle ambient texture (never obscures imagery or text legibility) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-25"
+      />
+      {!isProtein && (
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute inset-y-0 end-0 w-[46%] stage-grid-pattern opacity-25"
+        />
+      )}
+
+      {/* Desktop Atmospheric Campaign Scene (Distinct one-shot L2 motion per section, zero mobile parallax) */}
+      <motion.div
+        aria-hidden="true"
+        initial={desktopBackdropInitial}
+        whileInView={desktopBackdropAnimate}
+        viewport={{ once: true, amount: 0.22 }}
+        transition={desktopBackdropTransition}
+        className={`hidden lg:block pointer-events-none absolute inset-y-0 w-[54%] ${
+          isProtein ? 'end-0' : 'start-0'
+        }`}
+      >
+        <SafeImage
+          src={imageSrc}
+          alt=""
+          ariaHidden
+          width={667}
+          height={1000}
+          loading="lazy"
+          decoding="async"
+          darkSkeleton
+          containerClassName="h-full w-full"
+          className={`h-full w-full object-cover object-top ${photoGradeClass}`}
+        />
+
+        <div className="absolute inset-0" style={{ background: campaignTintGradient }} />
+
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(${desktopFadeAngle}, rgba(6,13,31,0.06) 0%, rgba(11,19,43,0.46) 52%, ${baseHex} 94%)`,
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-28"
+          style={{
+            background: `linear-gradient(180deg, transparent 0%, ${baseHex} 100%)`,
+          }}
+        />
+      </motion.div>
+
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Mobile-Dedicated Compact Visual Header */}
+        <div className="lg:hidden relative mb-6 h-[215px] sm:h-[260px] w-full overflow-hidden rounded-3xl border border-white/10">
+          <SafeImage
+            src={imageSrc}
+            alt=""
+            ariaHidden
+            width={667}
+            height={1000}
+            loading="lazy"
+            decoding="async"
+            darkSkeleton
+            containerClassName="h-full w-full"
+            className={`h-full w-full object-cover object-[50%_20%] ${photoGradeClass}`}
+          />
+          <div className="absolute inset-0" style={{ background: campaignTintGradient }} />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, rgba(6,13,31,0.08) 0%, rgba(6,13,31,0.35) 56%, ${baseHex} 100%)`,
+            }}
+          />
+          <div className="absolute bottom-3.5 inset-x-4 flex items-center gap-2.5" dir="ltr">
+            <span
+              className={`font-display text-xs font-bold tracking-[0.22em] uppercase ${accentTextClass}`}
+            >
+              {indexLabel}
+            </span>
+            <span
+              aria-hidden="true"
+              className="h-px flex-1 max-w-[64px]"
+              style={{ backgroundColor: `${accentColor}99` }}
+            />
+          </div>
+        </div>
+
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-8 ${
+            isProtein ? '' : 'lg:justify-items-end'
+          }`}
+        >
+          {/* L2 Section Content Reveal (Protein wave vs Creatine crisp snap — once only, static in reducedMotion) */}
+          <motion.div
+            initial={contentInitial}
+            whileInView={contentAnimate}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={contentTransition}
+            className={`lg:col-span-7 space-y-5 sm:space-y-6 ${isProtein ? '' : 'lg:col-start-6'}`}
+          >
+            <div className="space-y-3">
+              <div className="hidden lg:flex items-center gap-3" dir="ltr">
+                <span
+                  className={`font-display text-xs font-bold tracking-[0.24em] uppercase ${accentTextClass}`}
+                >
+                  {indexLabel}
+                </span>
+                {/* MOTION-11 linear wave vs MOTION-12 one-shot crisp line pulse (zero loop) */}
+                <motion.span
+                  initial={reducedMotion ? false : { scaleX: 0 }}
+                  whileInView={isProtein ? { scaleX: 1 } : { scaleX: [0, 1.14, 1] }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={
+                    reducedMotion
+                      ? MOTION_TRANSITIONS.instant
+                      : isProtein
+                        ? MOTION_TRANSITIONS.section
+                        : { duration: 0.5, times: [0, 0.65, 1], ease: EASE_MICRO }
+                  }
+                  style={{ transformOrigin: 'left', backgroundColor: accentColor }}
+                  className="h-[2px] w-14 opacity-85"
+                />
+              </div>
+
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight [text-wrap:balance]">
+                {title}
+              </h2>
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
+                {lead}
+              </p>
+            </div>
+
+            <div className="divide-y divide-white/10 rounded-3xl border border-white/10 bg-[#060D1F]/68 backdrop-blur-sm">
+              {points.map((pt, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={
+                    reducedMotion || isMobile
+                      ? false
+                      : isProtein
+                        ? { opacity: 0, y: 10 }
+                        : { opacity: 0, x: lang === 'ar' ? 10 : -10 }
+                  }
+                  whileInView={{ opacity: 1, y: 0, x: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={
+                    reducedMotion || isMobile
+                      ? MOTION_TRANSITIONS.instant
+                      : {
+                          duration: isProtein ? 0.46 : 0.36,
+                          delay: idx * 0.07,
+                          ease: isProtein ? EASE_EDITORIAL : EASE_MICRO,
+                        }
+                  }
+                  className="p-4 sm:p-5 flex items-start gap-3.5"
+                >
+                  <span
+                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accentIconBoxClass}`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                      {pt.title}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
+                      {pt.desc}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            <p className="flex items-start gap-2 text-[11px] text-white/65 leading-relaxed pt-1">
+              <AlertCircle
+                className={`h-4 w-4 shrink-0 mt-0.5 ${accentTextClass}`}
+                aria-hidden="true"
+              />
+              <span>{disclaimer}</span>
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
