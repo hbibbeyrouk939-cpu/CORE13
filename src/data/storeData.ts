@@ -381,12 +381,9 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    // DATA-01 / DECISION-03: Temporarily hidden due to visual mismatch (creatine-ocn.webp prints NET WT. 300g vs 120g data).
-    // Source data is preserved intact without deletion or guessed values until a verified 120g cutout or verified 300g data is supplied.
+    // Verified 120g Unflavored cutout (public/images/creatine-ocn.webp, 1200x1400 RGBA) matches 120g / 40 servings catalog data.
     id: 'creatine-ocn-120',
     visibility: 'visible',
-    visibilityReason:
-      'DATA-01 / DECISION-03: Cutout image displays NET WT. 300g while catalog data specifies 120g (40 servings). Hidden temporarily pending verified asset/data match.',
     category: 'creatine',
     goals: ['strength', 'muscle'],
     priceMru: 550,
@@ -568,7 +565,11 @@ export const PRODUCTS: Product[] = [
 ];
 
 export function isProductVisible(product: Product): boolean {
-  return product.visibility === 'visible';
+  return (
+    product.visibility === 'visible' &&
+    product.assetConstraints.eligibility !== 'hidden-mismatch' &&
+    !product.visibilityReason
+  );
 }
 
 export const VISIBLE_PRODUCTS: Product[] = PRODUCTS.filter(isProductVisible);
@@ -595,11 +596,14 @@ export const COPY = {
   ar: {
     metaTitle: 'CORE — Protein & Creatine | مكملات رياضية مختارة في موريتانيا',
     metaDesc:
-      'مكملات رياضية مختارة بعناية من البروتين والكرياتين وإكسسوارات الجيم، بمعلومات واضحة وأسعار مناسبة وتوصيل مجاني في موريتانيا.',
+      'مكملات رياضية مختارة بعناية من البروتين والكرياتين وإكسسوارات الجيم، بمعلومات واضحة وأسعار مناسبة وتوصيل مجاني في نواكشوط وإلى مختلف الولايات حسب التوفر ومواعيد الإرسال المؤكدة.',
     skipToContent: 'الانتقال مباشرة إلى المحتوى',
     nav: {
       ariaLabel: 'التنقل الرئيسي',
-      homeLabel: 'العودة إلى بداية صفحة CORE',
+      homeLabel: 'العودة إلى بوابة CORE الرئيسية',
+      home: 'الرئيسية',
+      backToStore: 'العودة إلى المتجر',
+      enterStore: 'اكتشف المنتجات',
       openMenu: 'فتح القائمة',
       closeMenu: 'إغلاق القائمة',
       switchLang: 'التبديل إلى الفرنسية',
@@ -608,6 +612,22 @@ export const COPY = {
       whyCreatine: 'لماذا الكرياتين؟',
       delivery: 'التوصيل',
       whatsapp: 'اطلب عبر واتساب',
+    },
+    gateway: {
+      ariaLabel: 'بوابة CORE الرئيسية',
+      brandTag: 'CORE / SPORTS NUTRITION',
+      indexTag: '01 — PERFORMANCE',
+      titleLine1: 'اختيارك الذكي،',
+      titleLine2: 'يبدأ من هنا.',
+      description:
+        'مكملات رياضية مختارة بعناية، بمواصفات واضحة لتعرف ماذا تختار قبل كل تمرين.',
+      cta: 'اكتشف المنتجات',
+      categoriesLine: 'PROTEIN · CREATINE · ACCESSORIES',
+      features: [
+        { key: 'quality', line1: 'PREMIUM', line2: 'QUALITY' },
+        { key: 'performance', line1: 'HIGH', line2: 'PERFORMANCE' },
+        { key: 'results', line1: 'REAL', line2: 'RESULTS' },
+      ],
     },
     hero: {
       eyebrow: 'مكملات رياضية مختارة • موريتانيا',
@@ -629,7 +649,7 @@ export const COPY = {
         { value: '76', label: 'حصة كاملة' },
         { value: '0g', label: 'سكر مضاف' },
       ],
-      deliveryHint: 'توصيل مجاني إلى مختلف أنحاء موريتانيا',
+      deliveryHint: 'توصيل مجاني في نواكشوط ومختلف الولايات حسب التوفر ومواعيد الإرسال المؤكدة',
     },
     trust: {
       eyebrow: 'وضوح وجودة قبل الطلب',
@@ -756,7 +776,7 @@ export const COPY = {
       ctaOpened: 'تم فتح واتساب — يمكنك النسخ أدناه إن لم يفتح',
       copyMessage: 'نسخ رسالة الطلب',
       copiedMessage: 'تم نسخ الرسالة بنجاح',
-      availabilityNote: 'توصيل مجاني — أكّد التوفر وموعد التسليم عبر WhatsApp',
+      availabilityNote: 'توصيل مجاني في نواكشوط ومختلف الولايات حسب التوفر ومواعيد الإرسال المؤكدة عبر WhatsApp',
       disclaimer:
         'المعلومات الواردة لأغراض تعريفية وتسويقية عامة وليست نصيحة طبية أو تشخيصاً أو علاجاً. المكملات لا تغني عن التغذية المتوازنة ونمط الحياة الصحي. اقرأ ملصق المنتج والتزم بالجرعة الموصى بها، واستشر طبيباً أو اختصاصي تغذية عند وجود حالة صحية أو تناول أدوية أو أثناء الحمل أو الرضاعة.',
     },
@@ -765,7 +785,8 @@ export const COPY = {
       headlineLine1: 'هل لديك ســـؤال',
       headlineLine2: 'قبل اختيـــار مكمّـــلك الغذائي؟',
       sub: 'تواصل معنا مباشرة عبر WhatsApp للتحقق من التوفر وطلب التوصيل المجاني، أو تابع جديدنا على Snapchat.',
-      deliveryNote: 'توصيل مجاني إلى مختلف أنحاء موريتانيا • أكّد منطقتك عند الطلب',
+      deliveryNote: 'توصيل مجاني في نواكشوط ومختلف الولايات حسب التوفر ومواعيد الإرسال المؤكدة • أكّد منطقتك عند الطلب',
+      followUs: 'تابعنا على',
       whatsappLabel: 'الطلب والاستفسار عبر WhatsApp',
       snapchatLabel: 'تابعنا على Snapchat',
       rights: '© 2026 CORE — PROTEIN & CREATINE. جميع الحقوق محفوظة.',
@@ -775,11 +796,14 @@ export const COPY = {
   fr: {
     metaTitle: 'CORE — Protein & Creatine | Compléments sportifs en Mauritanie',
     metaDesc:
-      'Compléments sportifs soigneusement sélectionnés (Whey, Créatine, Shaker), informations claires, prix accessibles et livraison gratuite en Mauritanie.',
+      'Compléments sportifs soigneusement sélectionnés (Whey, Créatine, Shaker), informations claires, prix accessibles et livraison gratuite à Nouakchott et vers les autres wilayas selon les disponibilités et délais d’envoi confirmés.',
     skipToContent: 'Aller au contenu principal',
     nav: {
       ariaLabel: 'Navigation principale',
-      homeLabel: 'Retour en haut de CORE',
+      homeLabel: 'Retour au portail CORE',
+      home: 'Accueil',
+      backToStore: 'Retour à la boutique',
+      enterStore: 'Découvrir les produits',
       openMenu: 'Ouvrir le menu',
       closeMenu: 'Fermer le menu',
       switchLang: 'Passer en arabe',
@@ -788,6 +812,22 @@ export const COPY = {
       whyCreatine: 'Pourquoi la Créatine ?',
       delivery: 'Livraison',
       whatsapp: 'Commander WhatsApp',
+    },
+    gateway: {
+      ariaLabel: 'Portail CORE Sports Nutrition',
+      brandTag: 'CORE / SPORTS NUTRITION',
+      indexTag: '01 — PERFORMANCE',
+      titleLine1: 'Votre choix intelligent,',
+      titleLine2: 'commence ici.',
+      description:
+        'Des compléments sportifs soigneusement sélectionnés, avec des fiches claires pour savoir quoi choisir avant chaque séance.',
+      cta: 'Découvrir les produits',
+      categoriesLine: 'PROTEIN · CREATINE · ACCESSORIES',
+      features: [
+        { key: 'quality', line1: 'PREMIUM', line2: 'QUALITY' },
+        { key: 'performance', line1: 'HIGH', line2: 'PERFORMANCE' },
+        { key: 'results', line1: 'REAL', line2: 'RESULTS' },
+      ],
     },
     hero: {
       eyebrow: 'COMPLÉMENTS SÉLECTIONNÉS • MAURITANIE',
@@ -809,7 +849,7 @@ export const COPY = {
         { value: '76', label: 'Portions' },
         { value: '0g', label: 'Sucre ajouté' },
       ],
-      deliveryHint: 'Livraison gratuite partout en Mauritanie',
+      deliveryHint: 'Livraison gratuite à Nouakchott et vers les autres wilayas selon les disponibilités et délais d’envoi confirmés',
     },
     trust: {
       eyebrow: 'TRANSPARENCE & QUALITÉ',
@@ -840,7 +880,7 @@ export const COPY = {
         title: 'Livraison gratuite — confirmez votre position sur WhatsApp',
         titleLine1: 'Livraison gratuite',
         titleLine2: 'confirmez votre position sur WhatsApp',
-        desc: 'Livraison gratuite à Nouakchott et vers les autres wilayas selon les disponibilités confirmées lors de la commande.',
+        desc: 'Livraison gratuite à Nouakchott et vers les autres wilayas selon les disponibilités et délais d’envoi confirmés lors de la commande.',
         origin: 'CORE',
         destination: 'Votre position',
         cta: 'Confirmer sur WhatsApp',
@@ -936,7 +976,7 @@ export const COPY = {
       ctaOpened: 'WhatsApp ouvert — copie disponible ci-dessous',
       copyMessage: 'Copier le message',
       copiedMessage: 'Message copié',
-      availabilityNote: 'Livraison gratuite — confirmez le stock et le délai sur WhatsApp',
+      availabilityNote: 'Livraison gratuite à Nouakchott et autres wilayas selon disponibilités et délais d’envoi confirmés sur WhatsApp',
       disclaimer:
         'Les informations présentées sont générales et ne constituent pas un avis médical, un diagnostic ou un traitement. Les compléments ne remplacent pas une alimentation équilibrée ni un mode de vie sain. Lisez l’étiquette, respectez la portion recommandée et consultez un professionnel de santé en cas de besoin.',
     },
@@ -945,7 +985,8 @@ export const COPY = {
       headlineLine1: 'Une question',
       headlineLine2: 'avant de choisir votre complément ?',
       sub: 'Contactez-nous directement sur WhatsApp pour vérifier le stock et organiser la livraison gratuite, ou retrouvez nos actualités sur Snapchat.',
-      deliveryNote: 'Livraison gratuite partout en Mauritanie • Confirmez votre zone à la commande',
+      deliveryNote: 'Livraison gratuite à Nouakchott et vers les autres wilayas selon les disponibilités et délais d’envoi confirmés • Confirmez votre zone à la commande',
+      followUs: 'Suivez-nous',
       whatsappLabel: 'Commander & vérifier sur WhatsApp',
       snapchatLabel: 'Suivre sur Snapchat',
       rights: '© 2026 CORE — PROTEIN & CREATINE. Tous droits réservés.',

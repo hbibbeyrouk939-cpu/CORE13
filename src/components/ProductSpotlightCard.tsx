@@ -10,6 +10,7 @@ import {
 import { MOTION_TRANSITIONS, productFloat } from '../motion/MotionPresets';
 import { WhatsAppIcon } from './BrandAssets';
 import { SafeImage } from './SafeImage';
+import { BidiAutoText, BidiNum } from './BidiText';
 import { CountUpMetric } from './CountUpMetric';
 
 interface ProductSpotlightCardProps {
@@ -78,7 +79,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
   const cardSurfaceClass = (() => {
     switch (art.surfaceTone) {
       case 'dark-flagship':
-        return 'bg-[#0B132B] text-white border-white/12';
+        return 'bg-[#0B132B] text-white border-white/[0.12]';
       case 'sky-crimson':
         return 'bg-gradient-to-br from-[#F0F9FF] via-[#FFFFFF] to-[#FFF5F5] text-[#0B132B] border-[#0284C7]/25';
       case 'dark-grid':
@@ -292,7 +293,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
               featured ? 'px-3 py-1 text-[11px]' : 'px-2 py-0.5 text-[10px] sm:px-3 sm:py-1 sm:text-[11px]'
             } ${
               isDarkSurface
-                ? 'bg-white/12 text-white border border-white/15 backdrop-blur-sm'
+                ? 'bg-white/[0.12] text-white border border-white/15 backdrop-blur-sm'
                 : isSkyCrimson
                   ? 'bg-gradient-to-r from-[#B45309] via-[#D97706] to-[#F59E0B] text-white shadow-sm shadow-amber-600/25 ring-1 ring-amber-300/40'
                   : art.surfaceTone === 'light-sky'
@@ -446,7 +447,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
                           : 'text-[#57554F]'
               }`}
             >
-              {product.flavor[lang]} •{' '}
+              <BidiAutoText text={product.flavor[lang]} /> •{' '}
               <span
                 dir="ltr"
                 className={`inline-block transition-colors duration-200 ${
@@ -457,7 +458,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
                     : ''
                 }`}
               >
-                {product.weight}
+                <BidiNum>{product.weight}</BidiNum>
               </span>
             </span>
             <span
@@ -488,7 +489,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
                     : 'text-[#0B132B] group-hover/title:text-[#1D4ED8]'
                 }`}
               >
-                {product.name[lang]}
+                <BidiAutoText text={product.name[lang]} />
               </h3>
 
             </div>
@@ -499,7 +500,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
               isDarkSurface ? 'text-white/75' : 'text-[#57554F]'
             }`}
           >
-            {product.cardSummary[lang]}
+            <BidiAutoText text={product.cardSummary[lang]} />
           </p>
 
           <div
@@ -507,18 +508,18 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
               isDarkSurface ? 'text-white/90' : 'text-[#0B132B]'
             }`}
           >
-            <span>{product.proteinOrDose[lang]}</span>
+            <span><BidiAutoText text={product.proteinOrDose[lang]} /></span>
             <span aria-hidden="true" className={isDarkSurface ? 'text-white/25' : 'text-black/20'}>
               |
             </span>
-            <span>{product.servings[lang]}</span>
+            <span><BidiAutoText text={product.servings[lang]} /></span>
           </div>
         </div>
 
         {/* Anchored Price + Real Working Details Button + WhatsApp CTA */}
         <div
           className={`${featured ? 'pt-4 gap-3' : 'pt-2.5 sm:pt-4 gap-2 sm:gap-3'} border-t ${
-            isDarkSurface ? 'border-white/12' : 'border-black/10'
+            isDarkSurface ? 'border-white/[0.12]' : 'border-black/10'
           } flex flex-col`}
         >
           <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
@@ -531,7 +532,7 @@ export const ProductSpotlightCard: React.FC<ProductSpotlightCardProps> = ({
                   isDarkSurface ? 'text-white' : 'text-[#0B132B]'
                 }`}
               >
-                {formatPriceMru(product.priceMru, lang)}
+                <BidiNum>{formatPriceMru(product.priceMru, lang)}</BidiNum>
               </span>
             </div>
 
