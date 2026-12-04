@@ -239,14 +239,14 @@
 }
 
 @keyframes hero-gw-depth-settle {
-  0% { transform: scale(1.032) translate3d(0, 0, 0); }
+  0% { transform: scale(1.028) translate3d(0, 0, 0); }
   100% { transform: scale(1) translate3d(0, 0, 0); }
 }
 
 @keyframes hero-gw-beam-drift {
-  0% { transform: translate3d(-16%, -6%, 0) rotate(-26deg); opacity: 0.42; }
-  50% { transform: translate3d(6%, 2%, 0) rotate(-26deg); opacity: 0.72; }
-  100% { transform: translate3d(20%, 8%, 0) rotate(-26deg); opacity: 0.46; }
+  0% { transform: translate3d(-16%, -6%, 0) rotate(-26deg); opacity: 0.44; }
+  50% { transform: translate3d(6%, 2%, 0) rotate(-26deg); opacity: 0.74; }
+  100% { transform: translate3d(20%, 8%, 0) rotate(-26deg); opacity: 0.48; }
 }
 
 @keyframes hero-gw-reveal-up {
@@ -264,17 +264,45 @@
   100% { transform: scaleX(1); opacity: 1; }
 }
 
-@keyframes hero-gw-tub-reflection {
-  0% { transform: translate3d(-125%, 0, 0) skewX(-18deg); opacity: 0; }
-  25% { opacity: 0.42; }
-  75% { opacity: 0.34; }
-  100% { transform: translate3d(135%, 0, 0) skewX(-18deg); opacity: 0; }
+/* Clean Studio Specular Glint Sweeping Left -> Right Across Shaker & Protein Tub */
+@keyframes hero-gw-shaker-glint {
+  0% {
+    transform: translate3d(18%, 0, 0) skewX(-16deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.85;
+  }
+  78% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(56%, 0, 0) skewX(-16deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-gw-tub-glint {
+  0% {
+    transform: translate3d(38%, 0, 0) skewX(-16deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  82% {
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate3d(104%, 0, 0) skewX(-16deg);
+    opacity: 0;
+  }
 }
 
 @keyframes hero-gw-rim-reveal {
   0% { opacity: 0; }
-  45% { opacity: 0.65; }
-  100% { opacity: 0.34; }
+  40% { opacity: 0.85; }
+  100% { opacity: 0.42; }
 }
 
 @keyframes hero-gw-stroke-draw {
@@ -284,11 +312,11 @@
 
 .hero-gw-dark-veil {
   background-color: #020713;
-  animation: hero-gw-veil-out 1150ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  animation: hero-gw-veil-out 1050ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
 }
 
 .hero-gw-bg-img {
-  animation: hero-gw-depth-settle 1600ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  animation: hero-gw-depth-settle 1500ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
 }
 
 .hero-gw-beam {
@@ -305,55 +333,75 @@
   animation: hero-gw-beam-drift 18s ease-in-out 0ms infinite alternate;
 }
 
-.hero-gw-topbar { animation: hero-gw-fade-in 550ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both; }
-.hero-gw-editorial { animation: hero-gw-fade-in 500ms cubic-bezier(0.22, 1, 0.36, 1) 680ms both; }
-.hero-gw-editorial-line { transform-origin: left center; animation: hero-gw-line-grow 650ms cubic-bezier(0.22, 1, 0.36, 1) 760ms both; }
-.hero-gw-line1 { animation: hero-gw-reveal-up 650ms cubic-bezier(0.22, 1, 0.36, 1) 950ms both; }
-.hero-gw-line2 { animation: hero-gw-reveal-up 650ms cubic-bezier(0.22, 1, 0.36, 1) 1220ms both; }
-.hero-gw-desc { animation: hero-gw-reveal-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 1520ms both; }
-.hero-gw-cta { animation: hero-gw-reveal-up 520ms cubic-bezier(0.22, 1, 0.36, 1) 1820ms both; }
-.hero-gw-cats { animation: hero-gw-fade-in 500ms cubic-bezier(0.22, 1, 0.36, 1) 2020ms both; }
+/* Scene 2 Timings */
+.hero-gw-topbar { animation: hero-gw-fade-in 500ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both; }
+.hero-gw-editorial { animation: hero-gw-fade-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both; }
+.hero-gw-editorial-line { transform-origin: left center; animation: hero-gw-line-grow 600ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both; }
+.hero-gw-line1 { animation: hero-gw-reveal-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 740ms both; }
+.hero-gw-line2 { animation: hero-gw-reveal-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 980ms both; }
+.hero-gw-desc { animation: hero-gw-reveal-up 540ms cubic-bezier(0.22, 1, 0.36, 1) 1240ms both; }
+.hero-gw-cta { animation: hero-gw-reveal-up 500ms cubic-bezier(0.22, 1, 0.36, 1) 1500ms both; }
+.hero-gw-cats { animation: hero-gw-fade-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 1680ms both; }
 
-.hero-gw-tub-mask {
+/* Scene 3 Clean Studio Specular Glint Sweeps (1.95s–3.85s, clipped strictly to product contours) */
+.hero-gw-shaker-sheen {
   position: absolute;
-  left: 43%;
-  top: 45%;
-  width: 52%;
-  height: 36%;
-  border-radius: 34% 34% 18% 18% / 14% 14% 10% 10%;
-  overflow: hidden;
-}
-@media (min-width: 640px) { .hero-gw-tub-mask { left: 48%; width: 46%; } }
-
-.hero-gw-tub-sheen {
-  position: absolute;
-  inset: -12% 0;
-  width: 52%;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.06) 32%, rgba(224, 242, 254, 0.32) 50%, rgba(255, 255, 255, 0.06) 68%, transparent 100%);
-  animation: hero-gw-tub-reflection 1800ms cubic-bezier(0.22, 1, 0.36, 1) 2150ms both;
+  top: 48%;
+  bottom: 24%;
+  left: 0;
+  width: 22%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(125, 211, 252, 0.14) 28%,
+    rgba(224, 242, 254, 0.42) 48%,
+    rgba(255, 255, 255, 0.56) 52%,
+    rgba(125, 211, 252, 0.16) 72%,
+    transparent 100%
+  );
+  animation: hero-gw-shaker-glint 1050ms cubic-bezier(0.22, 1, 0.36, 1) 1950ms both;
 }
 
 .hero-gw-shaker-rim {
   position: absolute;
-  left: 19%;
-  top: 50%;
-  width: 29%;
-  height: 25%;
-  border-radius: 26% 26% 18% 18%;
-  background: radial-gradient(ellipse 64% 80% at 18% 48%, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0.08) 44%, transparent 74%);
-  animation: hero-gw-rim-reveal 1650ms cubic-bezier(0.22, 1, 0.36, 1) 2350ms both;
+  inset: 49% 48% 25% 26%;
+  background: radial-gradient(
+    ellipse 55% 82% at 14% 50%,
+    rgba(56, 189, 248, 0.38) 0%,
+    rgba(125, 211, 252, 0.12) 45%,
+    transparent 76%
+  );
+  animation: hero-gw-rim-reveal 1400ms cubic-bezier(0.22, 1, 0.36, 1) 2050ms both;
 }
-@media (min-width: 640px) { .hero-gw-shaker-rim { left: 26%; width: 27%; } }
 
+.hero-gw-tub-sheen {
+  position: absolute;
+  top: 43%;
+  bottom: 16%;
+  left: 0;
+  width: 24%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 26%,
+    rgba(224, 242, 254, 0.48) 47%,
+    rgba(255, 255, 255, 0.72) 51%,
+    rgba(186, 230, 253, 0.24) 68%,
+    transparent 100%
+  );
+  animation: hero-gw-tub-glint 1500ms cubic-bezier(0.22, 1, 0.36, 1) 2350ms both;
+}
+
+/* Scene 4 Sequential SVG Stroke Draw */
 .hero-gw-icon-stroke { stroke-dasharray: 100; stroke-dashoffset: 100; }
-.hero-gw-icon-stroke--0 { animation: hero-gw-stroke-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) 3950ms forwards; }
-.hero-gw-icon-stroke--1 { animation: hero-gw-stroke-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) 4380ms forwards; }
-.hero-gw-icon-stroke--2 { animation: hero-gw-stroke-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) 4800ms forwards; }
-.hero-gw-feat-text--0 { animation: hero-gw-fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 4250ms both; }
-.hero-gw-feat-text--1 { animation: hero-gw-fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 4680ms both; }
-.hero-gw-feat-text--2 { animation: hero-gw-fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 5100ms both; }
-.hero-gw-feat-divider--1 { animation: hero-gw-fade-in 380ms ease 4350ms both; }
-.hero-gw-feat-divider--2 { animation: hero-gw-fade-in 380ms ease 4780ms both; }
+.hero-gw-icon-stroke--0 { animation: hero-gw-stroke-draw 580ms cubic-bezier(0.22, 1, 0.36, 1) 3750ms forwards; }
+.hero-gw-icon-stroke--1 { animation: hero-gw-stroke-draw 580ms cubic-bezier(0.22, 1, 0.36, 1) 4120ms forwards; }
+.hero-gw-icon-stroke--2 { animation: hero-gw-stroke-draw 580ms cubic-bezier(0.22, 1, 0.36, 1) 4480ms forwards; }
+.hero-gw-feat-text--0 { animation: hero-gw-fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 4000ms both; }
+.hero-gw-feat-text--1 { animation: hero-gw-fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 4370ms both; }
+.hero-gw-feat-text--2 { animation: hero-gw-fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 4730ms both; }
+.hero-gw-feat-divider--1 { animation: hero-gw-fade-in 360ms ease 4100ms both; }
+.hero-gw-feat-divider--2 { animation: hero-gw-fade-in 360ms ease 4460ms both; }
 
 .hero-gw-root--reduced .hero-gw-dark-veil { display: none; }
 .hero-gw-root--reduced .hero-gw-bg-img,
@@ -370,16 +418,17 @@
 .hero-gw-root--reduced .hero-gw-feat-text,
 .hero-gw-root--reduced .hero-gw-feat-divider { animation: none !important; opacity: 1 !important; transform: none !important; }
 .hero-gw-root--reduced .hero-gw-icon-stroke { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+.hero-gw-root--reduced .hero-gw-shaker-sheen,
 .hero-gw-root--reduced .hero-gw-tub-sheen { animation: none !important; opacity: 0 !important; }
-.hero-gw-root--reduced .hero-gw-shaker-rim { animation: none !important; opacity: 0.3 !important; }
+.hero-gw-root--reduced .hero-gw-shaker-rim { animation: none !important; opacity: 0.35 !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-gw-root { transition: none !important; }
   .hero-gw-dark-veil { display: none !important; }
   .hero-gw-bg-img, .hero-gw-beam, .hero-gw-ambient-beam, .hero-gw-topbar, .hero-gw-editorial, .hero-gw-editorial-line, .hero-gw-line1, .hero-gw-line2, .hero-gw-desc, .hero-gw-cta, .hero-gw-cats, .hero-gw-feat-text, .hero-gw-feat-divider { animation: none !important; opacity: 1 !important; transform: none !important; }
   .hero-gw-icon-stroke { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
-  .hero-gw-tub-sheen { animation: none !important; opacity: 0 !important; }
-  .hero-gw-shaker-rim { animation: none !important; opacity: 0.3 !important; }
+  .hero-gw-shaker-sheen, .hero-gw-tub-sheen { animation: none !important; opacity: 0 !important; }
+  .hero-gw-shaker-rim { animation: none !important; opacity: 0.35 !important; }
 }
 
 /* ==========================================================================
