@@ -219,8 +219,7 @@
 
 /* ==========================================================================
    Phase 2: Standalone Cinematic Hero Gateway (60fps GPU-Only Choreography)
-   Exact 5-Scene Sequence (0–8s Hold) — Zero Bottom Scroll Indicator
-   Properties animated strictly: transform, opacity, stroke-dashoffset
+   Exact 10s Reference Video Reproduction — Zero Bottom Scroll Chevron
    ========================================================================== */
 .hero-gw-root {
   transition:
@@ -239,31 +238,22 @@
   100% { opacity: 0; }
 }
 
-@keyframes hero-gw-depth-settle {
-  0% { transform: scale(1.022) translate3d(0, 0, 0); }
-  100% { transform: scale(1) translate3d(0, 0, 0); }
+/* Unified Camera Micro-Zoom (Image + Inverted Beam Mask + Product Clips Together) */
+@keyframes hero-gw-zoom {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.032) translate3d(0, -0.6%, 0); }
 }
 
 @keyframes hero-gw-atmosphere-breathe {
-  0% { opacity: 0.45; transform: translate3d(-2%, -1%, 0) scale(1); }
+  0% { opacity: 0.44; transform: translate3d(-2%, -1%, 0) scale(1); }
   50% { opacity: 0.72; transform: translate3d(2%, 1%, 0) scale(1.03); }
   100% { opacity: 0.48; transform: translate3d(-1%, 0%, 0) scale(1); }
 }
 
 @keyframes hero-gw-beam-drift {
-  0% { transform: translate3d(-22%, -8%, 0) rotate(-28deg); opacity: 0.52; }
-  50% { transform: translate3d(4%, 2%, 0) rotate(-28deg); opacity: 0.88; }
-  100% { transform: translate3d(22%, 9%, 0) rotate(-28deg); opacity: 0.56; }
-}
-
-@keyframes hero-gw-headline-up {
-  0% { opacity: 0; transform: translate3d(0, 22px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes hero-gw-reveal-up {
-  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  0% { transform: translate3d(-22%, -8%, 0) rotate(-28deg); opacity: 0.56; }
+  50% { transform: translate3d(4%, 2%, 0) rotate(-28deg); opacity: 0.92; }
+  100% { transform: translate3d(22%, 9%, 0) rotate(-28deg); opacity: 0.60; }
 }
 
 @keyframes hero-gw-fade-in {
@@ -276,45 +266,64 @@
   100% { transform: scaleX(1); opacity: 1; }
 }
 
-/* Scene 3: Realistic Studio Specular Reflections Gliding Across Locked Products */
-@keyframes hero-gw-shaker-glint {
+/* Exact Soft-Feathered RTL Text Reveal (Preserves 100% Arabic Cursive Shaping) */
+@keyframes hero-rtl-feather-reveal {
   0% {
-    transform: translate3d(18%, 0, 0) skewX(-14deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.92;
-  }
-  80% {
-    opacity: 0.76;
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
   }
   100% {
-    transform: translate3d(56%, 0, 0) skewX(-14deg);
-    opacity: 0;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
   }
 }
 
-@keyframes hero-gw-tub-glint {
+/* One-Shot Glossy Headline Light Sheen */
+@keyframes hero-gw-text-sheen {
+  0% { background-position: 120% 0; }
+  100% { background-position: -40% 0; }
+}
+
+/* CTA Pill Reveal + Internal Specular Sweep */
+@keyframes hero-gw-cta-reveal {
   0% {
-    transform: translate3d(40%, 0, 0) skewX(-14deg);
     opacity: 0;
-  }
-  18% {
-    opacity: 0.94;
-  }
-  82% {
-    opacity: 0.82;
+    clip-path: inset(0 18% 0 18% round 999px);
+    transform: translate3d(0, 10px, 0) scale(0.96);
   }
   100% {
-    transform: translate3d(102%, 0, 0) skewX(-14deg);
-    opacity: 0;
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 999px);
+    transform: translate3d(0, 0, 0) scale(1);
   }
+}
+
+@keyframes hero-gw-cta-sheen {
+  0% { transform: translate3d(-140%, 0, 0) skewX(-20deg); opacity: 0; }
+  22% { opacity: 0.45; }
+  78% { opacity: 0.42; }
+  100% { transform: translate3d(240%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+
+/* Scene 3: Full-Container Specular Reflections Sweeping Across Both Products */
+@keyframes hero-gw-shaker-glint {
+  0% { transform: translate3d(16%, 0, 0) skewX(-18deg); opacity: 0; }
+  20% { opacity: 0.92; }
+  80% { opacity: 0.78; }
+  100% { transform: translate3d(58%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes hero-gw-tub-glint {
+  0% { transform: translate3d(38%, 0, 0) skewX(-18deg); opacity: 0; }
+  18% { opacity: 0.95; }
+  82% { opacity: 0.84; }
+  100% { transform: translate3d(104%, 0, 0) skewX(-18deg); opacity: 0; }
 }
 
 @keyframes hero-gw-rim-reveal {
   0% { opacity: 0; }
-  42% { opacity: 0.92; }
-  100% { opacity: 0.54; }
+  42% { opacity: 0.90; }
+  100% { opacity: 0.52; }
 }
 
 @keyframes hero-gw-stroke-draw {
@@ -322,14 +331,20 @@
   100% { stroke-dashoffset: 0; opacity: 1; }
 }
 
-/* Scene 1 — Cinematic Atmosphere (0.0s–1.5s) */
-.hero-gw-dark-veil {
-  background-color: #020612;
-  animation: hero-gw-veil-out 1450ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+@keyframes hero-gw-divider-grow {
+  0% { transform: scaleY(0); opacity: 0.25; }
+  100% { transform: scaleY(1); opacity: 1; }
 }
 
-.hero-gw-bg-img {
-  animation: hero-gw-depth-settle 1550ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+/* Scene 1 — Fade-In, Micro-Zoom & Background Beam Strictly Behind Products (0.00s–0.55s+) */
+.hero-gw-dark-veil {
+  background-color: #020612;
+  animation: hero-gw-veil-out 550ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.hero-gw-camera {
+  transform-origin: 55% 62%;
+  animation: hero-gw-zoom 10s ease-out 0ms forwards;
 }
 
 .hero-gw-atmosphere {
@@ -347,15 +362,15 @@
   inset: -28% -45%;
   background: linear-gradient(
     90deg,
-    transparent 45.5%,
-    rgba(56, 189, 248, 0.12) 48.2%,
-    rgba(87, 200, 253, 0.34) 49.7%,
-    rgba(186, 230, 253, 0.42) 50.1%,
-    rgba(56, 189, 248, 0.14) 51.6%,
-    transparent 54.5%
+    transparent 45.2%,
+    rgba(56, 189, 248, 0.14) 48.0%,
+    rgba(87, 200, 253, 0.38) 49.7%,
+    rgba(186, 230, 253, 0.44) 50.1%,
+    rgba(56, 189, 248, 0.14) 51.8%,
+    transparent 54.8%
   );
   mix-blend-mode: screen;
-  animation: hero-gw-beam-drift 16s ease-in-out 120ms infinite alternate;
+  animation: hero-gw-beam-drift 16s ease-in-out 0ms infinite alternate;
 }
 
 .hero-gw-ambient-beam {
@@ -372,132 +387,178 @@
   animation: hero-gw-beam-drift 20s ease-in-out 0ms infinite alternate;
 }
 
-/* Scene 2 — Typography Reveal (1.0s–2.5s) */
 .hero-gw-topbar {
-  animation: hero-gw-fade-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both;
+  animation: hero-gw-fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
 }
 
 .hero-gw-editorial {
-  animation: hero-gw-fade-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 750ms both;
+  animation: hero-gw-fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 .hero-gw-editorial-line {
   transform-origin: left center;
-  animation: hero-gw-line-grow 650ms cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
+  animation: hero-gw-line-grow 500ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+/* Scene 2 — Exact Soft-Feathered RTL Headline Wipe & Glossy Text Sheen (0.20s–2.35s) */
+.hero-gw-feather-line {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 44%, #000 56%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 44%, #000 56%, #000 100%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 .hero-gw-line1 {
-  animation: hero-gw-headline-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 1000ms both;
+  animation: hero-rtl-feather-reveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 }
 
 .hero-gw-line2 {
-  animation: hero-gw-headline-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 1320ms both;
+  animation: hero-rtl-feather-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) 800ms both;
+}
+
+.hero-gw-sheen-white {
+  display: inline-block;
+  color: #FFFFFF;
+  background-image: linear-gradient(
+    110deg,
+    #FFFFFF 0%,
+    #FFFFFF 42%,
+    #BAE6FD 48%,
+    #FFFFFF 52%,
+    #FFFFFF 100%
+  );
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: hero-gw-text-sheen 800ms cubic-bezier(0.22, 1, 0.36, 1) 1550ms forwards;
+}
+
+.hero-gw-sheen-cyan {
+  display: inline-block;
+  color: #57C8FD;
+  background-image: linear-gradient(
+    110deg,
+    #57C8FD 0%,
+    #57C8FD 42%,
+    #F0F9FF 49%,
+    #7DD3FC 54%,
+    #57C8FD 100%
+  );
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: hero-gw-text-sheen 800ms cubic-bezier(0.22, 1, 0.36, 1) 1680ms forwards;
 }
 
 .hero-gw-desc {
-  animation: hero-gw-reveal-up 650ms cubic-bezier(0.22, 1, 0.36, 1) 1700ms both;
+  animation: hero-gw-fade-in 650ms ease-out 1100ms both;
 }
 
+/* CTA Entrance + Internal Specular Sweep (1.85s–2.80s) */
 .hero-gw-cta {
-  animation: hero-gw-reveal-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 2000ms both;
+  animation: hero-gw-cta-reveal 600ms cubic-bezier(0.22, 1, 0.36, 1) 1850ms both;
+}
+
+.hero-gw-cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: -20% 0;
+  width: 36%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+  animation: hero-gw-cta-sheen 650ms cubic-bezier(0.22, 1, 0.36, 1) 2150ms both;
 }
 
 .hero-gw-cats {
-  animation: hero-gw-fade-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 2200ms both;
+  animation: hero-gw-fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) 2100ms both;
 }
 
-/* Scene 3 — Product Lighting (2.0s–4.0s, Mix-Blend Screen Studio Specular + Blue Rim) */
+/* Scene 3 — Full-Container Specular Sheen & Blue Rim Light (2.50s–3.85s) */
 .hero-gw-shaker-sheen {
   position: absolute;
-  top: 50%;
-  bottom: 25%;
-  left: 0;
-  width: 20%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(87, 200, 253, 0.14) 26%,
-    rgba(186, 230, 253, 0.42) 47%,
-    rgba(255, 255, 255, 0.52) 51%,
-    rgba(87, 200, 253, 0.16) 72%,
-    transparent 100%
-  );
-  mix-blend-mode: screen;
-  animation: hero-gw-shaker-glint 1350ms cubic-bezier(0.22, 1, 0.36, 1) 2000ms both;
-}
-
-.hero-gw-shaker-rim {
-  position: absolute;
-  inset: 50% 48% 25% 27%;
-  background:
-    radial-gradient(
-      ellipse 44% 86% at 10% 48%,
-      rgba(87, 200, 253, 0.48) 0%,
-      rgba(56, 189, 248, 0.18) 38%,
-      transparent 74%
-    ),
-    radial-gradient(
-      ellipse 68% 24% at 46% 8%,
-      rgba(125, 211, 252, 0.34) 0%,
-      transparent 70%
-    );
-  mix-blend-mode: screen;
-  animation: hero-gw-rim-reveal 1650ms cubic-bezier(0.22, 1, 0.36, 1) 2150ms both;
-}
-
-.hero-gw-tub-sheen {
-  position: absolute;
-  top: 44%;
-  bottom: 20%;
+  top: 49%;
+  bottom: 24%;
   left: 0;
   width: 22%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.08) 24%,
-    rgba(224, 242, 254, 0.44) 46%,
-    rgba(255, 255, 255, 0.68) 51%,
-    rgba(125, 211, 252, 0.22) 70%,
+    rgba(87, 200, 253, 0.16) 24%,
+    rgba(186, 230, 253, 0.46) 46%,
+    rgba(255, 255, 255, 0.58) 51%,
+    rgba(87, 200, 253, 0.18) 74%,
     transparent 100%
   );
   mix-blend-mode: screen;
-  animation: hero-gw-tub-glint 1650ms cubic-bezier(0.22, 1, 0.36, 1) 2200ms both;
+  animation: hero-gw-shaker-glint 1050ms cubic-bezier(0.22, 1, 0.36, 1) 2500ms both;
+}
+
+.hero-gw-shaker-rim {
+  position: absolute;
+  inset: 49% 48% 24% 27%;
+  background:
+    radial-gradient(ellipse 44% 86% at 10% 48%, rgba(87, 200, 253, 0.52) 0%, rgba(56, 189, 248, 0.18) 38%, transparent 74%),
+    radial-gradient(ellipse 68% 24% at 46% 8%, rgba(125, 211, 252, 0.36) 0%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: hero-gw-rim-reveal 1350ms cubic-bezier(0.22, 1, 0.36, 1) 2550ms both;
+}
+
+.hero-gw-tub-sheen {
+  position: absolute;
+  top: 43%;
+  bottom: 19%;
+  left: 0;
+  width: 24%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.10) 24%,
+    rgba(224, 242, 254, 0.48) 46%,
+    rgba(255, 255, 255, 0.72) 51%,
+    rgba(125, 211, 252, 0.24) 72%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  animation: hero-gw-tub-glint 1200ms cubic-bezier(0.22, 1, 0.36, 1) 2650ms both;
 }
 
 .hero-gw-tub-rim {
   position: absolute;
-  inset: 44% 7% 20% 49%;
+  inset: 43% 7% 19% 49%;
   background:
-    radial-gradient(
-      ellipse 34% 78% at 94% 46%,
-      rgba(87, 200, 253, 0.34) 0%,
-      rgba(56, 189, 248, 0.12) 42%,
-      transparent 74%
-    ),
-    radial-gradient(
-      ellipse 56% 24% at 52% 8%,
-      rgba(186, 230, 253, 0.28) 0%,
-      transparent 72%
-    );
+    radial-gradient(ellipse 34% 78% at 94% 46%, rgba(87, 200, 253, 0.36) 0%, rgba(56, 189, 248, 0.12) 42%, transparent 74%),
+    radial-gradient(ellipse 56% 24% at 52% 8%, rgba(186, 230, 253, 0.30) 0%, transparent 72%);
   mix-blend-mode: screen;
-  animation: hero-gw-rim-reveal 1700ms cubic-bezier(0.22, 1, 0.36, 1) 2350ms both;
+  animation: hero-gw-rim-reveal 1350ms cubic-bezier(0.22, 1, 0.36, 1) 2750ms both;
 }
 
-/* Scene 4 — Brand Details Sequential SVG Line-Draw (4.0s–5.5s) */
+/* Scene 4 — Multi-Stroke SVG Line-Drawing & Bottom-to-Top Growing Dividers (3.50s–4.85s) */
 .hero-gw-icon-stroke { stroke-dasharray: 100; stroke-dashoffset: 100; }
-.hero-gw-icon-stroke--0 { animation: hero-gw-stroke-draw 650ms cubic-bezier(0.22, 1, 0.36, 1) 4000ms forwards; }
-.hero-gw-icon-stroke--1 { animation: hero-gw-stroke-draw 650ms cubic-bezier(0.22, 1, 0.36, 1) 4420ms forwards; }
-.hero-gw-icon-stroke--2 { animation: hero-gw-stroke-draw 650ms cubic-bezier(0.22, 1, 0.36, 1) 4840ms forwards; }
+.hero-gw-icon-stroke--leaf-inner { animation: hero-gw-stroke-draw 380ms cubic-bezier(0.22, 1, 0.36, 1) 3500ms forwards; }
+.hero-gw-icon-stroke--leaf-outer { animation: hero-gw-stroke-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 3620ms forwards; }
+.hero-gw-icon-stroke--flask-body { animation: hero-gw-stroke-draw 460ms cubic-bezier(0.22, 1, 0.36, 1) 3900ms forwards; }
+.hero-gw-icon-stroke--flask-detail { animation: hero-gw-stroke-draw 340ms cubic-bezier(0.22, 1, 0.36, 1) 4080ms forwards; }
+.hero-gw-icon-stroke--arm-fist { animation: hero-gw-stroke-draw 450ms cubic-bezier(0.22, 1, 0.36, 1) 4180ms forwards; }
+.hero-gw-icon-stroke--arm-bicep { animation: hero-gw-stroke-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 4340ms forwards; }
 
-.hero-gw-feat-text--0 { animation: hero-gw-fade-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 4300ms both; }
-.hero-gw-feat-text--1 { animation: hero-gw-fade-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 4720ms both; }
-.hero-gw-feat-text--2 { animation: hero-gw-fade-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 5140ms both; }
+.hero-gw-feat-text--0 { animation: hero-gw-fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 3650ms both; }
+.hero-gw-feat-text--1 { animation: hero-gw-fade-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 4050ms both; }
+.hero-gw-feat-text--2 { animation: hero-gw-fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 4350ms both; }
 
-.hero-gw-feat-divider--1 { animation: hero-gw-fade-in 380ms ease 4350ms both; }
-.hero-gw-feat-divider--2 { animation: hero-gw-fade-in 380ms ease 4780ms both; }
+.hero-gw-feat-divider { transform-origin: bottom center; }
+.hero-gw-feat-divider--1 { animation: hero-gw-divider-grow 320ms cubic-bezier(0.22, 1, 0.36, 1) 3820ms both; }
+.hero-gw-feat-divider--2 { animation: hero-gw-divider-grow 320ms cubic-bezier(0.22, 1, 0.36, 1) 4150ms both; }
 
+/* Reduced Motion Accessibility */
 .hero-gw-root--reduced .hero-gw-dark-veil { display: none; }
-.hero-gw-root--reduced .hero-gw-bg-img,
+.hero-gw-root--reduced .hero-gw-camera,
 .hero-gw-root--reduced .hero-gw-atmosphere,
 .hero-gw-root--reduced .hero-gw-beam,
 .hero-gw-root--reduced .hero-gw-ambient-beam,
@@ -510,20 +571,26 @@
 .hero-gw-root--reduced .hero-gw-cta,
 .hero-gw-root--reduced .hero-gw-cats,
 .hero-gw-root--reduced .hero-gw-feat-text,
-.hero-gw-root--reduced .hero-gw-feat-divider { animation: none !important; opacity: 1 !important; transform: none !important; }
-.hero-gw-root--reduced .hero-gw-icon-stroke { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+.hero-gw-root--reduced .hero-gw-feat-divider { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
+.hero-gw-root--reduced .hero-gw-feather-line { -webkit-mask-image: none !important; mask-image: none !important; }
+.hero-gw-root--reduced .hero-gw-sheen-white,
+.hero-gw-root--reduced .hero-gw-sheen-cyan { animation: none !important; background-image: none !important; -webkit-text-fill-color: currentColor !important; }
+.hero-gw-root--reduced .hero-gw-cta-btn::after,
 .hero-gw-root--reduced .hero-gw-shaker-sheen,
 .hero-gw-root--reduced .hero-gw-tub-sheen { animation: none !important; opacity: 0 !important; }
 .hero-gw-root--reduced .hero-gw-shaker-rim,
 .hero-gw-root--reduced .hero-gw-tub-rim { animation: none !important; opacity: 0.45 !important; }
+.hero-gw-root--reduced .hero-gw-icon-stroke { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-gw-root { transition: none !important; }
   .hero-gw-dark-veil { display: none !important; }
-  .hero-gw-bg-img, .hero-gw-atmosphere, .hero-gw-beam, .hero-gw-ambient-beam, .hero-gw-topbar, .hero-gw-editorial, .hero-gw-editorial-line, .hero-gw-line1, .hero-gw-line2, .hero-gw-desc, .hero-gw-cta, .hero-gw-cats, .hero-gw-feat-text, .hero-gw-feat-divider { animation: none !important; opacity: 1 !important; transform: none !important; }
-  .hero-gw-icon-stroke { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
-  .hero-gw-shaker-sheen, .hero-gw-tub-sheen { animation: none !important; opacity: 0 !important; }
+  .hero-gw-camera, .hero-gw-atmosphere, .hero-gw-beam, .hero-gw-ambient-beam, .hero-gw-topbar, .hero-gw-editorial, .hero-gw-editorial-line, .hero-gw-line1, .hero-gw-line2, .hero-gw-desc, .hero-gw-cta, .hero-gw-cats, .hero-gw-feat-text, .hero-gw-feat-divider { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .hero-gw-feather-line { -webkit-mask-image: none !important; mask-image: none !important; }
+  .hero-gw-sheen-white, .hero-gw-sheen-cyan { animation: none !important; background-image: none !important; -webkit-text-fill-color: currentColor !important; }
+  .hero-gw-cta-btn::after, .hero-gw-shaker-sheen, .hero-gw-tub-sheen { animation: none !important; opacity: 0 !important; }
   .hero-gw-shaker-rim, .hero-gw-tub-rim { animation: none !important; opacity: 0.45 !important; }
+  .hero-gw-icon-stroke { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
 }
 
 /* ==========================================================================
