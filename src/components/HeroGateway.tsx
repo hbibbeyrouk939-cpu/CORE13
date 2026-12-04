@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Globe, Menu } from 'lucide-react';
+import { ArrowRight, Globe, Menu } from 'lucide-react';
 import { COPY, Lang } from '../data/storeData';
 import { CoreLogo } from './BrandAssets';
 
@@ -122,7 +122,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
   const t = COPY[lang];
   const g = t.gateway;
   const isRtl = lang === 'ar';
-  const CtaArrow = isRtl ? ArrowLeft : ArrowRight;
 
   const [isExiting, setIsExiting] = useState(false);
   const exitTimerRef = useRef<number | null>(null);
@@ -153,17 +152,17 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
       id="main-content"
       tabIndex={-1}
       aria-label={g.ariaLabel}
-      className={`hero-gw-root relative h-[100dvh] w-full overflow-hidden bg-[#030A18] text-white focus:outline-none ${
+      className={`hero-gw-root relative h-[100dvh] w-full overflow-hidden bg-[#020713] text-white focus:outline-none ${
         reducedMotion ? 'hero-gw-root--reduced' : ''
       } ${isExiting ? 'hero-gw-root--exiting' : ''}`}
     >
-      {/* Extended Deep Navy Desktop Backdrop + Slow Continuous Diagonal Electric-Blue Beam */}
+      {/* Extended Deep Midnight-Navy Desktop Backdrop + Slow Continuous Electric-Blue Beam */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 68% 72% at 50% 48%, rgba(12, 34, 68, 0.56) 0%, rgba(4, 11, 26, 0.96) 62%, #020713 100%)',
+              'radial-gradient(ellipse 68% 72% at 50% 48%, rgba(11, 31, 64, 0.58) 0%, rgba(3, 10, 24, 0.96) 62%, #020611 100%)',
           }}
         />
         <div className="hidden lg:block hero-gw-ambient-beam" />
@@ -171,7 +170,7 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
 
       {/* Locked 9:16 Vertical Cinematic Stage (Exact 941x1672 Aspect Ratio) */}
       <div className="relative mx-auto h-full w-full sm:max-w-[520px] lg:w-[min(100%,calc(100dvh*0.5628))] lg:max-w-[560px] overflow-hidden">
-        {/* High-Resolution Native 941x1672 Gym & Products Photography */}
+        {/* High-Resolution Native 941x1672 Gym & Products Photography (Locked Center Alignment) */}
         <img
           src="/images/hero-gateway.webp"
           alt=""
@@ -180,11 +179,12 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
           height={1672}
           loading="eager"
           decoding="sync"
-          className="hero-gw-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover object-[66%_52%] sm:object-center"
+          className="hero-gw-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         />
 
-        {/* Scene 1: Narrow Diagonal Electric-Blue Background Light Beam */}
+        {/* Scene 1 & 5: Narrow Diagonal Electric-Blue Light Beam + Subtle Atmospheric Depth */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="hero-gw-atmosphere" />
           <div className="hero-gw-beam" />
         </div>
 
@@ -194,41 +194,52 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(3, 10, 24, 0.84) 0%, rgba(4, 13, 30, 0.54) 22%, rgba(4, 13, 30, 0.10) 43%, rgba(4, 13, 30, 0.0) 58%, rgba(3, 10, 24, 0.22) 77%, rgba(2, 8, 19, 0.88) 90%, rgba(2, 7, 17, 0.97) 100%)',
+              'linear-gradient(180deg, rgba(2, 8, 20, 0.82) 0%, rgba(3, 11, 27, 0.56) 24%, rgba(3, 11, 27, 0.14) 44%, rgba(3, 11, 27, 0.0) 58%, rgba(2, 8, 20, 0.18) 78%, rgba(2, 7, 17, 0.88) 89%, rgba(2, 6, 15, 0.97) 100%)',
+          }}
+        />
+        {/* Subtle Left-Side Dark Contrast Cushion Behind Left-Aligned Headline & CTA */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 42% at 22% 26%, rgba(2, 8, 20, 0.42) 0%, rgba(2, 8, 20, 0.14) 55%, transparent 100%)',
           }}
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute inset-y-0 start-0 w-10"
+          className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10"
           style={{
-            background: 'linear-gradient(90deg, rgba(3, 10, 24, 0.85) 0%, transparent 100%)',
+            background: 'linear-gradient(90deg, rgba(2, 7, 19, 0.88) 0%, transparent 100%)',
           }}
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute inset-y-0 end-0 w-10"
+          className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-10"
           style={{
-            background: 'linear-gradient(270deg, rgba(3, 10, 24, 0.85) 0%, transparent 100%)',
+            background: 'linear-gradient(270deg, rgba(2, 7, 19, 0.88) 0%, transparent 100%)',
           }}
         />
 
-        {/* Scene 3 (1.95s–3.85s): Clean Studio Specular Glint Clipped Strictly to Shaker & Protein Tub Silhouettes */}
+        {/* Scene 3 (2.0s–4.0s): Photorealistic Specular Reflections & Electric-Blue Rim Lighting Clipped to Exact Product Contours */}
         <div
           aria-hidden="true"
           className="hero-gw-product-lighting pointer-events-none absolute inset-0 overflow-hidden"
         >
           <svg width="0" height="0" className="absolute" aria-hidden="true">
             <defs>
+              {/* Pixel-traced silhouette of the black CORE shaker on native 941x1672 hero-gateway.webp */}
               <clipPath id="core-hero-shaker-clip" clipPathUnits="objectBoundingBox">
-                <path d="M 0.305,0.514 L 0.468,0.514 L 0.494,0.534 L 0.502,0.562 L 0.492,0.728 L 0.304,0.728 L 0.278,0.562 L 0.288,0.534 Z" />
+                <path d="M 0.308,0.513 L 0.456,0.513 L 0.486,0.530 L 0.506,0.556 L 0.498,0.576 L 0.505,0.735 L 0.312,0.735 L 0.292,0.576 L 0.282,0.554 L 0.295,0.530 Z" />
               </clipPath>
+              {/* Pixel-traced silhouette of the white High Nutrition 2KG Whey Protein tub on native 941x1672 hero-gateway.webp */}
               <clipPath id="core-hero-tub-clip" clipPathUnits="objectBoundingBox">
-                <path d="M 0.568,0.453 L 0.846,0.453 L 0.852,0.492 L 0.916,0.520 L 0.946,0.565 L 0.946,0.785 L 0.914,0.816 L 0.524,0.816 L 0.484,0.778 L 0.484,0.558 L 0.514,0.516 L 0.564,0.492 Z" />
+                <path d="M 0.584,0.452 L 0.858,0.452 L 0.862,0.488 L 0.896,0.515 L 0.914,0.558 L 0.912,0.768 L 0.892,0.784 L 0.530,0.784 L 0.506,0.758 L 0.504,0.556 L 0.526,0.514 L 0.580,0.488 Z" />
               </clipPath>
             </defs>
           </svg>
 
-          {/* 1. Clean Specular Glint Sweeping Across the Black CORE Shaker (1.95s–2.95s) */}
+          {/* 1. Black CORE Shaker: Studio Specular Highlight Sweep + Delicate Electric-Blue Rim Light */}
           <div
             style={{
               clipPath: 'url(#core-hero-shaker-clip)',
@@ -240,7 +251,7 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             <div className="hero-gw-shaker-rim" />
           </div>
 
-          {/* 2. Clean Studio Specular Glint Sweeping Across the White Protein Tub (2.35s–3.85s) */}
+          {/* 2. White Protein Container: Realistic Studio Reflection Sweep + Subtle Cyan Shoulder Rim */}
           <div
             style={{
               clipPath: 'url(#core-hero-tub-clip)',
@@ -249,81 +260,95 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             className="absolute inset-0"
           >
             <div className="hero-gw-tub-sheen" />
+            <div className="hero-gw-tub-rim" />
           </div>
         </div>
 
-        {/* Scene 1 (0.0s–1.1s): Cinematic Darkness Fade-In Veil */}
+        {/* Scene 1 (0.0s–1.5s): Cinematic Darkness Fade-In Veil */}
         <div aria-hidden="true" className="hero-gw-dark-veil pointer-events-none absolute inset-0" />
 
-        {/* Foreground Interface Layer (Matches 1001714941_2.png Composition — Zero Scroll Arrow) */}
-        <div className="relative z-10 h-full w-full flex flex-col justify-between px-5 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          {/* Top Block: Header + Editorial Tag + Typography + CTA */}
-          <div className="space-y-3.5 sm:space-y-4">
-            <header className="hero-gw-topbar flex items-center justify-between gap-3">
-              <div className="inline-flex items-center min-h-[44px]">
-                <CoreLogo className="h-[22px] sm:h-[26px]" color="white" ariaLabel="CORE" />
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={onToggleLang}
-                  aria-label={t.nav.switchLang}
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-2 text-xs sm:text-[13px] font-bold tracking-wide text-white/95 hover:text-sky-300 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                >
-                  <span>{lang === 'ar' ? 'FR' : 'عربي'}</span>
-                  <Globe className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                </button>
-
-                <span aria-hidden="true" className="md:hidden h-5 w-px bg-white/25" />
-
+        {/* Foreground Interface Layer (100% Reference Composition — Zero Bottom Scroll Arrow) */}
+        <div className="relative z-10 h-full w-full flex flex-col justify-between px-6 sm:px-7 pt-[max(1.1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          {/* Top Block: Locked Header + Editorial Tag + Left-Anchored Typography & CTA */}
+          <div className="space-y-4 sm:space-y-5">
+            {/* Topbar (Locked LTR: Menu | FR 🌐 on Left, CORE Logo on Right — Exact Reference Match) */}
+            <header dir="ltr" className="hero-gw-topbar flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={onOpenMenu}
                   aria-label={t.nav.openMenu}
                   aria-expanded={menuOpen}
                   aria-controls="mobile-navigation-drawer"
-                  className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-white/95 hover:text-sky-300 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                  className="md:hidden inline-flex h-11 w-11 -ml-2 items-center justify-center rounded-full text-white/95 hover:text-[#57C8FD] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#57C8FD]"
                 >
-                  <Menu className="h-6 w-6" aria-hidden="true" />
+                  <Menu className="h-6 w-6" strokeWidth={2.1} aria-hidden="true" />
                 </button>
+
+                <span aria-hidden="true" className="md:hidden h-6 w-px bg-white/30" />
+
+                <button
+                  type="button"
+                  onClick={onToggleLang}
+                  aria-label={t.nav.switchLang}
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-2 rounded-full px-1.5 text-[13px] sm:text-sm font-bold tracking-wide text-white/95 hover:text-[#57C8FD] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#57C8FD]"
+                >
+                  <span>{lang === 'ar' ? 'FR' : 'عربي'}</span>
+                  <Globe className="h-[19px] w-[19px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="inline-flex items-center min-h-[44px]">
+                <CoreLogo className="h-[23px] sm:h-[27px]" color="white" ariaLabel="CORE" />
               </div>
             </header>
 
+            {/* Editorial Eyebrow Row */}
             <div
               dir="ltr"
-              className="hero-gw-editorial flex items-center gap-3 pt-0.5 text-[10px] min-[380px]:text-[11px] font-bold tracking-[0.16em] uppercase"
+              className="hero-gw-editorial flex items-center gap-3 pt-1 text-[10.5px] min-[380px]:text-[11.5px] font-bold tracking-[0.15em] uppercase"
             >
-              <span className="text-[#38BDF8] shrink-0">{g.brandTag}</span>
+              <span className="text-[#56D7F8] shrink-0">{g.brandTag}</span>
               <span
                 aria-hidden="true"
-                className="hero-gw-editorial-line h-px flex-1 bg-gradient-to-r from-[#38BDF8]/85 via-[#38BDF8]/40 to-white/15"
+                className="hero-gw-editorial-line h-px flex-1 bg-gradient-to-r from-[#56D7F8]/90 via-[#56D7F8]/45 to-white/15"
               />
-              <span className="text-white/70 shrink-0">{g.indexTag}</span>
+              <span className="text-white/75 shrink-0 font-semibold">{g.indexTag}</span>
             </div>
 
-            <div className="space-y-3 sm:space-y-3.5 text-start">
-              <h1 className="text-[2.45rem] min-[380px]:text-[2.85rem] sm:text-[3.15rem] font-extrabold leading-[1.09] tracking-tight">
-                <span className="hero-gw-line1 block text-white">{g.titleLine1}</span>
-                <span className="hero-gw-line2 block text-[#38BDF8] mt-1">{g.titleLine2}</span>
+            {/* Hero Copy & CTA Block (Anchored to Left Negative Space — Exact Reference Match) */}
+            <div dir="ltr" className="flex flex-col items-start space-y-3.5 sm:space-y-4">
+              <h1
+                dir={isRtl ? 'rtl' : 'ltr'}
+                className="w-full text-left text-[2.55rem] min-[380px]:text-[2.95rem] sm:text-[3.3rem] font-extrabold leading-[1.08] tracking-tight"
+              >
+                <span className="block overflow-hidden pb-0.5">
+                  <span className="hero-gw-line1 block text-white">{g.titleLine1}</span>
+                </span>
+                <span className="block overflow-hidden pt-0.5 pb-1">
+                  <span className="hero-gw-line2 block text-[#57C8FD]">{g.titleLine2}</span>
+                </span>
               </h1>
 
-              <p className="hero-gw-desc text-[14px] min-[380px]:text-[15.5px] text-white/85 leading-[1.55] max-w-[295px] sm:max-w-[320px]">
+              <p
+                dir={isRtl ? 'rtl' : 'ltr'}
+                className="hero-gw-desc text-left text-[14.5px] min-[380px]:text-[16px] text-white/85 leading-[1.55] max-w-[275px] sm:max-w-[310px]"
+              >
                 {g.description}
               </p>
 
-              <div className="pt-1 space-y-2.5 flex flex-col items-start">
+              <div className="pt-1.5 space-y-3 flex flex-col items-start">
                 <div className="hero-gw-cta">
                   <button
                     type="button"
                     onClick={handleExploreClick}
-                    className="group min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full bg-[#38BDF8] px-6 sm:px-7 py-2.5 text-[14.5px] sm:text-[15.5px] font-extrabold text-[#040B1A] shadow-[0_10px_28px_rgba(56,189,248,0.28)] hover:bg-[#56CCF9] active:scale-[0.98] transition-[background-color,transform] duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040B1A]"
+                    dir="ltr"
+                    className="group min-h-[48px] inline-flex items-center justify-center gap-3 rounded-full bg-[#57C7FD] px-7 sm:px-8 py-2.5 text-[15px] sm:text-[16px] font-extrabold text-[#050C1C] shadow-[0_12px_30px_rgba(87,199,253,0.32)] hover:bg-[#72D2FE] active:scale-[0.98] transition-[background-color,transform] duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040B1A]"
                   >
-                    <span>{g.cta}</span>
-                    <CtaArrow
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                        isRtl ? 'group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'
-                      }`}
+                    <span dir={isRtl ? 'rtl' : 'ltr'}>{g.cta}</span>
+                    <ArrowRight
+                      className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                      strokeWidth={2.25}
                       aria-hidden="true"
                     />
                   </button>
@@ -331,32 +356,33 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
 
                 <div
                   dir="ltr"
-                  className="hero-gw-cats inline-flex items-center gap-2.5 text-[9.5px] min-[380px]:text-[10.5px] font-semibold tracking-[0.18em] text-white/75 uppercase"
+                  className="hero-gw-cats inline-flex items-center gap-3 text-[9.5px] min-[380px]:text-[10.5px] font-semibold tracking-[0.18em] text-white/75 uppercase"
                 >
-                  <span aria-hidden="true" className="h-px w-8 bg-white/45 shrink-0" />
+                  <span aria-hidden="true" className="h-px w-9 bg-white/50 shrink-0" />
                   <span>{g.categoriesLine}</span>
                 </div>
               </div>
             </div>
           </div>
 
+          {/* Scene 4 (4.0s–5.5s): Sequential Line-Drawing Brand Feature Strip (No Bottom Scroll Arrow) */}
           <div
             dir="ltr"
             aria-label="CORE Quality Standards"
-            className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5 sm:gap-2.5 pt-2"
+            className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 sm:gap-3 pt-3 pb-1"
           >
             {g.features.map((feat, idx) => (
               <React.Fragment key={feat.key}>
                 {idx > 0 && (
                   <span
                     aria-hidden="true"
-                    className={`hero-gw-feat-divider hero-gw-feat-divider--${idx} h-7 w-px bg-white/25`}
+                    className={`hero-gw-feat-divider hero-gw-feat-divider--${idx} h-8 w-px bg-white/25`}
                   />
                 )}
-                <div className="flex items-center justify-center gap-2 min-w-0">
+                <div className="flex items-center justify-center gap-2.5 min-w-0">
                   <GatewayFeatureIcon featureKey={feat.key} index={idx} />
                   <span
-                    className={`hero-gw-feat-text hero-gw-feat-text--${idx} text-[8.5px] min-[380px]:text-[9.5px] sm:text-[10px] font-bold leading-[1.3] tracking-[0.08em] text-white/95 uppercase`}
+                    className={`hero-gw-feat-text hero-gw-feat-text--${idx} text-[8.5px] min-[380px]:text-[9.5px] sm:text-[10.5px] font-bold leading-[1.3] tracking-[0.07em] text-white/95 uppercase`}
                   >
                     <span className="block">{feat.line1}</span>
                     <span className="block">{feat.line2}</span>
