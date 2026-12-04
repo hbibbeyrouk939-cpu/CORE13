@@ -26,7 +26,7 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey; index: number }> = 
         viewBox="0 0 32 32"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-white"
+        className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 text-white"
         aria-hidden="true"
       >
         <path
@@ -57,7 +57,7 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey; index: number }> = 
         viewBox="0 0 32 32"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-white"
+        className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 text-white"
         aria-hidden="true"
       >
         <path
@@ -87,7 +87,7 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey; index: number }> = 
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 text-white"
+      className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 text-white"
       aria-hidden="true"
     >
       <path
@@ -156,7 +156,7 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
         reducedMotion ? 'hero-gw-root--reduced' : ''
       } ${isExiting ? 'hero-gw-root--exiting' : ''}`}
     >
-      {/* Extended Deep Midnight-Navy Desktop Backdrop + Slow Continuous Electric-Blue Beam */}
+      {/* Extended Deep Midnight-Navy Desktop Backdrop + Subtle Ambient Diagonal Beam */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="absolute inset-0"
@@ -168,9 +168,9 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
         <div className="hidden lg:block hero-gw-ambient-beam" />
       </div>
 
-      {/* Locked 9:16 Vertical Cinematic Stage (Exact 941x1672 Aspect Ratio) */}
+      {/* Full-Bleed Mobile / Locked 9:16 Desktop Stage (Matches 941x1672 Reference) */}
       <div className="relative mx-auto h-full w-full sm:max-w-[520px] lg:w-[min(100%,calc(100dvh*0.5628))] lg:max-w-[560px] overflow-hidden">
-        {/* High-Resolution Native 941x1672 Gym & Products Photography (Locked Center Alignment) */}
+        {/* Existing Project Hero Background Photography (941x1672 Native 9:16, Center-Locked) */}
         <img
           src="/images/hero-gateway.webp"
           alt=""
@@ -182,28 +182,27 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
           className="hero-gw-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         />
 
-        {/* Scene 1 & 5: Narrow Diagonal Electric-Blue Light Beam + Subtle Atmospheric Depth */}
+        {/* Scene 1 & 5: Restrained Diagonal Electric-Blue Background Light Beam */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="hero-gw-atmosphere" />
           <div className="hero-gw-beam" />
         </div>
 
-        {/* Controlled Readability Vignettes (Top Typography Zone + Bottom Strip; Products Untouched) */}
+        {/* Controlled Readability Vignettes (Top Typography Zone + Bottom Strip; Products Crisp) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(2, 8, 20, 0.82) 0%, rgba(3, 11, 27, 0.56) 24%, rgba(3, 11, 27, 0.14) 44%, rgba(3, 11, 27, 0.0) 58%, rgba(2, 8, 20, 0.18) 78%, rgba(2, 7, 17, 0.88) 89%, rgba(2, 6, 15, 0.97) 100%)',
+              'linear-gradient(180deg, rgba(2, 8, 20, 0.78) 0%, rgba(3, 11, 27, 0.52) 24%, rgba(3, 11, 27, 0.12) 44%, rgba(3, 11, 27, 0.0) 58%, rgba(2, 8, 20, 0.16) 78%, rgba(2, 7, 17, 0.86) 89%, rgba(2, 6, 15, 0.96) 100%)',
           }}
         />
-        {/* Subtle Left-Side Dark Contrast Cushion Behind Left-Aligned Headline & CTA */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 75% 42% at 22% 26%, rgba(2, 8, 20, 0.42) 0%, rgba(2, 8, 20, 0.14) 55%, transparent 100%)',
+              'radial-gradient(ellipse 72% 40% at 22% 26%, rgba(2, 8, 20, 0.38) 0%, rgba(2, 8, 20, 0.12) 56%, transparent 100%)',
           }}
         />
         <div
@@ -221,7 +220,7 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
           }}
         />
 
-        {/* Scene 3 (2.0s–4.0s): Photorealistic Specular Reflections & Electric-Blue Rim Lighting Clipped to Exact Product Contours */}
+        {/* Scene 3 (2.0s–4.0s): Restrained Specular Light Sweep & Delicate Blue Rim Clipped to Exact Product Contours */}
         <div
           aria-hidden="true"
           className="hero-gw-product-lighting pointer-events-none absolute inset-0 overflow-hidden"
@@ -239,7 +238,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             </defs>
           </svg>
 
-          {/* 1. Black CORE Shaker: Studio Specular Highlight Sweep + Delicate Electric-Blue Rim Light */}
           <div
             style={{
               clipPath: 'url(#core-hero-shaker-clip)',
@@ -251,7 +249,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             <div className="hero-gw-shaker-rim" />
           </div>
 
-          {/* 2. White Protein Container: Realistic Studio Reflection Sweep + Subtle Cyan Shoulder Rim */}
           <div
             style={{
               clipPath: 'url(#core-hero-tub-clip)',
@@ -267,11 +264,11 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
         {/* Scene 1 (0.0s–1.5s): Cinematic Darkness Fade-In Veil */}
         <div aria-hidden="true" className="hero-gw-dark-veil pointer-events-none absolute inset-0" />
 
-        {/* Foreground Interface Layer (100% Reference Composition — Zero Bottom Scroll Arrow) */}
-        <div className="relative z-10 h-full w-full flex flex-col justify-between px-6 sm:px-7 pt-[max(1.1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          {/* Top Block: Locked Header + Editorial Tag + Left-Anchored Typography & CTA */}
-          <div className="space-y-4 sm:space-y-5">
-            {/* Topbar (Locked LTR: Menu | FR 🌐 on Left, CORE Logo on Right — Exact Reference Match) */}
+        {/* Foreground Interface Layer (Matches Reference Proportions — Zero Bottom Scroll Indicator or Decorations) */}
+        <div className="relative z-10 h-full w-full flex flex-col justify-between px-[6.4%] pt-[max(0.95rem,env(safe-area-inset-top))] pb-[max(1.85rem,calc(env(safe-area-inset-bottom)+3.2dvh))]">
+          {/* Top Block: Header + Editorial Metadata Row + Headline + Supporting Copy + CTA + Category Line */}
+          <div>
+            {/* Topbar (Locked LTR: Menu | FR Globe on Left, CORE Logo on Right) */}
             <header dir="ltr" className="hero-gw-topbar flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
@@ -285,7 +282,7 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
                   <Menu className="h-6 w-6" strokeWidth={2.1} aria-hidden="true" />
                 </button>
 
-                <span aria-hidden="true" className="md:hidden h-6 w-px bg-white/30" />
+                <span aria-hidden="true" className="md:hidden h-5 w-px bg-white/30" />
 
                 <button
                   type="button"
@@ -299,28 +296,28 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
               </div>
 
               <div className="inline-flex items-center min-h-[44px]">
-                <CoreLogo className="h-[23px] sm:h-[27px]" color="white" ariaLabel="CORE" />
+                <CoreLogo className="h-[22px] sm:h-[26px]" color="white" ariaLabel="CORE" />
               </div>
             </header>
 
-            {/* Editorial Eyebrow Row */}
+            {/* Editorial Metadata Row (Never Clips on Narrow Phones) */}
             <div
               dir="ltr"
-              className="hero-gw-editorial flex items-center gap-3 pt-1 text-[10.5px] min-[380px]:text-[11.5px] font-bold tracking-[0.15em] uppercase"
+              className="hero-gw-editorial mt-[4.2dvh] flex items-center gap-2 sm:gap-3 text-[8.5px] min-[380px]:text-[9.5px] sm:text-[10.5px] font-bold tracking-[0.09em] sm:tracking-[0.12em] uppercase"
             >
-              <span className="text-[#56D7F8] shrink-0">{g.brandTag}</span>
+              <span className="text-[#56D7F8] whitespace-nowrap shrink-0">{g.brandTag}</span>
               <span
                 aria-hidden="true"
-                className="hero-gw-editorial-line h-px flex-1 bg-gradient-to-r from-[#56D7F8]/90 via-[#56D7F8]/45 to-white/15"
+                className="hero-gw-editorial-line h-px min-w-[14px] flex-1 bg-gradient-to-r from-[#56D7F8]/90 via-[#56D7F8]/45 to-white/15"
               />
-              <span className="text-white/75 shrink-0 font-semibold">{g.indexTag}</span>
+              <span className="text-white/75 whitespace-nowrap shrink-0 font-semibold">{g.indexTag}</span>
             </div>
 
-            {/* Hero Copy & CTA Block (Anchored to Left Negative Space — Exact Reference Match) */}
-            <div dir="ltr" className="flex flex-col items-start space-y-3.5 sm:space-y-4">
+            {/* Hero Copy & CTA Block (Left-Anchored in Dark Negative Space Above Shaker) */}
+            <div dir="ltr" className="mt-[2.4dvh] flex flex-col items-start">
               <h1
                 dir={isRtl ? 'rtl' : 'ltr'}
-                className="w-full text-left text-[2.55rem] min-[380px]:text-[2.95rem] sm:text-[3.3rem] font-extrabold leading-[1.08] tracking-tight"
+                className="w-full text-left text-[clamp(2.25rem,11vw,3.2rem)] font-extrabold leading-[1.06] tracking-tight"
               >
                 <span className="block overflow-hidden pb-0.5">
                   <span className="hero-gw-line1 block text-white">{g.titleLine1}</span>
@@ -332,23 +329,23 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
 
               <p
                 dir={isRtl ? 'rtl' : 'ltr'}
-                className="hero-gw-desc text-left text-[14.5px] min-[380px]:text-[16px] text-white/85 leading-[1.55] max-w-[275px] sm:max-w-[310px]"
+                className="hero-gw-desc mt-[1.8dvh] text-left text-[13.5px] min-[380px]:text-[14.5px] sm:text-[15px] text-white/85 leading-[1.52] max-w-[198px] min-[380px]:max-w-[214px] sm:max-w-[235px]"
               >
                 {g.description}
               </p>
 
-              <div className="pt-1.5 space-y-3 flex flex-col items-start">
+              <div className="mt-[2.4dvh] flex flex-col items-start space-y-2.5">
                 <div className="hero-gw-cta">
                   <button
                     type="button"
                     onClick={handleExploreClick}
                     dir="ltr"
-                    className="group min-h-[48px] inline-flex items-center justify-center gap-3 rounded-full bg-[#57C7FD] px-7 sm:px-8 py-2.5 text-[15px] sm:text-[16px] font-extrabold text-[#050C1C] shadow-[0_12px_30px_rgba(87,199,253,0.32)] hover:bg-[#72D2FE] active:scale-[0.98] transition-[background-color,transform] duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040B1A]"
+                    className="group min-h-[44px] sm:min-h-[46px] inline-flex items-center justify-center gap-2.5 rounded-full bg-[#57C7FD] px-6 sm:px-7 py-2 text-[14.5px] sm:text-[15.5px] font-extrabold text-[#020C16] shadow-[0_8px_22px_rgba(87,199,253,0.24)] hover:bg-[#72D2FE] active:scale-[0.98] transition-[background-color,transform] duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040B1A]"
                   >
                     <span dir={isRtl ? 'rtl' : 'ltr'}>{g.cta}</span>
                     <ArrowRight
-                      className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                      strokeWidth={2.25}
+                      className="h-[17px] w-[17px] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                      strokeWidth={2.3}
                       aria-hidden="true"
                     />
                   </button>
@@ -356,33 +353,33 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
 
                 <div
                   dir="ltr"
-                  className="hero-gw-cats inline-flex items-center gap-3 text-[9.5px] min-[380px]:text-[10.5px] font-semibold tracking-[0.18em] text-white/75 uppercase"
+                  className="hero-gw-cats inline-flex items-center gap-2.5 whitespace-nowrap text-[8px] min-[380px]:text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.15em] text-white/75 uppercase"
                 >
-                  <span aria-hidden="true" className="h-px w-9 bg-white/50 shrink-0" />
+                  <span aria-hidden="true" className="h-px w-7 sm:w-8 bg-white/50 shrink-0" />
                   <span>{g.categoriesLine}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Scene 4 (4.0s–5.5s): Sequential Line-Drawing Brand Feature Strip (No Bottom Scroll Arrow) */}
+          {/* Scene 4 (4.0s–5.5s): Three-Part Bottom Feature Strip (Proportional Spacing, Zero Overlap, Zero Scroll Arrow) */}
           <div
             dir="ltr"
             aria-label="CORE Quality Standards"
-            className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 sm:gap-3 pt-3 pb-1"
+            className="flex items-center justify-between gap-1.5 sm:gap-2.5 pt-2"
           >
             {g.features.map((feat, idx) => (
               <React.Fragment key={feat.key}>
                 {idx > 0 && (
                   <span
                     aria-hidden="true"
-                    className={`hero-gw-feat-divider hero-gw-feat-divider--${idx} h-8 w-px bg-white/25`}
+                    className={`hero-gw-feat-divider hero-gw-feat-divider--${idx} h-7 sm:h-8 w-px shrink-0 bg-white/25`}
                   />
                 )}
-                <div className="flex items-center justify-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                   <GatewayFeatureIcon featureKey={feat.key} index={idx} />
                   <span
-                    className={`hero-gw-feat-text hero-gw-feat-text--${idx} text-[8.5px] min-[380px]:text-[9.5px] sm:text-[10.5px] font-bold leading-[1.3] tracking-[0.07em] text-white/95 uppercase`}
+                    className={`hero-gw-feat-text hero-gw-feat-text--${idx} text-[8px] min-[380px]:text-[8.5px] sm:text-[9.5px] font-bold leading-[1.28] tracking-[0.04em] sm:tracking-[0.06em] text-white/95 uppercase`}
                   >
                     <span className="block">{feat.line1}</span>
                     <span className="block">{feat.line2}</span>
