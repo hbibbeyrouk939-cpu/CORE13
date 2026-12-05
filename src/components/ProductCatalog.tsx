@@ -2,11 +2,13 @@ import React from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import {
   AVAILABLE_CATEGORIES,
+  BUNDLE_OFFER,
   COPY,
   Category,
   Lang,
   Product,
 } from '../data/storeData';
+import { BundleOfferCard } from './BundleOfferCard';
 import { ProductSpotlightCard } from './ProductSpotlightCard';
 
 interface ProductCatalogProps {
@@ -35,6 +37,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const t = COPY[lang];
   const isUnfiltered = category === 'all';
   const showFeaturedLayout = isUnfiltered && products.length >= 4;
+  const showBundleOffer = isUnfiltered || BUNDLE_OFFER.categories.includes(category);
 
   return (
     <section
@@ -119,6 +122,17 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             })}
           </div>
         </div>
+
+        {/* Featured Horizontal Savings Bundle Card (Whey 76 + Protein OCN Shaker) */}
+        {showBundleOffer ? (
+          <div className="mt-4 sm:mt-5">
+            <BundleOfferCard
+              offer={BUNDLE_OFFER}
+              lang={lang}
+              reducedMotion={reducedMotion}
+            />
+          </div>
+        ) : null}
 
         {/* Result Counter Row */}
         <div className="mt-4 sm:mt-5 flex items-center justify-between gap-3">

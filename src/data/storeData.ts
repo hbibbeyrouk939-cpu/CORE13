@@ -106,13 +106,57 @@ export function buildWhatsAppOrderUrl(product: Product, lang: Lang): string {
   return `${BRAND_LINKS.whatsappBase}?text=${encodeURIComponent(buildWhatsAppOrderMessage(product, lang))}`;
 }
 
+export interface BundleOffer {
+  id: string;
+  priceMru: number;
+  image: string;
+  naturalWidth: number;
+  naturalHeight: number;
+  badge: Record<Lang, string>;
+  title: Record<Lang, string>;
+  subtitle: Record<Lang, string>;
+  categories: readonly Exclude<Category, 'all'>[];
+}
+
+export const BUNDLE_OFFER: BundleOffer = {
+  id: 'bundle-whey-76-shaker',
+  priceMru: 2050,
+  image: '/images/bundle-whey-shaker.webp',
+  naturalWidth: 1400,
+  naturalHeight: 1180,
+  badge: {
+    ar: 'عرض التوفير الخاص',
+    fr: 'Offre Pack Économie',
+  },
+  title: {
+    ar: 'بكج التوفير: بروتين + شيكر',
+    fr: 'Pack Économie : Protéine + Shaker',
+  },
+  subtitle: {
+    ar: 'بروتين High Nutrition (76 حصة) مع شيكر Protein OCN الرياضي',
+    fr: 'Protéine High Nutrition (76 portions) avec Shaker sportif Protein OCN',
+  },
+  categories: ['protein', 'accessories'],
+};
+
+export function buildWhatsAppBundleOrderMessage(offer: BundleOffer, lang: Lang): string {
+  return lang === 'ar'
+    ? `السلام عليكم CORE\nأود الاستفسار عن التوفر وطلب عرض التوفير التالي:\n• ${offer.title.ar} (${offer.subtitle.ar})\n• السعر المعلن: ${formatPriceMru(offer.priceMru, lang)}\n• المنطقة للتوصيل المجاني:`
+    : `Bonjour CORE\nJe souhaite vérifier la disponibilité et commander le pack suivant :\n• ${offer.title.fr} (${offer.subtitle.fr})\n• Prix affiché : ${formatPriceMru(offer.priceMru, lang)}\n• Ma zone pour la livraison gratuite :`;
+}
+
+export function buildWhatsAppBundleOrderUrl(offer: BundleOffer, lang: Lang): string {
+  return `${BRAND_LINKS.whatsappBase}?text=${encodeURIComponent(buildWhatsAppBundleOrderMessage(offer, lang))}`;
+}
+
+
 export const PRODUCTS: Product[] = [
   {
     id: 'whey-large-76',
     visibility: 'visible',
     category: 'protein',
     goals: ['muscle', 'recovery'],
-    priceMru: 2050,
+    priceMru: 2000,
     accentHex: '#DC2626',
     themeVariant: 'editorial',
     stageMetric: '76',
