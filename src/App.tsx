@@ -393,7 +393,7 @@ export default function App() {
                   aria-label={t.nav.homeLabel}
                   className={`inline-flex items-center min-h-[44px] shrink-0 touch-manipulation rounded-lg core-logo-adaptive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
                     isLightHeader
-                      ? 'core-logo-adaptive--dark focus-visible:ring-offset-[#F5F7FA]'
+                      ? 'core-logo-adaptive--dark focus-visible:ring-offset-[#F8FAFC]'
                       : 'drop-shadow-[0_2px_8px_rgba(8,17,32,0.55)] focus-visible:ring-offset-[#081120]'
                   }`}
                 >
@@ -465,7 +465,7 @@ export default function App() {
                     aria-label={t.nav.switchLang}
                     className={`min-h-[40px] min-w-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 min-[360px]:px-3.5 text-xs font-bold transition-colors duration-300 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
                       isLightHeader
-                        ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120] hover:text-white focus-visible:ring-offset-[#F5F7FA]'
+                        ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120] hover:text-white focus-visible:ring-offset-[#F8FAFC]'
                         : 'border-white/25 bg-[#081120]/35 backdrop-blur-md text-white hover:bg-white hover:text-[#081120] focus-visible:ring-offset-[#081120]'
                     }`}
                   >
@@ -479,7 +479,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className={`hidden sm:inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-4 text-xs font-bold text-[#081120] hover:bg-emerald-400 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
                       isLightHeader
-                        ? 'focus-visible:ring-offset-[#F5F7FA]'
+                        ? 'focus-visible:ring-offset-[#F8FAFC]'
                         : 'focus-visible:ring-offset-[#081120]'
                     }`}
                   >
@@ -495,7 +495,7 @@ export default function App() {
                     aria-controls="mobile-navigation-drawer"
                     className={`md:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
                       isLightHeader
-                        ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120]/10 focus-visible:ring-offset-[#F5F7FA]'
+                        ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120]/10 focus-visible:ring-offset-[#F8FAFC]'
                         : 'border-white/25 bg-[#081120]/35 backdrop-blur-md text-white hover:bg-white/15 focus-visible:ring-offset-[#081120]'
                     }`}
                   >
