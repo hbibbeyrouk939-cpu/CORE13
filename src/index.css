@@ -192,7 +192,7 @@
 }
 
 .core-sticky-header--light {
-  background-color: rgba(248, 250, 252, 0.90);
+  background-color: rgba(248, 250, 252, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom-color: rgba(8, 17, 32, 0.08);
@@ -922,36 +922,47 @@ html[dir='rtl'] .core-menu-panel--open {
 }
 
 /* ==========================================================================
-   Luxury Pure-White Catalog Gallery Card Interactions (GPU-Only, Desktop Fine Pointer)
+   Unified CORE Catalog Cards & Grounded Product Contact Shadows (Zero Float)
    ========================================================================== */
-.core-catalog-card {
-  transition:
-    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+.product-grounded-shadow {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(6, 15, 34, 0.34) 0%,
+    rgba(6, 15, 34, 0.16) 44%,
+    rgba(6, 15, 34, 0.04) 72%,
+    rgba(6, 15, 34, 0) 100%
+  );
 }
 
-.core-catalog-tub-lift {
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+.core-catalog-card {
+  transition:
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.core-catalog-tub-grounded {
+  transform-origin: center bottom;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .core-catalog-card:hover {
-    border-color: rgba(11, 19, 43, 0.22);
-    box-shadow: 0 12px 30px rgba(11, 19, 43, 0.08);
+    box-shadow: 0 14px 34px rgba(11, 19, 43, 0.11);
   }
 
-  .core-catalog-card:hover .core-catalog-tub-lift {
-    transform: translate3d(0, -4px, 0) scale(1.02);
+  /* Subtle planted scale anchored to bottom edge so the product NEVER lifts off its shadow */
+  .core-catalog-card:hover .core-catalog-tub-grounded {
+    transform: scale(1.022);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .core-catalog-card,
-  .core-catalog-tub-lift {
+  .core-catalog-tub-grounded {
     transition: none !important;
   }
 
-  .core-catalog-card:hover .core-catalog-tub-lift {
+  .core-catalog-card:hover .core-catalog-tub-grounded {
     transform: none !important;
   }
 }
