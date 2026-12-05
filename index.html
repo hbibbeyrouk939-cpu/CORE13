@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#020713" />
+    <meta name="theme-color" content="#060D1F" />
     <title>CORE — Protein &amp; Creatine | مكملات رياضية مختارة في موريتانيا</title>
     <meta
       name="description"
@@ -14,25 +14,10 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020713'/%3E%3Cpath d='M22 14H48L42 23H24L19 28V36L24 41H42L48 50H22L10 38V26L22 14Z' fill='%23FFFFFF'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060D1F'/%3E%3Cpath d='M22 14H48L42 23H24L19 28V36L24 41H42L48 50H22L10 38V26L22 14Z' fill='%23FFFFFF'/%3E%3C/svg%3E"
     />
 
-    <!-- Stage G: Preload Critical Hero LCP Image (Mobile-First Responsive Srcset) -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      href="/images/hero-gateway-mobile.webp"
-      imagesrcset="/images/hero-gateway-mobile.webp 600w, /images/hero-gateway.webp 941w"
-      imagesizes="(max-width: 640px) 100vw, 560px"
-      fetchpriority="high"
-    />
-    <!-- Preload Tiny Hero Alpha Masks (33.6 KB total) to Prevent Mask Pop-In -->
-    <link rel="preload" as="image" type="image/png" href="/images/hero-beam-inv-mask.png" />
-    <link rel="preload" as="image" type="image/png" href="/images/hero-tub-mask.png" />
-    <link rel="preload" as="image" type="image/png" href="/images/hero-shaker-mask.png" />
-
-    <!-- Open Graph -->
+    <!-- Open Graph (SEO-01: prepend real https:// production origin & review hero-lineup-navy.webp before launch) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CORE — Protein &amp; Creatine" />
     <meta property="og:title" content="CORE — Protein &amp; Creatine | مكملات رياضية مختارة في موريتانيا" />
@@ -44,7 +29,7 @@
     <meta property="og:locale" content="ar_MR" />
     <meta property="og:locale:alternate" content="fr_MR" />
 
-    <!-- Twitter Card -->
+    <!-- Twitter Card (SEO-01: prepend real https:// production origin once confirmed) -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CORE — Protein &amp; Creatine" />
     <meta
@@ -53,99 +38,16 @@
     />
     <meta name="twitter:image" content="/images/hero-lineup-navy.webp" />
 
-    <!-- Stage G: Essential Arabic Font Preload (Alexandria 700/800 + IBM Plex Sans Arabic 400/600 Only) -->
+    <!-- Fonts: Alexandria (Arabic Display), IBM Plex Sans Arabic (Body), Space Grotesk & Plus Jakarta Sans (Latin/Metrics) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"
-    />
-    <link
+      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"
     />
-    <!-- Non-blocking Latin Display Fonts (Never Delays Arabic First Paint) -->
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=Space+Grotesk:wght@700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=Space+Grotesk:wght@700&display=swap"
-      />
-    </noscript>
-
-    <!-- Stage G: Inline Critical CSS — Eliminates White/Black Flashes & FOUC Before Hydration -->
-    <style>
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        background-color: #020713;
-        color: #ffffff;
-        overflow-x: clip;
-        -webkit-font-smoothing: antialiased;
-      }
-      html[dir='rtl'] body {
-        font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-      }
-      html[dir='rtl'] h1,
-      html[dir='rtl'] h2,
-      html[dir='rtl'] h3 {
-        font-family: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-      }
-      #root {
-        min-height: 100dvh;
-        background-color: #020713;
-      }
-      .core-boot-shell {
-        position: relative;
-        height: 100dvh;
-        width: 100%;
-        overflow: hidden;
-        background-color: #020713;
-      }
-      .core-boot-stage {
-        position: relative;
-        height: 100%;
-        width: 100%;
-        max-width: 560px;
-        margin: 0 auto;
-        overflow: hidden;
-      }
-      .core-boot-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        display: block;
-      }
-    </style>
   </head>
-  <body class="bg-[#020713] text-[#141413] antialiased selection:bg-[#38BDF8]/30 selection:text-white">
-    <div id="root">
-      <!-- Immediate Pre-Hydration Visual Fallback (Zero Blank Flash While JS Boots) -->
-      <div class="core-boot-shell" aria-hidden="true">
-        <div class="core-boot-stage">
-          <img
-            src="/images/hero-gateway-mobile.webp"
-            srcset="/images/hero-gateway-mobile.webp 600w, /images/hero-gateway.webp 941w"
-            sizes="(max-width: 640px) 100vw, 560px"
-            alt=""
-            width="941"
-            height="1672"
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-            class="core-boot-img"
-          />
-        </div>
-      </div>
-    </div>
+  <body class="bg-[#060D1F] text-[#141413] antialiased selection:bg-[#38BDF8]/30 selection:text-white">
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
