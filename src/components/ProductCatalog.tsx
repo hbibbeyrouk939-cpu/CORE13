@@ -7,6 +7,7 @@ import {
   Category,
   Lang,
   Product,
+  VISIBLE_PRODUCTS,
 } from '../data/storeData';
 import { BundleOfferCard } from './BundleOfferCard';
 import { ProductSpotlightCard } from './ProductSpotlightCard';
@@ -36,8 +37,12 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 }) => {
   const t = COPY[lang];
   const isUnfiltered = category === 'all';
-  const showFeaturedLayout = isUnfiltered && products.length >= 4;
   const showBundleOffer = isUnfiltered || BUNDLE_OFFER.categories.includes(category);
+  const largeWheyProduct = VISIBLE_PRODUCTS.find((p) => p.id === 'whey-large-76') ?? null;
+
+  // Lower horizontal standalone whey-large-76 card removed; represented cleanly by the top BundleOfferCard
+  const gridProducts = products.filter((p) => p.id !== 'whey-large-76');
+  const totalDisplayedCount = gridProducts.length + (showBundleOffer ? 1 : 0);
 
   return (
     <section
@@ -80,7 +85,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       </div>
 
       <div className="relative z-[2] mx-auto max-w-5xl px-3.5 min-[380px]:px-4 sm:px-6">
-        {/* Centered Luxury Header Matching 1001716619.png */}
+        {/* Centered Luxury Header */}
         <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
           <span
             aria-hidden="true"
@@ -123,13 +128,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           </div>
         </div>
 
-        {/* Featured Horizontal Savings Bundle Card (Whey 76 + Protein OCN Shaker) */}
+        {/* Top Horizontal Card (Large Whey 76 + Protein OCN Shaker — 2,000 MRU) */}
         {showBundleOffer ? (
           <div className="mt-4 sm:mt-5">
             <BundleOfferCard
               offer={BUNDLE_OFFER}
               lang={lang}
               reducedMotion={reducedMotion}
+              onInspect={largeWheyProduct ? () => onInspect(largeWheyProduct) : undefined}
             />
           </div>
         ) : null}
@@ -141,7 +147,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E293B]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#0284C7] shrink-0" aria-hidden="true" />
-            <span>{t.catalog.resultsCount(products.length)}</span>
+            <span>{t.catalog.resultsCount(totalDisplayedCount)}</span>
           </p>
 
           {!isUnfiltered ? (
@@ -156,8 +162,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           ) : null}
         </div>
 
-        {/* Compact Luxury Card Grid Matching 1001716619.png Proportions */}
-        {products.length === 0 ? (
+        {/* Balanced 2-Column Mobile / 4-Column Desktop Product Grid (Zero Duplicate Lower Horizontal Card) */}
+        {totalDisplayedCount === 0 ? (
           <div className="mt-5 rounded-[24px] border border-white/90 ring-1 ring-[#0B132B]/[0.07] bg-white/[0.95] p-10 text-center space-y-4 shadow-[0_10px_28px_rgba(11,19,43,0.07)]">
             <h3 className="text-xl font-bold text-[#0B132B]">{t.catalog.emptyTitle}</h3>
             <p className="text-sm text-[#475569] max-w-md mx-auto">{t.catalog.emptyDesc}</p>
@@ -170,9 +176,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               <span>{t.catalog.resetFilters}</span>
             </button>
           </div>
-        ) : (
-          <div className="mt-3 sm:mt-4 grid grid-cols-2 lg:grid-cols-3 gap-2.5 min-[380px]:gap-3 sm:gap-5">
-            {products.map((product, idx) => (
+        ) : gridProducts.length > 0 ? (
+          <div className="mt-3 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5 min-[380px]:gap-3 sm:gap-5">
+            {gridProducts.map((product) => (
               <ProductSpotlightCard
                 key={product.id}
                 product={product}
@@ -181,11 +187,11 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 isMobile={isMobile}
                 isInspected={inspectedProductId === product.id}
                 onInspect={onInspect}
-                featured={showFeaturedLayout && idx === 0}
+                featured={false}
               />
             ))}
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   );

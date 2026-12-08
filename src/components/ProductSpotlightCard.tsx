@@ -78,18 +78,28 @@ const UNIFIED_BADGE_STYLES: Record<Product['badgeKey'], UnifiedBadgeSpec> = {
  * so the studio contact shadow sits directly underneath the physical product base
  * with zero floating gap across every screen size.
  */
-function getContactShadowBottomCss(productId: string): string {
-  if (productId === 'creatine-ocn-120') {
+function isWideCompositeAsset(product: Product): boolean {
+  return product.assetConstraints.naturalWidth > product.assetConstraints.naturalHeight;
+}
+
+function getContactShadowBottomCss(product: Product): string {
+  if (isWideCompositeAsset(product)) {
+    return 'calc(4.5% - 3px)';
+  }
+  if (product.id === 'creatine-ocn-120') {
     return 'calc(5.1% - 3px)';
   }
   return 'calc(8.9% - 3px)';
 }
 
-function getContactShadowWidthClass(productId: string, featured: boolean): string {
-  if (productId === 'shaker-ocn-500') {
+function getContactShadowWidthClass(product: Product, featured: boolean): string {
+  if (isWideCompositeAsset(product)) {
+    return 'w-[78%]';
+  }
+  if (product.id === 'shaker-ocn-500') {
     return 'w-[54%]';
   }
-  if (productId === 'creatine-ocn-120') {
+  if (product.id === 'creatine-ocn-120') {
     return 'w-[74%]';
   }
   return featured ? 'w-[76%]' : 'w-[68%]';
@@ -106,8 +116,9 @@ const ProductSpotlightCardComponent: React.FC<ProductSpotlightCardProps> = ({
   const badge = UNIFIED_BADGE_STYLES[product.badgeKey];
   const BadgeIcon = badge.Icon;
   const inspectLabel = `${t.catalog.inspectBtn}: ${product.name[lang]}`;
-  const shadowBottom = getContactShadowBottomCss(product.id);
-  const shadowWidthClass = getContactShadowWidthClass(product.id, featured);
+  const wideComposite = isWideCompositeAsset(product);
+  const shadowBottom = getContactShadowBottomCss(product);
+  const shadowWidthClass = getContactShadowWidthClass(product, featured);
 
   if (featured) {
     return (
@@ -205,7 +216,11 @@ const ProductSpotlightCardComponent: React.FC<ProductSpotlightCardProps> = ({
 
             {/* Grounded Cutout + Exact-Aligned Contact Shadow (Zero Floating Gap) */}
             <div
-              className={`relative h-[138px] min-[380px]:h-[156px] sm:h-[205px] lg:h-[234px] aspect-[1200/1400] max-w-full flex items-center justify-center ${
+              className={`relative ${
+                wideComposite
+                  ? 'w-full max-w-[168px] min-[380px]:max-w-[192px] sm:max-w-[260px] lg:max-w-[295px] aspect-[1400/1180] max-h-full'
+                  : 'h-[138px] min-[380px]:h-[156px] sm:h-[205px] lg:h-[234px] aspect-[1200/1400] max-w-full'
+              } flex items-center justify-center ${
                 reducedMotion ? '' : 'core-catalog-tub-grounded'
               }`}
             >
@@ -272,7 +287,11 @@ const ProductSpotlightCardComponent: React.FC<ProductSpotlightCardProps> = ({
 
         {/* Grounded Cutout Seated Directly ON Contact Shadow (Zero Floating) */}
         <div
-          className={`relative h-[108px] min-[380px]:h-[118px] sm:h-[164px] aspect-[1200/1400] max-w-full flex items-center justify-center ${
+          className={`relative ${
+            wideComposite
+              ? 'w-full max-w-[144px] min-[380px]:max-w-[164px] sm:max-w-[214px] aspect-[1400/1180] max-h-[112px] min-[380px]:max-h-[122px] sm:max-h-[166px]'
+              : 'h-[108px] min-[380px]:h-[118px] sm:h-[164px] aspect-[1200/1400] max-w-full'
+          } flex items-center justify-center ${
             reducedMotion ? '' : 'core-catalog-tub-grounded'
           }`}
         >

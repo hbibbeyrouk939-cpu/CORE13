@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Flame } from 'lucide-react';
+import { Eye, Flame } from 'lucide-react';
 import {
   BundleOffer,
   COPY,
@@ -15,14 +15,17 @@ interface BundleOfferCardProps {
   offer: BundleOffer;
   lang: Lang;
   reducedMotion: boolean;
+  onInspect?: () => void;
 }
 
 const BundleOfferCardComponent: React.FC<BundleOfferCardProps> = ({
   offer,
   lang,
   reducedMotion,
+  onInspect,
 }) => {
   const t = COPY[lang];
+  const inspectLabel = `${t.catalog.inspectBtn}: ${offer.title[lang]}`;
 
   return (
     <article
@@ -43,9 +46,22 @@ const BundleOfferCardComponent: React.FC<BundleOfferCardProps> = ({
               </span>
             </div>
 
-            <h3 className="text-[15px] min-[380px]:text-[16.5px] sm:text-[22px] lg:text-[25px] font-extrabold text-[#0B132B] leading-[1.24]">
-              <BidiAutoText text={offer.title[lang]} />
-            </h3>
+            {onInspect ? (
+              <button
+                type="button"
+                onClick={onInspect}
+                aria-label={inspectLabel}
+                className="group/title text-start w-full rounded-lg touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+              >
+                <h3 className="text-[15px] min-[380px]:text-[16.5px] sm:text-[22px] lg:text-[25px] font-extrabold text-[#0B132B] leading-[1.24] group-hover/title:text-[#0284C7] transition-colors">
+                  <BidiAutoText text={offer.title[lang]} />
+                </h3>
+              </button>
+            ) : (
+              <h3 className="text-[15px] min-[380px]:text-[16.5px] sm:text-[22px] lg:text-[25px] font-extrabold text-[#0B132B] leading-[1.24]">
+                <BidiAutoText text={offer.title[lang]} />
+              </h3>
+            )}
 
             <p className="text-[11px] min-[380px]:text-[12px] sm:text-[14.5px] font-medium text-[#334155] leading-[1.46] max-w-md">
               <BidiAutoText text={offer.subtitle[lang]} />
@@ -53,10 +69,22 @@ const BundleOfferCardComponent: React.FC<BundleOfferCardProps> = ({
           </div>
 
           <div className="space-y-2 sm:space-y-2.5 pt-0.5">
-            <div>
+            <div className="flex items-center justify-between gap-2">
               <BidiNum className="font-display text-[17.5px] min-[380px]:text-[19.5px] sm:text-[25px] font-extrabold text-[#0B132B]">
                 {formatPriceMru(offer.priceMru, lang)}
               </BidiNum>
+
+              {onInspect ? (
+                <button
+                  type="button"
+                  onClick={onInspect}
+                  aria-label={inspectLabel}
+                  title={t.catalog.inspectBtn}
+                  className="inline-flex h-8 w-8 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-[#CBD5E1] bg-white text-[#0B132B] hover:border-[#0284C7] hover:text-[#0284C7] hover:bg-[#F0F9FF] active:scale-95 transition-[border-color,color,background-color,transform] duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                >
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
 
             <a
@@ -72,7 +100,15 @@ const BundleOfferCardComponent: React.FC<BundleOfferCardProps> = ({
         </div>
 
         {/* End Composite Product Stage (Left in AR RTL, Right in FR LTR) */}
-        <div className="col-span-5 relative h-[142px] min-[380px]:h-[160px] sm:h-[210px] lg:h-[240px] w-full flex items-center justify-center rounded-2xl">
+        <button
+          type="button"
+          onClick={onInspect}
+          disabled={!onInspect}
+          aria-label={inspectLabel}
+          className={`col-span-5 relative h-[142px] min-[380px]:h-[160px] sm:h-[210px] lg:h-[240px] w-full flex items-center justify-center rounded-2xl touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+            onInspect ? 'cursor-pointer' : 'cursor-default'
+          }`}
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-2xl"
@@ -105,7 +141,7 @@ const BundleOfferCardComponent: React.FC<BundleOfferCardProps> = ({
               className="h-full w-full object-contain"
             />
           </div>
-        </div>
+        </button>
       </div>
     </article>
   );
