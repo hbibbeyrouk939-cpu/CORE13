@@ -18,8 +18,9 @@ import { ProductCatalog } from './components/ProductCatalog';
 import { ProductStageModal } from './components/ProductStageModal';
 import { EducationalFeatureSection } from './components/EducationalFeatureSection';
 import { TrustDeliveryView } from './components/TrustDeliveryView';
+import { CoachCoreView } from './components/CoachCoreView';
 
-export type ActiveView = 'hero' | 'store' | 'trust-delivery';
+export type ActiveView = 'hero' | 'store' | 'coach' | 'trust-delivery';
 type StoreSectionId = 'catalog' | 'why-protein' | 'why-creatine';
 
 const LANG_STORAGE_KEY = 'core_storefront_lang';
@@ -70,6 +71,9 @@ function resolveRouteFromHash(rawHash: string): {
 
   if (clean === 'catalog' || clean === 'why-protein' || clean === 'why-creatine') {
     return { view: 'store', section: clean };
+  }
+  if (clean === 'coach') {
+    return { view: 'coach', section: null };
   }
   if (clean === 'trust-delivery') {
     return { view: 'trust-delivery', section: null };
@@ -305,6 +309,17 @@ export default function App() {
     [activeView, reducedMotion]
   );
 
+  const navigateToCoach = useCallback(() => {
+    setMobileMenuOpen(false);
+    setSelectedProduct(null);
+    pendingSectionRef.current = null;
+    if (window.location.hash !== '#coach') {
+      window.history.pushState({ view: 'coach' }, '', '#coach');
+    }
+    setActiveView('coach');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const navigateToTrustDelivery = useCallback(() => {
     setMobileMenuOpen(false);
     setSelectedProduct(null);
@@ -320,13 +335,15 @@ export default function App() {
     (target: NavTarget) => {
       if (target === 'hero') {
         navigateToHero();
+      } else if (target === 'coach') {
+        navigateToCoach();
       } else if (target === 'trust-delivery') {
         navigateToTrustDelivery();
       } else {
         navigateToStore(target);
       }
     },
-    [navigateToHero, navigateToStore, navigateToTrustDelivery]
+    [navigateToHero, navigateToStore, navigateToCoach, navigateToTrustDelivery]
   );
 
   const handleInspectProduct = useCallback((product: Product) => {
@@ -419,6 +436,18 @@ export default function App() {
                     }`}
                   >
                     {t.nav.catalog}
+                  </a>
+                  <a
+                    href="#coach"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToCoach();
+                    }}
+                    className={`min-h-[44px] inline-flex items-center transition-colors ${
+                      isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
+                    }`}
+                  >
+                    {t.nav.coach}
                   </a>
                   <a
                     href="#why-protein"
@@ -549,7 +578,17 @@ export default function App() {
           </>
         )}
 
-        {/* VIEW 3: Dedicated Full-Screen Trust & Delivery View */}
+        {/* VIEW 3: Dedicated Coach CORE View */}
+        {activeView === 'coach' && (
+          <CoachCoreView
+            lang={lang}
+            onToggleLang={handleToggleLang}
+            onBackToStore={() => navigateToStore('catalog')}
+            onOpenMenu={() => setMobileMenuOpen(true)}
+          />
+        )}
+
+        {/* VIEW 4: Dedicated Full-Screen Trust & Delivery View */}
         {activeView === 'trust-delivery' && (
           <TrustDeliveryView
             lang={lang}

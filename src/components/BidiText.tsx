@@ -3,11 +3,13 @@ import React from 'react';
 interface BidiTextProps {
   children: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 interface BidiAutoTextProps {
   text: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 const ARABIC_CHAR_RE = /[؀-ۿ]/;
@@ -15,13 +17,13 @@ const LATIN_OR_DIGIT_RE = /[A-Za-z0-9]/;
 const LTR_RUN_RE =
   /(?:©\s*\d{4}\s+)?(?:[A-Za-z0-9]+(?:[.,][0-9]+)*(?:[\s]*[+&/–—-][\s]*[A-Za-z0-9]+(?:[.,][0-9]+)*)*)(?:\s+[A-Za-z0-9]+(?:[.,][0-9]+)*(?:[\s]*[+&/–—-][\s]*[A-Za-z0-9]+(?:[.,][0-9]+)*)*)*/g;
 
-export const BidiLtr: React.FC<BidiTextProps> = ({ children, className }) => (
+export const BidiLtr: React.FC<BidiTextProps> = ({ children, className, style }) => (
   <bdi dir="ltr" className={className ? `core-bidi-ltr ${className}` : 'core-bidi-ltr'}>
     {children}
   </bdi>
 );
 
-export const BidiNum: React.FC<BidiTextProps> = ({ children, className }) => (
+export const BidiNum: React.FC<BidiTextProps> = ({ children, className, style }) => (
   <bdi dir="ltr" className={className ? `core-bidi-num ${className}` : 'core-bidi-num'}>
     {children}
   </bdi>
@@ -36,7 +38,8 @@ export const BidiAutoText: React.FC<BidiAutoTextProps> = ({ text, className }) =
         </bdi>
       );
     }
-    return className ? <span className={className}>{text}</span> : <>{text}</>;
+    return className ? <span className={className}
+      style={style}>{text}</span> : <>{text}</>;
   }
 
   const nodes: React.ReactNode[] = [];
@@ -57,12 +60,14 @@ export const BidiAutoText: React.FC<BidiAutoTextProps> = ({ text, className }) =
   }
 
   if (lastIndex === 0) {
-    return className ? <span className={className}>{text}</span> : <>{text}</>;
+    return className ? <span className={className}
+      style={style}>{text}</span> : <>{text}</>;
   }
 
   if (lastIndex < text.length) {
     nodes.push(text.slice(lastIndex));
   }
 
-  return className ? <span className={className}>{nodes}</span> : <>{nodes}</>;
+  return className ? <span className={className}
+      style={style}>{nodes}</span> : <>{nodes}</>;
 };

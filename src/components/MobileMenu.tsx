@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  Dumbbell,
   Home,
   Sparkles,
   Store,
@@ -12,7 +13,7 @@ import {
 import { BRAND_LINKS, COPY, Lang } from '../data/storeData';
 import { CoreLogo, SnapchatIcon, WhatsAppIcon } from './BrandAssets';
 
-export type NavTarget = 'hero' | 'catalog' | 'why-protein' | 'why-creatine' | 'trust-delivery';
+export type NavTarget = 'hero' | 'catalog' | 'coach' | 'why-protein' | 'why-creatine' | 'trust-delivery';
 
 interface MobileMenuProps {
   open: boolean;
@@ -213,6 +214,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   }> = [
     { target: 'hero', href: '#top', label: t.nav.home, Icon: Home },
     { target: 'catalog', href: '#catalog', label: t.nav.catalog, Icon: Store },
+    { target: 'coach', href: '#coach', label: t.nav.coach, Icon: Dumbbell },
     { target: 'why-protein', href: '#why-protein', label: t.nav.whyProtein, Icon: Sparkles },
     { target: 'why-creatine', href: '#why-creatine', label: t.nav.whyCreatine, Icon: Zap },
     { target: 'trust-delivery', href: '#trust-delivery', label: t.nav.delivery, Icon: Truck },

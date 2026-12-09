@@ -276,8 +276,8 @@ export const PRODUCTS: Product[] = [
     },
     badgeKey: 'popular',
     name: {
-      ar: 'High Nutrition Whey متوسط + شيكر (أسود)',
-      fr: 'High Nutrition Whey Moyen + Shaker (Noir)',
+      ar: 'High Nutrition Whey + شيكر',
+      fr: 'High Nutrition Whey + Shaker',
     },
     subtitle: {
       ar: 'مزيج واي ثلاثي (32 حصة) مرفق بشيكر Protein OCN الرياضي',
@@ -292,7 +292,7 @@ export const PRODUCTS: Product[] = [
       fr: 'Format mensuel pratique à 24g de protéines sans sucre ajouté.',
     },
     shortDesc: {
-      ar: 'حجم متوسط عملي لروتين شهري منتظم، يوفر 24g بروتين لكل حصة وفق بيانات المنتج.',
+      ar: 'حجم عملي لروتين شهري منتظم، يوفر 24g بروتين لكل حصة وفق بيانات المنتج.',
       fr: 'Format mensuel pratique fournissant 24g de protéines par portion selon les données du produit.',
     },
     pills: {
@@ -366,8 +366,8 @@ export const PRODUCTS: Product[] = [
     },
     badgeKey: 'favoriteTaste',
     name: {
-      ar: 'High Nutrition Whey متوسط + شيكر (أبيض)',
-      fr: 'High Nutrition Whey Moyen + Shaker (Blanc)',
+      ar: 'High Nutrition Whey + شيكر',
+      fr: 'High Nutrition Whey + Shaker',
     },
     subtitle: {
       ar: 'بسكويت الشوكولاتة (32 حصة) مرفق بشيكر Protein OCN الرياضي',
@@ -552,10 +552,10 @@ export const PRODUCTS: Product[] = [
       fr: 'Shaker Protein OCN — 500ml',
     },
     subtitle: {
-      ar: 'شيكر رياضي عملي مانع للتسرب باللون الأزرق',
-      fr: 'Shaker de sport pratique anti-fuite Bleu Cobalt',
+      ar: 'شيكر رياضي عملي مانع للتسرب',
+      fr: 'Shaker de sport pratique anti-fuite',
     },
-    flavor: { ar: 'أزرق كوبالت', fr: 'Bleu Cobalt' },
+    flavor: { ar: 'مانع للتسرب', fr: 'Anti-fuite' },
     weight: '500ml',
     servings: { ar: 'سعة 500 مل', fr: 'Capacité 500 ml' },
     proteinOrDose: { ar: 'خالٍ من BPA', fr: 'Sans BPA' },
@@ -651,6 +651,7 @@ export const COPY = {
       closeMenu: 'إغلاق القائمة',
       switchLang: 'التبديل إلى الفرنسية',
       catalog: 'المكملات',
+      coach: 'كوتش CORE',
       whyProtein: 'لماذا البروتين؟',
       whyCreatine: 'لماذا الكرياتين؟',
       delivery: 'التوصيل',
@@ -852,6 +853,7 @@ export const COPY = {
       closeMenu: 'Fermer le menu',
       switchLang: 'Passer en arabe',
       catalog: 'Catalogue',
+      coach: 'Coach CORE',
       whyProtein: 'Pourquoi la Protéine ?',
       whyCreatine: 'Pourquoi la Créatine ?',
       delivery: 'Livraison',
