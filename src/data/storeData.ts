@@ -149,6 +149,7 @@ export function buildWhatsAppBundleOrderUrl(offer: BundleOffer, lang: Lang): str
   return `${BRAND_LINKS.whatsappBase}?text=${encodeURIComponent(buildWhatsAppBundleOrderMessage(offer, lang))}`;
 }
 
+
 export const PRODUCTS: Product[] = [
   {
     id: 'whey-large-76',
@@ -747,7 +748,7 @@ export const COPY = {
           },
           {
             title: 'خيارات تناسب التزامك',
-            desc: 'متوفر بخيار 76 حصة وخيار 32 حصة بنكهات متوازنة دون سكر مضاف.',
+            desc: 'متوفر بحجم كبير (76 حصة) وحجم متوسط (32 حصة) بنكهات متوازنة دون سكر مضاف.',
           },
         ],
       },
@@ -949,7 +950,7 @@ export const COPY = {
           },
           {
             title: 'Formats adaptés à votre rythme',
-            desc: 'Disponible en format 76 portions et 32 portions sans sucre ajouté.',
+            desc: 'Disponible en grand format (76 portions) et format moyen (32 portions) sans sucre ajouté.',
           },
         ],
       },
