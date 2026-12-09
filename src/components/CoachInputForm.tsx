@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -46,6 +46,8 @@ interface CoachInputFormProps {
   onSubmit: () => void;
 }
 
+type MetricFieldKey = 'age' | 'heightCm' | 'weightKg';
+
 const GOAL_META: Record<
   CoachGoal,
   {
@@ -54,23 +56,23 @@ const GOAL_META: Record<
   }
 > = {
   bulk: {
-    subtitle: { ar: 'فائض سعرات • زيادة كتلة', fr: 'Surplus • Prise de masse' },
+    subtitle: { ar: 'فائض نظيف · زيادة كتلة', fr: 'Surplus · Prise de masse' },
     Icon: TrendingUp,
   },
   lean_muscle: {
-    subtitle: { ar: 'عضل أكثر • دهون أقل', fr: 'Muscle sec • Gras maîtrisé' },
+    subtitle: { ar: 'عضل أكثر · دهون أقل', fr: 'Muscle sec · Gras maîtrisé' },
     Icon: Dumbbell,
   },
   cut: {
-    subtitle: { ar: 'عجز مدروس • حرق دهون', fr: 'Déficit • Perte de gras' },
+    subtitle: { ar: 'عجز مدروس · حرق دهون', fr: 'Déficit · Perte de gras' },
     Icon: Flame,
   },
   female_fat_loss: {
-    subtitle: { ar: 'عجز لطيف • شدّ القوام', fr: 'Déficit doux • Tonification' },
+    subtitle: { ar: 'عجز لطيف · شدّ وتناسق القوام', fr: 'Déficit doux · Tonification' },
     Icon: Flame,
   },
   female_healthy_gain: {
-    subtitle: { ar: 'امتلاء صحي • تناسق', fr: 'Surplus sain • Harmonie' },
+    subtitle: { ar: 'امتلاء أنثوي صحي ومتناسق', fr: 'Surplus sain & harmonieux' },
     Icon: Sparkles,
   },
 };
@@ -85,6 +87,13 @@ function getBmiBadgeClasses(category: BmiCategory): string {
   return 'bg-[#FEF3C7] text-[#92400E] border-[#D97706]/30';
 }
 
+function getBmiNeedlePercent(bmi: number): number {
+  const minBmi = 14;
+  const maxBmi = 35;
+  const ratio = (clampNumber(bmi, minBmi, maxBmi) - minBmi) / (maxBmi - minBmi);
+  return Math.round(ratio * 100);
+}
+
 export const CoachInputForm: React.FC<CoachInputFormProps> = ({
   lang,
   input,
@@ -95,7 +104,22 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
   const isAr = lang === 'ar';
   const SubmitArrow = isAr ? ArrowLeft : ArrowRight;
   const availableGoals = getGoalsForGender(input.gender);
-  const daysOptions: CoachDaysPerWeek[] = [3, 4, 5, 6];
+  const daysOptions: readonly CoachDaysPerWeek[] = [3, 4, 5, 6];
+
+  // Local string drafts so typing multi-digit numbers never snaps mid-keystroke
+  const [drafts, setDrafts] = useState<Record<MetricFieldKey, string>>({
+    age: String(input.age),
+    heightCm: String(input.heightCm),
+    weightKg: String(input.weightKg),
+  });
+
+  useEffect(() => {
+    setDrafts({
+      age: String(input.age),
+      heightCm: String(input.heightCm),
+      weightKg: String(input.weightKg),
+    });
+  }, [input.age, input.heightCm, input.weightKg]);
 
   const updateField = <K extends keyof CoachInput>(key: K, value: CoachInput[K]) => {
     onChange({ ...input, [key]: value });
@@ -109,41 +133,56 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
     });
   };
 
-  const handleStep = (
-    field: 'age' | 'heightCm' | 'weightKg',
-    delta: number
-  ) => {
+  const handleStep = (field: MetricFieldKey, delta: number) => {
     const { min, max } = COACH_LIMITS[field];
-    const nextVal = clampNumber(input[field] + delta, min, max);
+    const nextVal = Math.round(clampNumber(input[field] + delta, min, max));
     updateField(field, nextVal);
   };
 
-  const handleNumberInput = (
-    field: 'age' | 'heightCm' | 'weightKg',
-    raw: string
-  ) => {
-    const parsed = Number(raw);
-    if (!Number.isFinite(parsed)) return;
+  const handleDraftChange = (field: MetricFieldKey, raw: string) => {
+    const cleaned = raw.replace(/[^\d.]/g, '');
+    setDrafts((prev) => ({ ...prev, [field]: cleaned }));
+    const parsed = Number(cleaned);
     const { min, max } = COACH_LIMITS[field];
-    updateField(field, clampNumber(parsed, min, max));
+    if (cleaned !== '' && Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+      updateField(field, field === 'weightKg' ? Math.round(parsed * 10) / 10 : Math.round(parsed));
+    }
+  };
+
+  const commitDraft = (field: MetricFieldKey) => {
+    const { min, max } = COACH_LIMITS[field];
+    const parsed = Number(drafts[field]);
+    if (!Number.isFinite(parsed) || drafts[field].trim() === '') {
+      setDrafts((prev) => ({ ...prev, [field]: String(input[field]) }));
+      return;
+    }
+    const clamped =
+      field === 'weightKg'
+        ? Math.round(clampNumber(parsed, min, max) * 10) / 10
+        : Math.round(clampNumber(parsed, min, max));
+    updateField(field, clamped);
+    setDrafts((prev) => ({ ...prev, [field]: String(clamped) }));
   };
 
   const planModes: {
     id: CoachPlanMode;
     title: Record<Lang, string>;
+    badge: Record<Lang, string>;
     desc: Record<Lang, string>;
     Icon: typeof Sparkles;
   }[] = [
     {
       id: 'standard',
       title: { ar: 'الخطة المتكاملة', fr: 'Plan Complet' },
-      desc: { ar: 'تغذية متوازنة + ترشيح مكملات', fr: 'Nutrition + compléments' },
+      badge: { ar: 'مع مكملات CORE', fr: 'Avec suppléments' },
+      desc: { ar: 'تغذية متوازنة + ترشيح المنتج الأنسب لهدفك', fr: 'Nutrition équilibrée + produit recommandé' },
       Icon: Sparkles,
     },
     {
       id: 'economic',
       title: { ar: 'الخطة الاقتصادية', fr: 'Plan Économique' },
-      desc: { ar: 'أغذية محلية • 0 مكملات • بدون سلطة', fr: 'Aliments locaux • 0 supplément' },
+      badge: { ar: '0 مكملات · بدون سلطة', fr: '0 supplément · Éco' },
+      desc: { ar: 'أغذية محلية منخفضة التكلفة عالية البروتين', fr: 'Aliments locaux accessibles, sans salade coûteuse' },
       Icon: Leaf,
     },
   ];
@@ -155,7 +194,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
   }[] = [
     {
       id: 'gym',
-      label: { ar: 'في الجيم (أوزان ومقاومة)', fr: 'En salle (poids & machines)' },
+      label: { ar: 'في الجيم (أوزان وأجهزة)', fr: 'En salle (poids & machines)' },
       Icon: Dumbbell,
     },
     {
@@ -164,6 +203,34 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
       Icon: Home,
     },
   ];
+
+  const metricFields: {
+    key: MetricFieldKey;
+    label: Record<Lang, string>;
+    unit: Record<Lang, string>;
+    Icon: typeof Calendar;
+  }[] = [
+    {
+      key: 'age',
+      label: { ar: 'العمر', fr: 'Âge' },
+      unit: { ar: 'سنة', fr: 'ans' },
+      Icon: Calendar,
+    },
+    {
+      key: 'heightCm',
+      label: { ar: 'الطول', fr: 'Taille' },
+      unit: { ar: 'سم', fr: 'cm' },
+      Icon: Ruler,
+    },
+    {
+      key: 'weightKg',
+      label: { ar: 'الوزن', fr: 'Poids' },
+      unit: { ar: 'كغ', fr: 'kg' },
+      Icon: Scale,
+    },
+  ];
+
+  const bmiNeedlePercent = getBmiNeedlePercent(liveResult.bmi);
 
   return (
     <form
@@ -175,21 +242,21 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
       }}
       className="space-y-4"
     >
-      {/* Card 1: Independent Plan Mode + Gender */}
-      <section className="rounded-[24px] bg-white/[0.97] text-[#0B132B] p-4 sm:p-5 shadow-[0_14px_38px_rgba(0,0,0,0.32)] border border-white space-y-4">
-        {/* Plan Mode */}
-        <div className="space-y-2">
+      {/* CARD 1: Independent Plan Mode + Gender */}
+      <section className="rounded-[24px] bg-white/[0.98] text-[#0B132B] p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.34)] border border-white space-y-4">
+        {/* Independent Plan Mode */}
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
-              {isAr ? 'نوع الخطة' : 'Type de plan'}
+              {isAr ? '1. اختر نوع الخطة' : '1. Choisissez le type de plan'}
             </h2>
             <span className="text-[11px] font-bold text-[#64748B]">
-              {isAr ? 'اختر حسب ميزانيتك' : 'Selon votre budget'}
+              {isAr ? 'حسب ميزانيتك' : 'Selon votre budget'}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            {planModes.map(({ id, title, desc, Icon }) => {
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5">
+            {planModes.map(({ id, title, badge, desc, Icon }) => {
               const active = input.planMode === id;
               return (
                 <button
@@ -197,13 +264,13 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => updateField('planMode', id)}
-                  className={`relative rounded-2xl p-3 sm:p-3.5 text-start border transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
+                  className={`relative rounded-2xl p-3.5 text-start border transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                     active
-                      ? 'bg-gradient-to-br from-[#08152C] to-[#0E355E] text-white border-[#38BDF8]/50 shadow-[0_8px_20px_rgba(8,21,44,0.28)]'
-                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/40'
+                      ? 'bg-gradient-to-br from-[#08152C] via-[#0B1E3D] to-[#0E355E] text-white border-[#38BDF8]/55 shadow-[0_10px_24px_rgba(8,21,44,0.28)]'
+                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/45'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
                     <span
                       className={`inline-flex h-8 w-8 items-center justify-center rounded-xl ${
                         active ? 'bg-white/15 text-[#7DD3FC]' : 'bg-[#E0F2FE] text-[#0284C7]'
@@ -211,17 +278,30 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                        active
+                          ? 'bg-[#38BDF8]/20 text-[#BAE6FD]'
+                          : 'bg-[#E2E8F0]/80 text-[#334155]'
+                      }`}
+                    >
+                      {badge[lang]}
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <p className="text-xs sm:text-sm font-extrabold leading-snug">
+                      {title[lang]}
+                    </p>
                     {active ? (
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#38BDF8] text-[#060D1F]">
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#38BDF8] text-[#060D1F]">
                         <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-2 text-xs sm:text-sm font-extrabold leading-snug">
-                    {title[lang]}
-                  </p>
+
                   <p
-                    className={`mt-0.5 text-[10.5px] sm:text-xs leading-snug ${
+                    className={`mt-1 text-[11px] leading-relaxed ${
                       active ? 'text-[#CBD5E1]' : 'text-[#475569]'
                     }`}
                   >
@@ -233,11 +313,23 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           </div>
         </div>
 
-        {/* Gender */}
-        <div className="space-y-2 pt-1 border-t border-[#E2E8F0]/80">
-          <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
-            {isAr ? 'الجنس' : 'Sexe'}
-          </h2>
+        {/* Gender Selector */}
+        <div className="space-y-2.5 pt-3 border-t border-[#E2E8F0]">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
+              {isAr ? '2. الجنس' : '2. Sexe'}
+            </h2>
+            <span className="text-[11px] font-bold text-[#64748B]">
+              {isAr
+                ? input.gender === 'female'
+                  ? 'برنامج أنثوي مخصّص'
+                  : 'يضبط المعادلات والبرنامج'
+                : input.gender === 'female'
+                ? 'Programme féminin dédié'
+                : 'Adapte calculs & programme'}
+            </span>
+          </div>
+
           <div className="grid grid-cols-2 gap-2.5">
             {(
               [
@@ -252,10 +344,10 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleGenderChange(id)}
-                  className={`min-h-[46px] rounded-xl px-3.5 py-2.5 flex items-center justify-between border text-xs sm:text-sm font-extrabold transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
+                  className={`min-h-[48px] rounded-xl px-3.5 py-2.5 flex items-center justify-between border text-xs sm:text-sm font-extrabold transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                     active
-                      ? 'bg-[#0B132B] text-white border-[#0B132B] shadow-[0_6px_16px_rgba(11,19,43,0.22)]'
-                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/40'
+                      ? 'bg-[#0B132B] text-white border-[#0B132B] shadow-[0_8px_18px_rgba(11,19,43,0.22)]'
+                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/45'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2">
@@ -281,11 +373,11 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
         </div>
       </section>
 
-      {/* Card 2: Core Body Metrics + Live BMI Indicator */}
-      <section className="rounded-[24px] bg-white/[0.97] text-[#0B132B] p-4 sm:p-5 shadow-[0_14px_38px_rgba(0,0,0,0.32)] border border-white space-y-3.5">
+      {/* CARD 2: Body Measurements + Live Visual BMI Spectrum */}
+      <section className="rounded-[24px] bg-white/[0.98] text-[#0B132B] p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.34)] border border-white space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
-            {isAr ? 'المقاييس الأساسية' : 'Mesures corporelles'}
+            {isAr ? '3. مقاييس الجسم' : '3. Mesures corporelles'}
           </h2>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-extrabold ${getBmiBadgeClasses(
@@ -299,32 +391,9 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           </span>
         </div>
 
+        {/* Tactile 3-column Metric Steppers */}
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          {(
-            [
-              {
-                key: 'age',
-                label: { ar: 'العمر', fr: 'Âge' },
-                unit: { ar: 'سنة', fr: 'ans' },
-                step: 1,
-                Icon: Calendar,
-              },
-              {
-                key: 'heightCm',
-                label: { ar: 'الطول', fr: 'Taille' },
-                unit: { ar: 'سم', fr: 'cm' },
-                step: 1,
-                Icon: Ruler,
-              },
-              {
-                key: 'weightKg',
-                label: { ar: 'الوزن', fr: 'Poids' },
-                unit: { ar: 'كغ', fr: 'kg' },
-                step: 1,
-                Icon: Scale,
-              },
-            ] as const
-          ).map(({ key, label, unit, step, Icon }) => {
+          {metricFields.map(({ key, label, unit, Icon }) => {
             const limits = COACH_LIMITS[key];
             return (
               <div
@@ -332,20 +401,24 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                 className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 sm:p-3 flex flex-col items-center text-center"
               >
                 <div className="flex items-center gap-1 text-[11px] font-bold text-[#475569]">
-                  <Icon className="h-3.5 w-3.5 text-[#0284C7]" aria-hidden="true" />
+                  <Icon className="h-3.5 w-3.5 text-[#0284C7] shrink-0" aria-hidden="true" />
                   <span>{label[lang]}</span>
                 </div>
 
                 <div className="mt-1.5 flex items-baseline justify-center gap-1">
                   <input
-                    type="number"
-                    inputMode="numeric"
-                    min={limits.min}
-                    max={limits.max}
-                    value={input[key]}
-                    aria-label={label[lang]}
-                    onChange={(e) => handleNumberInput(key, e.target.value)}
-                    className="w-14 sm:w-16 bg-transparent text-center font-display text-xl sm:text-2xl font-extrabold text-[#0B132B] focus:outline-none focus:ring-2 focus:ring-[#0284C7] rounded-md [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    type="text"
+                    inputMode={key === 'weightKg' ? 'decimal' : 'numeric'}
+                    value={drafts[key]}
+                    aria-label={`${label[lang]} (${limits.min}–${limits.max})`}
+                    onChange={(e) => handleDraftChange(key, e.target.value)}
+                    onBlur={() => commitDraft(key)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        commitDraft(key);
+                      }
+                    }}
+                    className="w-14 sm:w-16 bg-transparent text-center font-display text-xl sm:text-2xl font-extrabold text-[#0B132B] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0284C7] rounded-lg"
                   />
                   <span className="text-[10.5px] font-bold text-[#64748B]">{unit[lang]}</span>
                 </div>
@@ -354,16 +427,16 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                   <button
                     type="button"
                     aria-label={`${isAr ? 'إنقاص' : 'Diminuer'} ${label[lang]}`}
-                    onClick={() => handleStep(key, -step)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0B132B] hover:border-[#0284C7] hover:text-[#0284C7] active:scale-95 transition-all touch-manipulation"
+                    onClick={() => handleStep(key, -1)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B132B] hover:border-[#0284C7] hover:text-[#0284C7] active:scale-95 transition-all touch-manipulation"
                   >
                     <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     aria-label={`${isAr ? 'زيادة' : 'Augmenter'} ${label[lang]}`}
-                    onClick={() => handleStep(key, step)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0B132B] hover:border-[#0284C7] hover:text-[#0284C7] active:scale-95 transition-all touch-manipulation"
+                    onClick={() => handleStep(key, 1)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B132B] hover:border-[#0284C7] hover:text-[#0284C7] active:scale-95 transition-all touch-manipulation"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -372,14 +445,47 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
             );
           })}
         </div>
+
+        {/* Live BMI Spectrum Bar */}
+        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2.5 space-y-2">
+          <div className="relative h-2.5 w-full rounded-full overflow-hidden flex" dir="ltr">
+            <div className="h-full bg-[#EF4444]/80" style={{ width: '12%' }} />
+            <div className="h-full bg-[#F59E0B]/80" style={{ width: '10%' }} />
+            <div className="h-full bg-[#0284C7]" style={{ width: '31%' }} />
+            <div className="h-full bg-[#F59E0B]/85" style={{ width: '19%' }} />
+            <div className="h-full bg-[#EA580C]/85" style={{ width: '28%' }} />
+          </div>
+
+          <div className="relative h-3" dir="ltr">
+            <div
+              className="absolute top-0 -translate-x-1/2 flex flex-col items-center transition-all duration-300"
+              style={{ left: `${bmiNeedlePercent}%` }}
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0B132B] ring-2 ring-white shadow-sm" />
+            </div>
+          </div>
+
+          <div
+            className="flex items-center justify-between text-[10px] font-bold text-[#64748B]"
+            dir="ltr"
+          >
+            <span>16.5</span>
+            <span>18.5</span>
+            <span className="text-[#0284C7] font-extrabold">
+              {isAr ? 'نطاق صحي (18.5–24.9)' : 'Zone équilibrée (18.5–24.9)'}
+            </span>
+            <span>25</span>
+            <span>29+</span>
+          </div>
+        </div>
       </section>
 
-      {/* Card 3: Training Location, Days/Week, and Gender-Aware Goal */}
-      <section className="rounded-[24px] bg-white/[0.97] text-[#0B132B] p-4 sm:p-5 shadow-[0_14px_38px_rgba(0,0,0,0.32)] border border-white space-y-4">
-        {/* Location */}
-        <div className="space-y-2">
+      {/* CARD 3: Location, Days/Week, and Gender-Aware Goal */}
+      <section className="rounded-[24px] bg-white/[0.98] text-[#0B132B] p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.34)] border border-white space-y-4">
+        {/* Training Location */}
+        <div className="space-y-2.5">
           <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
-            {isAr ? 'مكان التمرين' : 'Lieu d’entraînement'}
+            {isAr ? '4. مكان التمرين' : '4. Lieu d’entraînement'}
           </h2>
           <div className="grid grid-cols-2 gap-2.5">
             {locations.map(({ id, label, Icon }) => {
@@ -390,10 +496,10 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => updateField('location', id)}
-                  className={`min-h-[46px] rounded-xl px-3 py-2.5 flex items-center justify-center gap-2 border text-[11.5px] sm:text-xs font-extrabold text-center transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
+                  className={`min-h-[48px] rounded-xl px-3 py-2.5 flex items-center justify-center gap-2 border text-[11.5px] sm:text-xs font-extrabold text-center transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                     active
                       ? 'bg-[#0B132B] text-white border-[#0B132B] shadow-[0_6px_16px_rgba(11,19,43,0.2)]'
-                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/40'
+                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/45'
                   }`}
                 >
                   <Icon
@@ -407,68 +513,79 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           </div>
         </div>
 
-        {/* Days per week */}
-        <div className="space-y-2 pt-1 border-t border-[#E2E8F0]/80">
-          <div className="flex items-center justify-between gap-2">
+        {/* Days per Week */}
+        <div className="space-y-2.5 pt-3 border-t border-[#E2E8F0]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
-              {isAr ? 'أيام التمرين أسبوعياً' : 'Jours d’entraînement / semaine'}
+              {isAr ? '5. أيام التمرين أسبوعياً' : '5. Jours d’entraînement / semaine'}
             </h2>
             {input.gender === 'female' && input.daysPerWeek === 6 ? (
-              <span className="text-[10.5px] font-bold text-[#0284C7]">
-                {isAr ? 'اليوم 6 استشفائي لطيف' : 'Jour 6 : récupération active'}
+              <span className="inline-flex items-center rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0369A1]">
+                {isAr ? 'اليوم 6: نشاط استشفائي لطيف' : 'Jour 6 : récupération active'}
               </span>
             ) : null}
           </div>
+
           <div className="grid grid-cols-4 gap-2">
-            {daysOptions.map((d) => {
-              const active = input.daysPerWeek === d;
+            {daysOptions.map((dayCount) => {
+              const active = input.daysPerWeek === dayCount;
               return (
                 <button
-                  key={d}
+                  key={dayCount}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => updateField('daysPerWeek', d)}
-                  className={`min-h-[44px] rounded-xl border text-xs sm:text-sm font-extrabold transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
+                  onClick={() => updateField('daysPerWeek', dayCount)}
+                  className={`min-h-[46px] rounded-xl border text-xs sm:text-sm font-extrabold transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                     active
                       ? 'bg-[#0284C7] text-white border-[#0284C7] shadow-[0_6px_16px_rgba(2,132,199,0.28)]'
-                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/40'
+                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/45'
                   }`}
                 >
-                  {isAr ? `${d} أيام` : `${d} j`}
+                  {isAr ? `${dayCount} أيام` : `${dayCount} j`}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Goal (switches cleanly between Male 3 goals and Female 2 goals) */}
-        <div className="space-y-2 pt-1 border-t border-[#E2E8F0]/80">
-          <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
-            {isAr
-              ? input.gender === 'female'
-                ? 'اختاري هدفك الصحي'
-                : 'اختر هدفك التدريبي'
-              : 'Choisissez votre objectif'}
-          </h2>
+        {/* Goal Selector — 3 goals for Male, 2 dedicated goals for Female */}
+        <div className="space-y-2.5 pt-3 border-t border-[#E2E8F0]">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
+              {isAr
+                ? input.gender === 'female'
+                  ? '6. اختاري هدفك الصحي'
+                  : '6. اختر هدفك التدريبي'
+                : '6. Choisissez votre objectif'}
+            </h2>
+            {input.gender === 'female' ? (
+              <span className="text-[11px] font-bold text-[#0284C7]">
+                {isAr ? 'خطتان أنثويتان' : '2 parcours féminins'}
+              </span>
+            ) : null}
+          </div>
+
           <div
             className={`grid gap-2.5 ${
-              availableGoals.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+              availableGoals.length === 2
+                ? 'grid-cols-1 min-[420px]:grid-cols-2'
+                : 'grid-cols-3'
             }`}
           >
-            {availableGoals.map((g) => {
-              const active = input.goal === g;
-              const meta = GOAL_META[g];
+            {availableGoals.map((goalKey) => {
+              const active = input.goal === goalKey;
+              const meta = GOAL_META[goalKey];
               const GoalIcon = meta.Icon;
               return (
                 <button
-                  key={g}
+                  key={goalKey}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => updateField('goal', g)}
-                  className={`rounded-2xl p-3 text-center border flex flex-col items-center justify-center gap-1 transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
+                  onClick={() => updateField('goal', goalKey)}
+                  className={`rounded-2xl p-3 sm:p-3.5 text-center border flex flex-col items-center justify-center gap-1.5 transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                     active
-                      ? 'bg-gradient-to-b from-[#08152C] to-[#0E355E] text-white border-[#38BDF8]/60 shadow-[0_8px_20px_rgba(8,21,44,0.26)]'
-                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/40'
+                      ? 'bg-gradient-to-b from-[#08152C] to-[#0E355E] text-white border-[#38BDF8]/60 shadow-[0_10px_22px_rgba(8,21,44,0.28)]'
+                      : 'bg-[#F8FAFC] text-[#0B132B] border-[#E2E8F0] hover:border-[#0284C7]/45'
                   }`}
                 >
                   <span
@@ -479,7 +596,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                     <GoalIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="text-xs sm:text-[13px] font-extrabold leading-snug">
-                    {GOAL_LABELS[g][lang]}
+                    {GOAL_LABELS[goalKey][lang]}
                   </span>
                   <span
                     className={`text-[10px] sm:text-[11px] leading-tight ${
@@ -495,7 +612,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
         </div>
       </section>
 
-      {/* Live BMI & Age Safety Alerts */}
+      {/* Live BMI & Teen Safety Alert Gates */}
       {liveResult.alerts.length > 0 ? (
         <div className="space-y-2.5" role="status" aria-live="polite">
           {liveResult.alerts.map((alert) => {
@@ -505,7 +622,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
             return (
               <div
                 key={alert.id}
-                className={`rounded-[22px] p-4 border shadow-[0_12px_30px_rgba(0,0,0,0.24)] space-y-3 ${
+                className={`rounded-[22px] p-4 border shadow-[0_14px_34px_rgba(0,0,0,0.28)] space-y-3 ${
                   isBlock
                     ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#7F1D1D]'
                     : isWarn
@@ -541,13 +658,13 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
                         key={sg.goal}
                         type="button"
                         onClick={() => updateField('goal', sg.goal)}
-                        className={`min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all touch-manipulation ${
+                        className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-extrabold transition-all touch-manipulation ${
                           sg.recommended
-                            ? 'bg-[#0B132B] text-white hover:bg-[#12234A]'
+                            ? 'bg-[#0B132B] text-white hover:bg-[#12234A] shadow-sm'
                             : 'bg-white text-[#0B132B] border border-[#CBD5E1] hover:border-[#0284C7]'
                         }`}
                       >
-                        {isAr ? `تبديل إلى: ${sg.label.ar}` : `Passer à : ${sg.label.fr}`}
+                        {isAr ? `تبديل سريع إلى: ${sg.label.ar}` : `Passer à : ${sg.label.fr}`}
                       </button>
                     ))}
                   </div>
@@ -559,14 +676,14 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
       ) : null}
 
       {/* Primary Submit CTA */}
-      <div className="pt-1 space-y-2">
+      <div className="pt-1 space-y-2.5">
         <button
           type="submit"
           disabled={liveResult.isBlockedBySafety}
-          className={`min-h-[52px] w-full rounded-full px-6 py-3 flex items-center justify-center gap-2 text-sm sm:text-base font-extrabold transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F] ${
+          className={`min-h-[54px] w-full rounded-full px-6 py-3 flex items-center justify-center gap-2 text-sm sm:text-base font-extrabold transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F] ${
             liveResult.isBlockedBySafety
-              ? 'bg-white/20 text-white/60 cursor-not-allowed border border-white/20'
-              : 'bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B1E3D] text-white shadow-[0_12px_30px_rgba(2,132,199,0.38)] hover:brightness-110 active:scale-[0.985]'
+              ? 'bg-white/15 text-white/60 cursor-not-allowed border border-white/20'
+              : 'bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B1E3D] text-white border border-[#38BDF8]/35 shadow-[0_14px_34px_rgba(2,132,199,0.40)] hover:brightness-110 active:scale-[0.985]'
           }`}
         >
           <span>

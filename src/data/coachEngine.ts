@@ -16,7 +16,7 @@ export type BmiCategory =
   | 'overweight'
   | 'elevated';
 
-export type SafetyLevel = 'none' | 'soft_tip' | 'strong_warn' | 'hard_block';
+export type SafetyLevel = 'soft_tip' | 'strong_warn' | 'hard_block';
 
 export interface CoachInput {
   planMode: CoachPlanMode;
@@ -29,22 +29,25 @@ export interface CoachInput {
   goal: CoachGoal;
 }
 
+export interface CoachSuggestedGoal {
+  goal: CoachGoal;
+  label: Record<Lang, string>;
+  recommended?: boolean;
+}
+
 export interface CoachSafetyAlert {
   id: string;
-  level: Exclude<SafetyLevel, 'none'>;
+  level: SafetyLevel;
   title: Record<Lang, string>;
   message: Record<Lang, string>;
-  suggestedGoals?: {
-    goal: CoachGoal;
-    label: Record<Lang, string>;
-    recommended?: boolean;
-  }[];
+  suggestedGoals?: CoachSuggestedGoal[];
 }
 
 export interface CoachMacros {
   bmr: number;
   tdee: number;
   effectiveWeightKg: number;
+  usedEffectiveWeight: boolean;
   targetCalories: number;
   calorieDelta: number;
   proteinGrams: number;
@@ -93,6 +96,8 @@ export interface CoachEconomicBasket {
   }[];
 }
 
+export type CoachRecommendation = CoachProductSuggestion | CoachEconomicBasket;
+
 export interface CoachResult {
   input: CoachInput;
   bmi: number;
@@ -105,7 +110,7 @@ export interface CoachResult {
   macros: CoachMacros;
   meals: CoachMealItem[];
   workout: CoachWorkoutPlan;
-  recommendation: CoachProductSuggestion | CoachEconomicBasket;
+  recommendation: CoachRecommendation;
   disclaimer: Record<Lang, string>;
 }
 
@@ -116,13 +121,16 @@ export const COACH_LIMITS = {
 } as const;
 
 export const MALE_GOALS: readonly MaleGoal[] = ['bulk', 'lean_muscle', 'cut'] as const;
-export const FEMALE_GOALS: readonly FemaleGoal[] = ['female_fat_loss', 'female_healthy_gain'] as const;
+export const FEMALE_GOALS: readonly FemaleGoal[] = [
+  'female_fat_loss',
+  'female_healthy_gain',
+] as const;
 
 export const DEFAULT_COACH_INPUT: CoachInput = {
   planMode: 'standard',
   gender: 'male',
-  age: 25,
-  heightCm: 176,
+  age: 26,
+  heightCm: 178,
   weightKg: 72,
   location: 'gym',
   daysPerWeek: 4,
@@ -144,16 +152,35 @@ const ACTIVITY_FACTOR: Record<CoachDaysPerWeek, number> = {
   6: 1.635,
 };
 
+/**
+ * Type-safe narrowing helpers so consumers never hit TS closure-narrowing errors.
+ */
+export function getProductRecommendation(
+  rec: CoachRecommendation
+): CoachProductSuggestion | null {
+  return rec.kind === 'products' ? rec : null;
+}
+
+export function getEconomicBasket(
+  rec: CoachRecommendation
+): CoachEconomicBasket | null {
+  return rec.kind === 'economic_basket' ? rec : null;
+}
+
 export function getGoalsForGender(gender: CoachGender): readonly CoachGoal[] {
   return gender === 'male' ? MALE_GOALS : FEMALE_GOALS;
 }
 
 export function normalizeGoalForGender(gender: CoachGender, goal: CoachGoal): CoachGoal {
   if (gender === 'male') {
-    if (goal === 'bulk' || goal === 'lean_muscle' || goal === 'cut') return goal;
+    if (goal === 'bulk' || goal === 'lean_muscle' || goal === 'cut') {
+      return goal;
+    }
     return goal === 'female_fat_loss' ? 'cut' : 'lean_muscle';
   }
-  if (goal === 'female_fat_loss' || goal === 'female_healthy_gain') return goal;
+  if (goal === 'female_fat_loss' || goal === 'female_healthy_gain') {
+    return goal;
+  }
   return goal === 'cut' ? 'female_fat_loss' : 'female_healthy_gain';
 }
 
@@ -162,34 +189,57 @@ export function clampNumber(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function sanitizeCoachInput(raw: CoachInput): CoachInput {
+export function sanitizeCoachInput(raw: Partial<CoachInput>): CoachInput {
   const gender: CoachGender = raw.gender === 'female' ? 'female' : 'male';
   const planMode: CoachPlanMode = raw.planMode === 'economic' ? 'economic' : 'standard';
   const location: CoachLocation = raw.location === 'home' ? 'home' : 'gym';
   const days: CoachDaysPerWeek =
-    raw.daysPerWeek === 3 || raw.daysPerWeek === 4 || raw.daysPerWeek === 5 || raw.daysPerWeek === 6
+    raw.daysPerWeek === 3 ||
+    raw.daysPerWeek === 4 ||
+    raw.daysPerWeek === 5 ||
+    raw.daysPerWeek === 6
       ? raw.daysPerWeek
-      : 4;
+      : DEFAULT_COACH_INPUT.daysPerWeek;
+
+  const rawGoal: CoachGoal = raw.goal ?? DEFAULT_COACH_INPUT.goal;
 
   return {
     planMode,
     gender,
-    age: Math.round(clampNumber(raw.age, COACH_LIMITS.age.min, COACH_LIMITS.age.max)),
-    heightCm: Math.round(clampNumber(raw.heightCm, COACH_LIMITS.heightCm.min, COACH_LIMITS.heightCm.max)),
-    weightKg: Math.round(clampNumber(raw.weightKg, COACH_LIMITS.weightKg.min, COACH_LIMITS.weightKg.max) * 10) / 10,
+    age: Math.round(
+      clampNumber(raw.age ?? DEFAULT_COACH_INPUT.age, COACH_LIMITS.age.min, COACH_LIMITS.age.max)
+    ),
+    heightCm: Math.round(
+      clampNumber(
+        raw.heightCm ?? DEFAULT_COACH_INPUT.heightCm,
+        COACH_LIMITS.heightCm.min,
+        COACH_LIMITS.heightCm.max
+      )
+    ),
+    weightKg:
+      Math.round(
+        clampNumber(
+          raw.weightKg ?? DEFAULT_COACH_INPUT.weightKg,
+          COACH_LIMITS.weightKg.min,
+          COACH_LIMITS.weightKg.max
+        ) * 10
+      ) / 10,
     location,
     daysPerWeek: days,
-    goal: normalizeGoalForGender(gender, raw.goal),
+    goal: normalizeGoalForGender(gender, rawGoal),
   };
 }
 
 export function calculateBmi(weightKg: number, heightCm: number): number {
-  const hM = heightCm / 100;
-  if (hM <= 0) return 0;
-  return Math.round((weightKg / (hM * hM)) * 10) / 10;
+  const heightMeters = heightCm / 100;
+  if (heightMeters <= 0) return 0;
+  return Math.round((weightKg / (heightMeters * heightMeters)) * 10) / 10;
 }
 
-export function classifyBmi(bmi: number): { category: BmiCategory; label: Record<Lang, string> } {
+export function classifyBmi(bmi: number): {
+  category: BmiCategory;
+  label: Record<Lang, string>;
+} {
   if (bmi < 16.5) {
     return {
       category: 'severe_underweight',
@@ -230,11 +280,11 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
       level: 'hard_block',
       title: {
         ar: 'تنبيه أمان صحي: لا يُسمح بالتنشيف عند النحافة الشديدة',
-        fr: 'Alerte santé : sèche déconseillée en cas de maigreur sévère',
+        fr: 'Alerte santé : sèche bloquée en cas de maigreur sévère',
       },
       message: {
         ar: `مؤشرك (${bmi} BMI) في نطاق النحافة الشديدة؛ تطبيق عجز سعرات الآن غير آمن صحيًا. نوصي بمراجعة مختص والتحويل فورًا إلى زيادة الوزن الصحية.`,
-        fr: `Votre IMC (${bmi}) indique une maigreur sévère ; un déficit calorique n'est pas sûr actuellement. Consultez un spécialiste et basculez vers une prise de poids saine.`,
+        fr: `Votre IMC (${bmi}) indique une maigreur sévère ; un déficit calorique n’est pas sûr actuellement. Consultez un professionnel et basculez vers une prise de poids saine.`,
       },
       suggestedGoals:
         input.gender === 'male'
@@ -242,19 +292,25 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
               { goal: 'bulk', label: GOAL_LABELS.bulk, recommended: true },
               { goal: 'lean_muscle', label: GOAL_LABELS.lean_muscle },
             ]
-          : [{ goal: 'female_healthy_gain', label: GOAL_LABELS.female_healthy_gain, recommended: true }],
+          : [
+              {
+                goal: 'female_healthy_gain',
+                label: GOAL_LABELS.female_healthy_gain,
+                recommended: true,
+              },
+            ],
     });
   } else if (bmi < 18.5 && isCutGoal) {
     alerts.push({
       id: 'underweight-cut-warn',
       level: 'strong_warn',
       title: {
-        ar: 'تنبيه أمان من كوتش CORE: وزنك منخفض بالنسبة لطولك',
-        fr: 'Alerte Coach CORE : poids bas par rapport à votre taille',
+        ar: 'تنبيه أمان: وزنك منخفض بالنسبة لطولك',
+        fr: 'Alerte sécurité : poids bas par rapport à votre taille',
       },
       message: {
-        ar: `مؤشر كتلة الجسم (${bmi}) أقل من النطاق الصحي. اختيار التنشيف الآن قد يضعف الطاقة والكتلة الحيوية؛ يُنصح بالتبديل فورًا إلى هدف البناء أو زيادة الوزن الصحية.`,
-        fr: `Votre IMC (${bmi}) est sous le seuil équilibré. Une sèche maintenant risque de réduire votre énergie ; nous recommandons de passer à un objectif de prise saine.`,
+        ar: `مؤشر كتلة الجسم (${bmi}) أقل من النطاق الصحي. اختيار التنشيف في هذه المرحلة قد يضعف الطاقة والكتلة الحيوية؛ يُنصح بالتبديل إلى هدف البناء أو زيادة الوزن الصحية.`,
+        fr: `Votre IMC (${bmi}) est sous le seuil équilibré. Une sèche maintenant risque de réduire votre énergie ; il est conseillé de passer à une prise saine.`,
       },
       suggestedGoals:
         input.gender === 'male'
@@ -262,7 +318,13 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
               { goal: 'bulk', label: GOAL_LABELS.bulk, recommended: true },
               { goal: 'lean_muscle', label: GOAL_LABELS.lean_muscle },
             ]
-          : [{ goal: 'female_healthy_gain', label: GOAL_LABELS.female_healthy_gain, recommended: true }],
+          : [
+              {
+                goal: 'female_healthy_gain',
+                label: GOAL_LABELS.female_healthy_gain,
+                recommended: true,
+              },
+            ],
     });
   }
 
@@ -271,12 +333,12 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
       id: 'male-elevated-bulk-warn',
       level: 'strong_warn',
       title: {
-        ar: 'تنبيه أمان من كوتش CORE: التضخيم غير موصى به لهذا الوزن',
-        fr: 'Alerte Coach CORE : prise de masse déconseillée à ce poids',
+        ar: 'تنبيه أمان: التضخيم غير موصى به لهذا الوزن',
+        fr: 'Alerte sécurité : prise de masse déconseillée à ce poids',
       },
       message: {
         ar: `مؤشرك (${bmi} BMI) مرتفع؛ إدخال فائض سعرات للتضخيم الآن سيزيد الدهون أكثر من العضل. نوصي بالتبديل إلى التنشيف أو البناء العضلي الصافي. (ملاحظة: المؤشر لا يميّز الكتلة العضلية العالية للرياضيين المتقدمين).`,
-        fr: `Votre IMC (${bmi}) est élevé ; un surplus calorique augmenterait surtout la masse grasse. Passez plutôt à la sèche ou au muscle sec. (Note : l'IMC ne distingue pas une masse musculaire très développée).`,
+        fr: `Votre IMC (${bmi}) est élevé ; un surplus calorique augmenterait surtout la masse grasse. Passez plutôt à la sèche ou au muscle sec. (Note : l’IMC ne distingue pas une masse musculaire très développée).`,
       },
       suggestedGoals: [
         { goal: 'cut', label: GOAL_LABELS.cut, recommended: true },
@@ -288,14 +350,16 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
       id: 'male-overweight-bulk-tip',
       level: 'soft_tip',
       title: {
-        ar: 'توجيه ذكي من كوتش CORE',
-        fr: 'Conseil intelligent Coach CORE',
+        ar: 'توجيه ذكي لضبط جودة الزيادة',
+        fr: 'Conseil intelligent pour une prise propre',
       },
       message: {
         ar: `مؤشرك (${bmi} BMI) في الحد العلوي؛ يفضّل اختيار البناء العضلي الصافي لزيادة العضل دون رفع نسبة الدهون.`,
-        fr: `Votre IMC (${bmi}) est en limite haute ; l'objectif Muscle sec est préférable pour gagner du muscle sans excès de gras.`,
+        fr: `Votre IMC (${bmi}) est en limite haute ; l’objectif Muscle sec est préférable pour gagner du muscle sans excès de gras.`,
       },
-      suggestedGoals: [{ goal: 'lean_muscle', label: GOAL_LABELS.lean_muscle, recommended: true }],
+      suggestedGoals: [
+        { goal: 'lean_muscle', label: GOAL_LABELS.lean_muscle, recommended: true },
+      ],
     });
   }
 
@@ -304,14 +368,20 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
       id: 'female-elevated-gain-warn',
       level: 'strong_warn',
       title: {
-        ar: 'تنبيه أمان من كوتش CORE: زيادة الوزن غير موصى بها حالياً',
-        fr: 'Alerte Coach CORE : prise de poids non recommandée actuellement',
+        ar: 'تنبيه أمان: زيادة الوزن غير موصى بها حالياً',
+        fr: 'Alerte sécurité : prise de poids non recommandée actuellement',
       },
       message: {
         ar: `وزنك الحالي أعلى من النطاق المثالي لطولك (${bmi} BMI)؛ إضافة فائض سعرات الآن غير موصى به. نوصي بالتبديل إلى خطة التنشيف الصحي وحرق الدهون لشدّ القوام بأمان.`,
-        fr: `Votre poids actuel est au-dessus de la zone équilibrée (IMC ${bmi}) ; un surplus calorique n'est pas conseillé. Passez au plan Sèche saine & perte de gras.`,
+        fr: `Votre poids actuel est au-dessus de la zone équilibrée (IMC ${bmi}) ; un surplus calorique n’est pas conseillé. Passez au plan Sèche saine & perte de gras.`,
       },
-      suggestedGoals: [{ goal: 'female_fat_loss', label: GOAL_LABELS.female_fat_loss, recommended: true }],
+      suggestedGoals: [
+        {
+          goal: 'female_fat_loss',
+          label: GOAL_LABELS.female_fat_loss,
+          recommended: true,
+        },
+      ],
     });
   }
 
@@ -324,8 +394,8 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
         fr: 'Mode protection juniors (moins de 18 ans)',
       },
       message: {
-        ar: 'في سن النمو يقيّد كوتش CORE العجز الحراري بحد لطيف جدًا ويحجب ترشيح الكرياتين تلقائيًا، مع التركيز على التغذية المتوازنة وجودة النوم.',
-        fr: 'En période de croissance, Coach CORE limite le déficit calorique et masque automatiquement la créatine, en privilégiant l’alimentation équilibrée et le sommeil.',
+        ar: 'في سن النمو يقيّد النظام العجز الحراري بحد لطيف جدًا (-200 سعرة كحد أقصى) ويحجب ترشيح الكرياتين تلقائيًا، مع التركيز على التغذية المتوازنة والنوم وجودة التمرين.',
+        fr: 'En période de croissance, le déficit calorique est limité à -200 kcal maximum et la créatine est automatiquement masquée au profit d’une alimentation complète.',
       },
     });
   }
@@ -333,7 +403,11 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
   return alerts;
 }
 
-function getProteinMultiplier(gender: CoachGender, planMode: CoachPlanMode, goal: CoachGoal): number {
+function getProteinMultiplier(
+  gender: CoachGender,
+  planMode: CoachPlanMode,
+  goal: CoachGoal
+): number {
   if (gender === 'male') {
     if (planMode === 'standard') {
       if (goal === 'bulk') return 1.8;
@@ -360,20 +434,20 @@ function buildAdviceSummary(input: CoachInput, bmi: number): Record<Lang, string
   if (input.gender === 'male') {
     if (input.goal === 'bulk') {
       base = {
-        ar: 'أولويتك الآن هي الالتزام بفائض سعرات يومي نظيف مع تدرّج أسبوعي في الأوزان ونوم 7–8 ساعات؛ لا تُهدر السعرات في كارديو طويل واجعل وجبتك بعد التمرين غنية بالبروتين والكارب.',
+        ar: 'أولويتك الآن هي الالتزام بفائض سعرات يومي نظيف مع تدرّج أسبوعي في الأوزان ونوم 7–8 ساعات؛ لا تُهدر السعرات في كارديو طويل، واجعل وجبتك بعد التمرين غنية بالبروتين والكارب.',
         fr: 'Votre priorité est un surplus calorique propre, une surcharge progressive chaque semaine et 7 à 8 h de sommeil ; évitez le cardio excessif et soignez votre repas post-séance.',
       };
     } else if (input.goal === 'cut') {
       base = {
-        ar: 'حافظ على نفس أوزانك في التمرين لإرسال إشارة للجسم بالاحتفاظ بالعضل بينما يحرق العجز والكارديو الدهون؛ ارفع حصص البروتين والماء (3 لتر يومياً) للتحكم بالجوع.',
+        ar: 'حافظ على نفس أوزانك في التمرين لتُرسل للجسم إشارة بالاحتفاظ بالعضل بينما يحرق العجز والكارديو الدهون؛ ارفع حصص البروتين والماء (3 لتر يومياً) للتحكم بالجوع.',
         fr: 'Conservez vos charges d’entraînement pour protéger la masse musculaire pendant que le déficit et le cardio brûlent les graisses ; privilégiez protéines et hydratation (3 L/jour).',
       };
     } else {
       base = {
         ar:
           bmi >= 25
-            ? 'أنت في نطاق يسمح بإعادة تشكيل الجسم عبر سعرات ثبات دقيقة مع بروتين كافٍ وأداء مضبوط؛ الاستمرارية على هذه الوتيرة 8 أسابيع هي الفارق الحقيقي.'
-            : 'أنت تبني العضل بأقل تراكم دهون عبر فائض طفيف مدروس مع بروتين كافٍ وشدة تمرين متصاعدة؛ الاستمرارية على هذه الوتيرة 8 أسابيع هي الفارق الحقيقي.',
+            ? 'أنت في نطاق يسمح بإعادة تشكيل الجسم عبر سعرات ثبات دقيقة مع بروتين كافٍ وأداء مضبوط؛ الاستمرارية على نفس الوتيرة 8 أسابيع هي الفارق الحقيقي.'
+            : 'أنت تبني العضل بأقل تراكم دهون عبر فائض طفيف مدروس مع بروتين كافٍ وشدة تمرين متصاعدة؛ الاستمرارية على نفس الوتيرة 8 أسابيع هي الفارق الحقيقي.',
         fr:
           bmi >= 25
             ? 'Votre profil permet une recomposition corporelle à calories de maintien avec un apport protéique solide et un entraînement maîtrisé sur 8 semaines.'
@@ -387,7 +461,7 @@ function buildAdviceSummary(input: CoachInput, bmi: number): Record<Lang, string
     };
   } else {
     base = {
-      ar: 'هدفك امتلاء أنثوي متناسق وصحي لا زيادة دهون عشوائية؛ التزمي بفائض سعرات تدريجي من وجبات غنية بالطاقة الطبيعية مع تمارين مقاومة أنثوية مركّزة على الجزء السفلي والخصر.',
+      ar: 'هدفك امتلاء أنثوي متناسق وصحي لا زيادة دهون عشوائية؛ التزمي بفائض سعرات تدريجي من وجبات غنية بالطاقة الطبيعية مع تمارين مقاومة أنثوية مركّزة على الجزء السفلي والخصر لتوجيه الوزن إلى الأماكن الصحيحة.',
       fr: 'Votre objectif est une prise de poids harmonieuse et saine ; maintenez un surplus progressif d’aliments nutritifs combiné à un renforcement ciblé bas du corps et taille.',
     };
   }
@@ -498,6 +572,7 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
     ];
   }
 
+  // Male economic (strictly zero green salad & zero supplements)
   if (gender === 'male' && planMode === 'economic') {
     if (goal === 'bulk') {
       return [
@@ -543,7 +618,7 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
         {
           slot: { ar: 'الغداء (وجبة البيت)', fr: 'Déjeuner (repas maison)' },
           description: {
-            ar: 'حصة كبيرة من السمك المحلي بأقل زيت + ثلث الكمية المعتادة من الأرز + طبق عدس أو فول مسلوق (بديل عملي للألياف بدون سلطة)',
+            ar: 'حصة كبيرة من السمك المحلي بأقل زيت + ثلث الكمية المعتادة من الأرز + طبق عدس أو فول مسلوق (للألياف والشبع بدل السلطة)',
             fr: 'Belle portion de poisson local peu huilé + 1/3 de riz habituel + bol de lentilles ou fèves',
           },
         },
@@ -661,7 +736,7 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
     ];
   }
 
-  // Female economic (NO green salad, NO supplements)
+  // Female economic (strictly zero green salad & zero supplements)
   if (goal === 'female_fat_loss') {
     return [
       {
@@ -829,26 +904,27 @@ function buildWorkoutPlan(input: CoachInput): CoachWorkoutPlan {
     };
   }
 
-  // Female dedicated toning / shaping program
+  // Female dedicated shaping & toning program (distinct from male hypertrophy)
   const isFatLoss = goal === 'female_fat_loss';
+  const activeTrainingDays = Math.min(daysPerWeek, 5);
   const resistanceSummary: Record<Lang, string> = isFatLoss
     ? isGym
       ? {
-          ar: `${Math.min(daysPerWeek, 5)} أيام/أسبوع في الجيم • أوزان خفيفة إلى متوسطة (12–15 تكراراً × 3 جولات) لشدّ القوام ومنع الترهل + 10 دقائق إطالة وخصر`,
-          fr: `${Math.min(daysPerWeek, 5)} jours/sem. en salle • charges légères à modérées (12–15 reps × 3 séries) pour tonifier la silhouette + 10 min d’étirements`,
+          ar: `${activeTrainingDays} أيام/أسبوع في الجيم • أوزان خفيفة إلى متوسطة (12–15 تكراراً × 3 جولات) لشدّ القوام ومنع الترهل + 10 دقائق إطالة وخصر`,
+          fr: `${activeTrainingDays} jours/sem. en salle • charges légères à modérées (12–15 reps × 3 séries) pour tonifier la silhouette + 10 min d’étirements`,
         }
       : {
-          ar: `${Math.min(daysPerWeek, 5)} أيام/أسبوع في المنزل • تمارين وزن الجسم وحبال المقاومة (سكوات، لانجز، جسر الأرداف، بلانك، شدّ الظهر) 15 تكراراً`,
-          fr: `${Math.min(daysPerWeek, 5)} jours/sem. à domicile • poids du corps et élastiques (squats, fentes, pont fessier, gainage) 15 reps`,
+          ar: `${activeTrainingDays} أيام/أسبوع في المنزل • تمارين وزن الجسم وحبال المقاومة (سكوات، لانجز، جسر الأرداف، بلانك، شدّ الظهر) 15 تكراراً`,
+          fr: `${activeTrainingDays} jours/sem. à domicile • poids du corps et élastiques (squats, fentes, pont fessier, gainage) 15 reps`,
         }
     : isGym
     ? {
-        ar: `${Math.min(daysPerWeek, 5)} أيام/أسبوع في الجيم • أوزان متوسطة متدرجة (10–12 تكراراً × 3–4 جولات) بتركيز على الأرداف والأرجل وتقوية الظهر لإبراز تناسق الخصر`,
-        fr: `${Math.min(daysPerWeek, 5)} jours/sem. en salle • charges modérées progressives (10–12 reps × 3–4 séries) ciblant fessiers, jambes et posture`,
+        ar: `${activeTrainingDays} أيام/أسبوع في الجيم • أوزان متوسطة متدرجة (10–12 تكراراً × 3–4 جولات) بتركيز على الأرداف والأرجل وتقوية الظهر لإبراز تناسق الخصر`,
+        fr: `${activeTrainingDays} jours/sem. en salle • charges modérées progressives (10–12 reps × 3–4 séries) ciblant fessiers, jambes et posture`,
       }
     : {
-        ar: `${Math.min(daysPerWeek, 5)} أيام/أسبوع في المنزل • مقاومة مركّزة ببطء وتحكم (سكوات بطيء، جسر أرداف بحمل/حبل، فخذين، شدّ علوي خفيف) 12–15 تكراراً`,
-        fr: `${Math.min(daysPerWeek, 5)} jours/sem. à domicile • renforcement contrôlé (squats lents, pont fessier lesté, cuisses, haut léger) 12–15 reps`,
+        ar: `${activeTrainingDays} أيام/أسبوع في المنزل • مقاومة مركّزة ببطء وتحكم (سكوات بطيء، جسر أرداف بحمل/حبل، فخذين، شدّ علوي خفيف) 12–15 تكراراً`,
+        fr: `${activeTrainingDays} jours/sem. à domicile • renforcement contrôlé (squats lents, pont fessier lesté, cuisses, haut léger) 12–15 reps`,
       };
 
   const cardioSummary: Record<Lang, string> = isFatLoss
@@ -911,7 +987,7 @@ function buildWorkoutPlan(input: CoachInput): CoachWorkoutPlan {
   };
 }
 
-function buildRecommendation(input: CoachInput): CoachProductSuggestion | CoachEconomicBasket {
+function buildRecommendation(input: CoachInput): CoachRecommendation {
   if (input.planMode === 'economic') {
     return {
       kind: 'economic_basket',
@@ -949,7 +1025,6 @@ function buildRecommendation(input: CoachInput): CoachProductSuggestion | CoachE
     };
   }
 
-  // Standard mode -> recommend exact CORE19 products
   if (input.gender === 'male' && input.goal === 'bulk' && input.age >= 18) {
     return {
       kind: 'products',
@@ -982,7 +1057,6 @@ function buildRecommendation(input: CoachInput): CoachProductSuggestion | CoachE
     };
   }
 
-  // Female or under-18: Whey only, no creatine suggested by default
   return {
     kind: 'products',
     primaryProductId: 'whey-medium-choco-32',
@@ -999,26 +1073,31 @@ function buildRecommendation(input: CoachInput): CoachProductSuggestion | CoachE
   };
 }
 
-export function calculateCoachPlan(rawInput: CoachInput): CoachResult {
+export function calculateCoachPlan(rawInput: Partial<CoachInput>): CoachResult {
   const input = sanitizeCoachInput(rawInput);
-  const hM = input.heightCm / 100;
+  const heightMeters = input.heightCm / 100;
   const bmi = calculateBmi(input.weightKg, input.heightCm);
   const { category: bmiCategory, label: bmiLabel } = classifyBmi(bmi);
   const alerts = evaluateSafetyAlerts(input, bmi);
-  const isBlockedBySafety = alerts.some((a) => a.level === 'hard_block');
+  const isBlockedBySafety = alerts.some((alert) => alert.level === 'hard_block');
 
   // Mifflin-St Jeor BMR
   const bmrRaw =
-    10 * input.weightKg + 6.25 * input.heightCm - 5 * input.age + (input.gender === 'male' ? 5 : -161);
+    10 * input.weightKg +
+    6.25 * input.heightCm -
+    5 * input.age +
+    (input.gender === 'male' ? 5 : -161);
   const bmr = Math.round(bmrRaw);
   const tdee = Math.round(bmrRaw * ACTIVITY_FACTOR[input.daysPerWeek]);
 
-  // Effective weight for protein & fat floor when BMI > 28
-  const idealMaxW = 25.0 * hM * hM;
-  const effectiveWeightKg =
-    bmi <= 28.0 ? input.weightKg : Math.round(((input.weightKg + idealMaxW) / 2) * 10) / 10;
+  // Effective reference weight when BMI > 28 (prevents unrealistic macro targets)
+  const idealMaxWeight = 25.0 * heightMeters * heightMeters;
+  const usedEffectiveWeight = bmi > 28.0;
+  const effectiveWeightKg = usedEffectiveWeight
+    ? Math.round(((input.weightKg + idealMaxWeight) / 2) * 10) / 10
+    : input.weightKg;
 
-  // Calorie delta
+  // Calorie adjustment
   let delta = 0;
   if (input.gender === 'male') {
     if (input.goal === 'bulk') delta = bmi < 18.5 ? 450 : 350;
@@ -1033,17 +1112,20 @@ export function calculateCoachPlan(rawInput: CoachInput): CoachResult {
     delta = -200;
   }
 
-  const floor = input.gender === 'male' ? 1500 : 1300;
-  const targetRounded = Math.max(floor, Math.round((tdee + delta) / 10) * 10);
+  const calorieFloor = input.gender === 'male' ? 1500 : 1300;
+  const targetRounded = Math.max(calorieFloor, Math.round((tdee + delta) / 10) * 10);
   const actualDelta = targetRounded - tdee;
 
-  // Macros
+  // Macros calculation
   const proteinPerKg = getProteinMultiplier(input.gender, input.planMode, input.goal);
   const proteinGrams = Math.round(effectiveWeightKg * proteinPerKg);
 
   const fatRatio = input.gender === 'male' ? 0.25 : 0.28;
-  const fatFloor = Math.max(45, Math.round(effectiveWeightKg * (input.gender === 'male' ? 0.7 : 0.85)));
-  const fatsGrams = Math.max(fatFloor, Math.round((targetRounded * fatRatio) / 9));
+  const fatMinGrams = Math.max(
+    45,
+    Math.round(effectiveWeightKg * (input.gender === 'male' ? 0.7 : 0.85))
+  );
+  const fatsGrams = Math.max(fatMinGrams, Math.round((targetRounded * fatRatio) / 9));
 
   const remainingKcal = targetRounded - (proteinGrams * 4 + fatsGrams * 9);
   const carbsGrams = Math.max(100, Math.round(remainingKcal / 4));
@@ -1057,7 +1139,10 @@ export function calculateCoachPlan(rawInput: CoachInput): CoachResult {
   const fatsPercent = Math.round((fKcal / totalMacroKcal) * 100);
   const carbsPercent = 100 - proteinPercent - fatsPercent;
 
-  const waterBase = Math.max(2.2, Math.min(3.8, Math.round((input.weightKg * 0.036 + 0.4) * 10) / 10));
+  const waterBase = Math.max(
+    2.2,
+    Math.min(3.8, Math.round((input.weightKg * 0.036 + 0.4) * 10) / 10)
+  );
   const waterLiters = `${waterBase.toFixed(1)} L`;
 
   const goalLabel = GOAL_LABELS[input.goal];
@@ -1085,6 +1170,7 @@ export function calculateCoachPlan(rawInput: CoachInput): CoachResult {
       bmr,
       tdee,
       effectiveWeightKg,
+      usedEffectiveWeight,
       targetCalories: totalMacroKcal,
       calorieDelta: actualDelta,
       proteinGrams,

@@ -582,8 +582,10 @@ export default function App() {
         {activeView === 'coach' && (
           <CoachCoreView
             lang={lang}
-            onToggleLang={handleToggleLang}
+            disableEscape={hasActiveOverlay}
+            onToggleLang={toggleLang}
             onBackToStore={() => navigateToStore('catalog')}
+            onNavigateHero={navigateToHero}
             onOpenMenu={() => setMobileMenuOpen(true)}
           />
         )}

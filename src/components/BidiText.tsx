@@ -12,34 +12,51 @@ interface BidiAutoTextProps {
   style?: React.CSSProperties;
 }
 
-const ARABIC_CHAR_RE = /[؀-ۿ]/;
+const ARABIC_CHAR_RE = /[\u0600-\u06FF]/;
 const LATIN_OR_DIGIT_RE = /[A-Za-z0-9]/;
 const LTR_RUN_RE =
   /(?:©\s*\d{4}\s+)?(?:[A-Za-z0-9]+(?:[.,][0-9]+)*(?:[\s]*[+&/–—-][\s]*[A-Za-z0-9]+(?:[.,][0-9]+)*)*)(?:\s+[A-Za-z0-9]+(?:[.,][0-9]+)*(?:[\s]*[+&/–—-][\s]*[A-Za-z0-9]+(?:[.,][0-9]+)*)*)*/g;
 
 export const BidiLtr: React.FC<BidiTextProps> = ({ children, className, style }) => (
-  <bdi dir="ltr" className={className ? `core-bidi-ltr ${className}` : 'core-bidi-ltr'}>
+  <bdi
+    dir="ltr"
+    className={className ? `core-bidi-ltr ${className}` : 'core-bidi-ltr'}
+    style={style}
+  >
     {children}
   </bdi>
 );
 
 export const BidiNum: React.FC<BidiTextProps> = ({ children, className, style }) => (
-  <bdi dir="ltr" className={className ? `core-bidi-num ${className}` : 'core-bidi-num'}>
+  <bdi
+    dir="ltr"
+    className={className ? `core-bidi-num ${className}` : 'core-bidi-num'}
+    style={style}
+  >
     {children}
   </bdi>
 );
 
-export const BidiAutoText: React.FC<BidiAutoTextProps> = ({ text, className }) => {
+export const BidiAutoText: React.FC<BidiAutoTextProps> = ({ text, className, style }) => {
   if (!ARABIC_CHAR_RE.test(text)) {
     if (LATIN_OR_DIGIT_RE.test(text)) {
       return (
-        <bdi dir="ltr" className={className ? `core-bidi-ltr ${className}` : 'core-bidi-ltr'}>
+        <bdi
+          dir="ltr"
+          className={className ? `core-bidi-ltr ${className}` : 'core-bidi-ltr'}
+          style={style}
+        >
           {text}
         </bdi>
       );
     }
-    return className ? <span className={className}
-      style={style}>{text}</span> : <>{text}</>;
+    return className || style ? (
+      <span className={className} style={style}>
+        {text}
+      </span>
+    ) : (
+      <>{text}</>
+    );
   }
 
   const nodes: React.ReactNode[] = [];
@@ -60,14 +77,24 @@ export const BidiAutoText: React.FC<BidiAutoTextProps> = ({ text, className }) =
   }
 
   if (lastIndex === 0) {
-    return className ? <span className={className}
-      style={style}>{text}</span> : <>{text}</>;
+    return className || style ? (
+      <span className={className} style={style}>
+        {text}
+      </span>
+    ) : (
+      <>{text}</>
+    );
   }
 
   if (lastIndex < text.length) {
     nodes.push(text.slice(lastIndex));
   }
 
-  return className ? <span className={className}
-      style={style}>{nodes}</span> : <>{nodes}</>;
+  return className || style ? (
+    <span className={className} style={style}>
+      {nodes}
+    </span>
+  ) : (
+    <>{nodes}</>
+  );
 };
