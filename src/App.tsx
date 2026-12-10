@@ -72,7 +72,7 @@ function resolveRouteFromHash(rawHash: string): {
   if (clean === 'catalog' || clean === 'why-protein' || clean === 'why-creatine') {
     return { view: 'store', section: clean };
   }
-  if (clean === 'coach') {
+  if (clean === 'coach' || clean === 'coach-result') {
     return { view: 'coach', section: null };
   }
   if (clean === 'trust-delivery') {

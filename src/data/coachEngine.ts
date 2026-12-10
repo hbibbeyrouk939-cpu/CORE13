@@ -17,6 +17,8 @@ export type BmiCategory =
   | 'elevated';
 
 export type SafetyLevel = 'soft_tip' | 'strong_warn' | 'hard_block';
+export type CalorieDeltaMode = 'surplus' | 'deficit' | 'recomp' | 'safety_floor';
+export type CalorieTier = 'low' | 'medium' | 'high';
 
 export interface CoachInput {
   planMode: CoachPlanMode;
@@ -50,6 +52,8 @@ export interface CoachMacros {
   usedEffectiveWeight: boolean;
   targetCalories: number;
   calorieDelta: number;
+  deltaMode: CalorieDeltaMode;
+  calorieTier: CalorieTier;
   proteinGrams: number;
   carbsGrams: number;
   fatsGrams: number;
@@ -160,9 +164,6 @@ const ACTIVITY_FACTOR: Record<CoachDaysPerWeek, number> = {
   6: 1.635,
 };
 
-/**
- * Type-safe narrowing helpers so consumers never hit TS closure-narrowing errors.
- */
 export function getProductRecommendation(
   rec: CoachRecommendation
 ): CoachProductSuggestion | null {
@@ -391,6 +392,26 @@ export function evaluateSafetyAlerts(input: CoachInput, bmi: number): CoachSafet
         },
       ],
     });
+  } else if (input.gender === 'female' && input.goal === 'female_healthy_gain' && bmi >= 25.0) {
+    alerts.push({
+      id: 'female-overweight-gain-tip',
+      level: 'soft_tip',
+      title: {
+        ar: 'توجيه ذكي لتناسق القوام',
+        fr: 'Conseil d’équilibre pour votre silhouette',
+      },
+      message: {
+        ar: `مؤشرك (${bmi} BMI) في الحد العلوي؛ يمكنك البدء بخطة التنشيف الصحي وشدّ القوام بدل إضافة فائض سعرات لتحقيق تناسق أفضل.`,
+        fr: `Votre IMC (${bmi}) est en limite haute ; vous pouvez privilégier la Sèche saine & tonification plutôt qu’un surplus calorique.`,
+      },
+      suggestedGoals: [
+        {
+          goal: 'female_fat_loss',
+          label: GOAL_LABELS.female_fat_loss,
+          recommended: true,
+        },
+      ],
+    });
   }
 
   if (input.age < 18) {
@@ -432,56 +453,100 @@ function getProteinMultiplier(
   return goal === 'female_fat_loss' ? 1.5 : 1.4;
 }
 
-function buildAdviceSummary(input: CoachInput, bmi: number): Record<Lang, string> {
+function buildAdviceSummary(
+  input: CoachInput,
+  bmi: number,
+  waterLiters: string,
+  hitSafetyFloor: boolean
+): Record<Lang, string> {
   const econSuffixAr =
-    ' تعتمد خطتك 100% على أرخص الأغذية المحلية عالية القيمة (البيض، السمك المحلي، السردين، العدس، الفول، الشوفان، الأرز، والفول السوداني) بدون مكملات وبدون سلطة خضراء مكلفة.';
+    ' تعتمد خطتك بالكامل على أرخص الأغذية المحلية عالية القيمة (البيض، السمك المحلي، السردين، العدس، الفول، الشوفان، الأرز، والفول السوداني) دون الحاجة لمكملات أو سلطة خضراء مكلفة.';
   const econSuffixFr =
-    ' Votre plan repose à 100 % sur les aliments locaux les plus accessibles (œufs, poisson local, sardines, lentilles, fèves, avoine, riz et arachides), sans compléments ni salade coûteuse.';
+    ' Votre plan repose entièrement sur les aliments locaux les plus accessibles (œufs, poisson local, sardines, lentilles, fèves, avoine, riz et arachides), sans compléments ni salade coûteuse.';
+
+  const floorSuffixAr =
+    ' تم تثبيت سعراتك عند الحد الأدنى الصحي الآمن لحماية طاقتك والتمثيل الغذائي، لذا ركّز على زيادة النشاط اليومي والخطوات.';
+  const floorSuffixFr =
+    ' Vos calories sont maintenues au seuil santé minimal pour protéger votre métabolisme ; misez sur la marche quotidienne et la régularité.';
 
   let base: Record<Lang, string>;
   if (input.gender === 'male') {
     if (input.goal === 'bulk') {
       base = {
-        ar: 'أولويتك الآن هي الالتزام بفائض سعرات يومي نظيف مع تدرّج أسبوعي في الأوزان ونوم 7–8 ساعات؛ لا تُهدر السعرات في كارديو طويل، واجعل وجبتك بعد التمرين غنية بالبروتين والكارب.',
-        fr: 'Votre priorité est un surplus calorique propre, une surcharge progressive chaque semaine et 7 à 8 h de sommeil ; évitez le cardio excessif et soignez votre repas post-séance.',
+        ar: `أولويتك الآن هي الالتزام بفائض سعرات يومي نظيف مع تدرّج أسبوعي في الأوزان ونوم 7–8 ساعات وشرب ${waterLiters} ماء؛ لا تُهدر السعرات في كارديو طويل واجعل وجبتك بعد التمرين غنية بالبروتين والكارب.`,
+        fr: `Votre priorité est un surplus calorique propre, une surcharge progressive chaque semaine, 7 à 8 h de sommeil et ${waterLiters} d’eau/jour ; soignez votre repas post-séance.`,
       };
     } else if (input.goal === 'cut') {
       base = {
-        ar: 'حافظ على نفس أوزانك في التمرين لتُرسل للجسم إشارة بالاحتفاظ بالعضل بينما يحرق العجز والكارديو الدهون؛ ارفع حصص البروتين والماء (3 لتر يومياً) للتحكم بالجوع.',
-        fr: 'Conservez vos charges d’entraînement pour protéger la masse musculaire pendant que le déficit et le cardio brûlent les graisses ; privilégiez protéines et hydratation (3 L/jour).',
+        ar: `حافظ على نفس أوزانك في التمرين لتُرسل للجسم إشارة بالاحتفاظ بالعضل بينما يحرق العجز والكارديو الدهون؛ التزم بحصص البروتين وشرب ${waterLiters} من الماء يومياً للتحكم بالجوع.`,
+        fr: `Conservez vos charges d’entraînement pour protéger la masse musculaire pendant que le déficit et le cardio brûlent les graisses ; visez ${waterLiters} d’eau par jour.`,
       };
     } else {
       base = {
         ar:
           bmi >= 25
-            ? 'أنت في نطاق يسمح بإعادة تشكيل الجسم عبر سعرات ثبات دقيقة مع بروتين كافٍ وأداء مضبوط؛ الاستمرارية على نفس الوتيرة 8 أسابيع هي الفارق الحقيقي.'
-            : 'أنت تبني العضل بأقل تراكم دهون عبر فائض طفيف مدروس مع بروتين كافٍ وشدة تمرين متصاعدة؛ الاستمرارية على نفس الوتيرة 8 أسابيع هي الفارق الحقيقي.',
+            ? `أنت في نطاق يسمح بإعادة تشكيل الجسم عبر سعرات ثبات دقيقة مع بروتين كافٍ وأداء مضبوط وشرب ${waterLiters} ماء؛ الاستمرارية 8 أسابيع هي الفارق الحقيقي.`
+            : `أنت تبني العضل بأقل تراكم دهون عبر فائض طفيف مدروس مع بروتين كافٍ وشدة تمرين متصاعدة؛ الاستمرارية على نفس الوتيرة 8 أسابيع هي الفارق الحقيقي.`,
         fr:
           bmi >= 25
-            ? 'Votre profil permet une recomposition corporelle à calories de maintien avec un apport protéique solide et un entraînement maîtrisé sur 8 semaines.'
-            : 'Vous construisez du muscle avec un minimum de gras grâce à un léger surplus maîtrisé, des protéines suffisantes et une intensité progressive.',
+            ? `Votre profil permet une recomposition corporelle à calories de maintien avec un apport protéique solide et ${waterLiters} d’eau par jour sur 8 semaines.`
+            : `Vous construisez du muscle avec un minimum de gras grâce à un léger surplus maîtrisé, des protéines suffisantes et une intensité progressive.`,
       };
     }
   } else if (input.goal === 'female_fat_loss') {
     base = {
-      ar: 'نجاح التنشيف الأنثوي لا يكون بالتجويع بل بعجز لطيف يحفظ طاقتك وتوازنك الهرموني؛ اجمعي بين تمارين الشدّ والمقاومة والمشي السريع المنتظم لتحصلي على قوام مشدود دون إرهاق أو ترهل.',
-      fr: 'Une sèche féminine réussie repose sur un déficit doux qui préserve votre énergie et votre équilibre hormonal ; associez tonification musculaire et marche active régulière.',
+      ar: `نجاح التنشيف الأنثوي لا يكون بالتجويع بل بعجز لطيف يحفظ طاقتك وتوازنك الهرموني مع شرب ${waterLiters} ماء يومياً؛ اجمعي بين تمارين الشدّ والمقاومة والمشي السريع المنتظم.`,
+      fr: `Une sèche féminine réussie repose sur un déficit doux qui préserve votre énergie et votre équilibre hormonal, avec ${waterLiters} d’eau/jour et de la marche active.`,
     };
   } else {
     base = {
-      ar: 'هدفك امتلاء أنثوي متناسق وصحي لا زيادة دهون عشوائية؛ التزمي بفائض سعرات تدريجي من وجبات غنية بالطاقة الطبيعية مع تمارين مقاومة أنثوية مركّزة على الجزء السفلي والخصر لتوجيه الوزن إلى الأماكن الصحيحة.',
-      fr: 'Votre objectif est une prise de poids harmonieuse et saine ; maintenez un surplus progressif d’aliments nutritifs combiné à un renforcement ciblé bas du corps et taille.',
+      ar: `هدفك امتلاء أنثوي متناسق وصحي لا زيادة دهون عشوائية؛ التزمي بفائض سعرات تدريجي من وجبات غنية بالطاقة الطبيعية مع شرب ${waterLiters} ماء وتمارين مقاومة أنثوية مركّزة على الجزء السفلي والخصر.`,
+      fr: `Votre objectif est une prise de poids harmonieuse et saine ; maintenez un surplus progressif d’aliments nutritifs avec ${waterLiters} d’eau/jour et un renforcement ciblé bas du corps et taille.`,
     };
   }
 
-  if (input.planMode === 'economic') {
-    return { ar: base.ar + econSuffixAr, fr: base.fr + econSuffixFr };
+  let ar = base.ar;
+  let fr = base.fr;
+  if (hitSafetyFloor) {
+    ar += floorSuffixAr;
+    fr += floorSuffixFr;
   }
-  return base;
+  if (input.planMode === 'economic') {
+    ar += econSuffixAr;
+    fr += econSuffixFr;
+  }
+  return { ar, fr };
 }
 
-function buildMeals(input: CoachInput): CoachMealItem[] {
+function buildMeals(
+  input: CoachInput,
+  tier: CalorieTier,
+  waterLiters: string
+): CoachMealItem[] {
   const { gender, planMode, goal } = input;
+
+  // Portion scaling calibrated to the user's calculated calorie tier
+  const oatsBulk = tier === 'high' ? '100g' : tier === 'medium' ? '85g' : '70g';
+  const riceBulk = tier === 'high' ? '350g' : tier === 'medium' ? '280g' : '220g';
+  const meatBulk = tier === 'high' ? '200g' : tier === 'medium' ? '170g' : '150g';
+  const eggsBulk = tier === 'high' ? '4 بيضات' : '3 بيضات';
+  const eggsBulkFr = tier === 'high' ? '4 œufs' : '3 œufs';
+
+  const oatsLean = tier === 'high' ? '90g' : tier === 'medium' ? '75g' : '60g';
+  const riceLean = tier === 'high' ? '300g' : tier === 'medium' ? '240g' : '190g';
+  const meatLean = tier === 'high' ? '190g' : tier === 'medium' ? '160g' : '140g';
+
+  const oatsCut = tier === 'high' ? '65g' : tier === 'medium' ? '50g' : '40g';
+  const riceCut = tier === 'high' ? '200g' : tier === 'medium' ? '150g' : '120g';
+  const meatCut = tier === 'high' ? '200g' : tier === 'medium' ? '170g' : '150g';
+
+  const femOatsCut = tier === 'low' ? '40g' : '50g';
+  const femRiceCut = tier === 'low' ? '110g' : '145g';
+  const femMeatCut = tier === 'low' ? '130g' : '150g';
+
+  const femOatsGain = tier === 'high' ? '80g' : tier === 'medium' ? '65g' : '55g';
+  const femRiceGain = tier === 'high' ? '280g' : tier === 'medium' ? '230g' : '190g';
+  const femMeatGain = tier === 'high' ? '170g' : '145g';
 
   if (gender === 'male' && planMode === 'standard') {
     if (goal === 'bulk') {
@@ -489,15 +554,15 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
         {
           slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
           description: {
-            ar: '3–4 بيضات + 90–100g شوفان بالحليب كامل الدسم + 4 تمرات + ملعقة زيت زيتون',
-            fr: '3–4 œufs + 90–100g d’avoine au lait entier + 4 dattes + 1 c. à s. d’huile d’olive',
+            ar: `${eggsBulk} + ${oatsBulk} شوفان بالحليب كامل الدسم + 4 تمرات + ملعقة زيت زيتون`,
+            fr: `${eggsBulkFr} + ${oatsBulk} d’avoine au lait entier + 4 dattes + 1 c. à s. d’huile d’olive`,
           },
         },
         {
           slot: { ar: 'الغداء', fr: 'Déjeuner' },
           description: {
-            ar: '180g صدر دجاج أو سمك + طبق أرز وافٍ (300–350g مطبوخ) + بقوليات',
-            fr: '180g de poulet ou poisson + grande portion de riz (300–350g cuit) + légumineuses',
+            ar: `${meatBulk} صدر دجاج أو سمك + طبق أرز (${riceBulk} مطبوخ) + بقوليات`,
+            fr: `${meatBulk} poulet ou poisson + portion de riz (${riceBulk} cuit) + légumineuses`,
           },
         },
         {
@@ -521,15 +586,15 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
         {
           slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
           description: {
-            ar: '3 بيضات (أو 2 كاملة + 2 بياض) + 50g شوفان بالماء أو قليل من الحليب',
-            fr: '3 œufs (ou 2 entiers + 2 blancs) + 50g d’avoine à l’eau ou peu de lait',
+            ar: `3 بيضات (أو 2 كاملة + 2 بياض) + ${oatsCut} شوفان بالماء أو قليل من الحليب`,
+            fr: `3 œufs (ou 2 entiers + 2 blancs) + ${oatsCut} d’avoine à l’eau ou peu de lait`,
           },
         },
         {
           slot: { ar: 'الغداء', fr: 'Déjeuner' },
           description: {
-            ar: '180g صدر دجاج أو سمك مشوي بأقل زيت + نصف حصة أرز (150g مطبوخ) + طبق عدس مسلوق',
-            fr: '180g poulet ou poisson grillé peu huilé + 150g riz cuit + bol de lentilles',
+            ar: `${meatCut} صدر دجاج أو سمك مشوي بأقل زيت + أرز (${riceCut} مطبوخ) + طبق عدس مسلوق`,
+            fr: `${meatCut} poulet ou poisson grillé peu huilé + ${riceCut} riz cuit + bol de lentilles`,
           },
         },
         {
@@ -552,15 +617,15 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
       {
         slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
         description: {
-          ar: '3 بيضات + 75g شوفان بالحليب + 3 تمرات + ملعقة صغيرة زيت زيتون',
-          fr: '3 œufs + 75g d’avoine au lait + 3 dattes + 1 c. à c. d’huile d’olive',
+          ar: `3 بيضات + ${oatsLean} شوفان بالحليب + 3 تمرات + ملعقة صغيرة زيت زيتون`,
+          fr: `3 œufs + ${oatsLean} d’avoine au lait + 3 dattes + 1 c. à c. d’huile d’olive`,
         },
       },
       {
         slot: { ar: 'الغداء', fr: 'Déjeuner' },
         description: {
-          ar: '160g صدر دجاج أو سمك + أرز أبيض (250g مطبوخ) + عدس أو خضار مطبوخة',
-          fr: '160g poulet ou poisson + 250g riz cuit + lentilles ou légumes cuits',
+          ar: `${meatLean} صدر دجاج أو سمك + أرز أبيض (${riceLean} مطبوخ) + عدس أو خضار مطبوخة`,
+          fr: `${meatLean} poulet ou poisson + ${riceLean} riz cuit + lentilles ou légumes cuits`,
         },
       },
       {
@@ -580,26 +645,26 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
     ];
   }
 
-  // Male economic (strictly zero green salad & zero supplements)
+  // Male economic (strictly zero green salad & zero supplements, clean phrasing)
   if (gender === 'male' && planMode === 'economic') {
     if (goal === 'bulk') {
       return [
         {
           slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
           description: {
-            ar: '3 بيضات مسلوقة أو مطبوخة + 80–100g شوفان بالحليب المجفف كامل الدسم + 4 تمرات',
-            fr: '3 œufs + 80–100g d’avoine au lait entier en poudre + 4 dattes',
+            ar: `${eggsBulk} مسلوقة أو مطبوخة + ${oatsBulk} شوفان بالحليب المجفف كامل الدسم + 4 تمرات`,
+            fr: `${eggsBulkFr} + ${oatsBulk} d’avoine au lait entier en poudre + 4 dattes`,
           },
         },
         {
           slot: { ar: 'الغداء (وجبة البيت)', fr: 'Déjeuner (repas maison)' },
           description: {
-            ar: 'طبق وافٍ من الأرز بالسمك المحلي + حصة عدس أو لوبيا (بروتين مكتمل بدون سلطة)',
-            fr: 'Grande assiette de riz au poisson local + portion de lentilles ou niébé',
+            ar: `طبق وافٍ من الأرز بالسمك المحلي (${riceBulk} أرز) + حصة عدس أو لوبيا للبروتين والألياف`,
+            fr: `Grande assiette de riz au poisson local (${riceBulk} riz) + portion de lentilles ou niébé`,
           },
         },
         {
-          slot: { ar: 'سناك الطاقة (بديل المكمل)', fr: 'Collation énergie (sans supplément)' },
+          slot: { ar: 'سناك الطاقة الطبيعي', fr: 'Collation énergie naturelle' },
           description: {
             ar: 'كوب حليب مجفف ثقيل + 50g شوفان + ملعقتان فول سوداني مطحون + 3 تمرات',
             fr: 'Verre de lait entier concentré + 50g d’avoine + 2 c. à s. d’arachides moulues + 3 dattes',
@@ -619,15 +684,15 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
         {
           slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
           description: {
-            ar: '3–4 بيضات مسلوقة + 40g شوفان بالماء (أعلى شبع بأقل سعرات)',
-            fr: '3–4 œufs durs + 40g d’avoine à l’eau (satiété maximale à faible coût)',
+            ar: `3–4 بيضات مسلوقة + ${oatsCut} شوفان بالماء (شبع طويل بأقل سعرات)`,
+            fr: `3–4 œufs durs + ${oatsCut} d’avoine à l’eau (satiété maximale à faible coût)`,
           },
         },
         {
           slot: { ar: 'الغداء (وجبة البيت)', fr: 'Déjeuner (repas maison)' },
           description: {
-            ar: 'حصة كبيرة من السمك المحلي بأقل زيت + ثلث الكمية المعتادة من الأرز + طبق عدس أو فول مسلوق (للألياف والشبع بدل السلطة)',
-            fr: 'Belle portion de poisson local peu huilé + 1/3 de riz habituel + bol de lentilles ou fèves',
+            ar: `حصة كبيرة من السمك المحلي بأقل زيت + أرز مضبوط (${riceCut} مطبوخ) + طبق عدس أو فول مسلوق`,
+            fr: `Belle portion de poisson local peu huilé + ${riceCut} riz cuit + bol de lentilles ou fèves`,
           },
         },
         {
@@ -640,7 +705,7 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
         {
           slot: { ar: 'العشاء', fr: 'Dîner' },
           description: {
-            ar: 'علبة سردين مصفّاة تماماً من الزيت أو طبق فول مسلوق بالكمون (بدون خبز أو بنصف حصة)',
+            ar: 'علبة سردين مصفّاة تماماً من الزيت أو طبق فول مسلوق بالكمون (دون خبز أو نصف حصة)',
             fr: 'Sardines bien égouttées ou bol de fèves au cumin (sans pain ou demi-portion)',
           },
         },
@@ -650,19 +715,19 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
       {
         slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
         description: {
-          ar: '3 بيضات مسلوقة + 70g شوفان بالحليب + 3 تمرات',
-          fr: '3 œufs durs + 70g d’avoine au lait + 3 dattes',
+          ar: `3 بيضات مسلوقة + ${oatsLean} شوفان بالحليب + 3 تمرات`,
+          fr: `3 œufs durs + ${oatsLean} d’avoine au lait + 3 dattes`,
         },
       },
       {
         slot: { ar: 'الغداء (وجبة البيت)', fr: 'Déjeuner (repas maison)' },
         description: {
-          ar: 'سمك محلي (أو دجاج متوفر) + كمية معتدلة من الأرز + نصف كوب عدس أو فول',
-          fr: 'Poisson local (ou poulet) + portion modérée de riz + demi-bol de lentilles ou fèves',
+          ar: `سمك محلي (أو دجاج متوفر) + أرز معتدل (${riceLean} مطبوخ) + نصف كوب عدس أو فول`,
+          fr: `Poisson local (ou poulet) + ${riceLean} riz cuit + demi-bol de lentilles ou fèves`,
         },
       },
       {
-        slot: { ar: 'بعد التمرين (بديل المكمل)', fr: 'Post-séance (naturel)' },
+        slot: { ar: 'بعد التمرين (طبيعي)', fr: 'Post-séance (naturel)' },
         description: {
           ar: 'كوب حليب أو لبن رائب + 2 بيض مسلوق (أو حفنة فول سوداني + تمرة)',
           fr: 'Verre de lait ou lait fermenté + 2 œufs durs (ou poignée d’arachides + datte)',
@@ -685,15 +750,15 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
         {
           slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
           description: {
-            ar: '2 بيض مسلوق + 45g شوفان بالحليب قليل الدسم + رشة قرفة + 2 تمر',
-            fr: '2 œufs durs + 45g d’avoine au lait léger + cannelle + 2 dattes',
+            ar: `2 بيض مسلوق + ${femOatsCut} شوفان بالحليب قليل الدسم + رشة قرفة + 2 تمر`,
+            fr: `2 œufs durs + ${femOatsCut} d’avoine au lait léger + cannelle + 2 dattes`,
           },
         },
         {
           slot: { ar: 'الغداء', fr: 'Déjeuner' },
           description: {
-            ar: '130–150g سمك أو صدر دجاج + كمية مضبوطة من الأرز (120–150g مطبوخ) + نصف كوب عدس',
-            fr: '130–150g poisson ou poulet + 120–150g riz cuit + demi-bol de lentilles',
+            ar: `${femMeatCut} سمك أو صدر دجاج + أرز مضبوط (${femRiceCut} مطبوخ) + نصف كوب عدس`,
+            fr: `${femMeatCut} poisson ou poulet + ${femRiceCut} riz cuit + demi-bol de lentilles`,
           },
         },
         {
@@ -716,15 +781,15 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
       {
         slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
         description: {
-          ar: '2–3 بيضات + 65g شوفان بالحليب كامل الدسم + 4 تمرات + ملعقة زيت زيتون أو فول سوداني',
-          fr: '2–3 œufs + 65g d’avoine au lait entier + 4 dattes + huile d’olive ou arachides',
+          ar: `2–3 بيضات + ${femOatsGain} شوفان بالحليب كامل الدسم + 4 تمرات + ملعقة زيت زيتون أو فول سوداني`,
+          fr: `2–3 œufs + ${femOatsGain} d’avoine au lait entier + 4 dattes + huile d’olive ou arachides`,
         },
       },
       {
         slot: { ar: 'الغداء', fr: 'Déjeuner' },
         description: {
-          ar: '140–160g سمك أو دجاج + طبق أرز (220–260g مطبوخ) + عدس أو بطاطا',
-          fr: '140–160g poisson ou poulet + 220–260g riz cuit + lentilles ou pommes de terre',
+          ar: `${femMeatGain} سمك أو دجاج + طبق أرز (${femRiceGain} مطبوخ) + عدس أو بطاطا`,
+          fr: `${femMeatGain} poisson ou poulet + ${femRiceGain} riz cuit + lentilles ou pommes de terre`,
         },
       },
       {
@@ -750,28 +815,28 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
       {
         slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
         description: {
-          ar: '2–3 بيضات مسلوقة + 40g شوفان بالماء أو قليل من الحليب (مشبع ومغذي)',
-          fr: '2–3 œufs durs + 40g d’avoine à l’eau ou peu de lait (rassasiant et nutritif)',
+          ar: `2–3 بيضات مسلوقة + ${femOatsCut} شوفان بالماء أو قليل من الحليب (مشبع ومغذي)`,
+          fr: `2–3 œufs durs + ${femOatsCut} d’avoine à l’eau ou peu de lait (rassasiant et nutritif)`,
         },
       },
       {
         slot: { ar: 'الغداء (وجبة البيت)', fr: 'Déjeuner (repas maison)' },
         description: {
-          ar: 'حصة جيدة من السمك المحلي مطبوخ بقليل من الزيت + ثلث حصة الأرز المعتادة + طبق عدس أو لوبيا (ألياف وحديد وشبع طويل بدون سلطة)',
-          fr: 'Belle portion de poisson local peu huilé + 1/3 de riz + bol de lentilles ou niébé (fibres et fer sans salade)',
+          ar: `حصة جيدة من السمك المحلي بقليل من الزيت + أرز مضبوط (${femRiceCut} مطبوخ) + طبق عدس أو لوبيا`,
+          fr: `Belle portion de poisson local peu huilé + ${femRiceCut} riz cuit + bol de lentilles ou niébé`,
         },
       },
       {
         slot: { ar: 'سناك لطيف', fr: 'Collation légère' },
         description: {
-          ar: 'كوب لبن رائب أو 2 تمر قبل التمرين مع شرب 2.5 لتر ماء يومياً',
-          fr: 'Verre de lait fermenté ou 2 dattes avant la séance + 2,5 L d’eau par jour',
+          ar: `كوب لبن رائب أو 2 تمر قبل التمرين مع الالتزام بشرب ${waterLiters} من الماء يومياً`,
+          fr: `Verre de lait fermenté ou 2 dattes avant la séance + ${waterLiters} d’eau par jour`,
         },
       },
       {
         slot: { ar: 'العشاء', fr: 'Dîner' },
         description: {
-          ar: 'علبة سردين مصفّاة جيداً من الزيت أو طبق فول مسلوق بالكمون وقطرة زيت زيتون (بدون خبز أو ربع خبزة)',
+          ar: 'علبة سردين مصفّاة جيداً من الزيت أو طبق فول مسلوق بالكمون وقطرة زيت زيتون',
           fr: 'Sardines bien égouttées ou bol de fèves au cumin et filet d’huile d’olive',
         },
       },
@@ -782,19 +847,19 @@ function buildMeals(input: CoachInput): CoachMealItem[] {
     {
       slot: { ar: 'الإفطار', fr: 'Petit-déjeuner' },
       description: {
-        ar: '2 بيض مطبوخ بملعقة زيت زيتون + 60g شوفان بالحليب المجفف كامل الدسم + 4 تمرات',
-        fr: '2 œufs à l’huile d’olive + 60g d’avoine au lait entier en poudre + 4 dattes',
+        ar: `2 بيض مطبوخ بملعقة زيت زيتون + ${femOatsGain} شوفان بالحليب المجفف كامل الدسم + 4 تمرات`,
+        fr: `2 œufs à l’huile d’olive + ${femOatsGain} d’avoine au lait entier en poudre + 4 dattes`,
       },
     },
     {
       slot: { ar: 'الغداء (وجبة البيت)', fr: 'Déjeuner (repas maison)' },
       description: {
-        ar: 'أرز بالسمك المحلي (طبق مشبع) + حصة عدس أو بطاطا مطبوخة',
-        fr: 'Riz au poisson local (assiette généreuse) + portion de lentilles ou pommes de terre',
+        ar: `أرز بالسمك المحلي (${femRiceGain} أرز) + حصة عدس أو بطاطا مطبوخة`,
+        fr: `Riz au poisson local (${femRiceGain} riz) + portion de lentilles ou pommes de terre`,
       },
     },
     {
-      slot: { ar: 'وجبة الامتلاء المنزلية (بديل المكمل)', fr: 'Collation maison (sans supplément)' },
+      slot: { ar: 'وجبة الامتلاء المنزلية', fr: 'Collation maison naturelle' },
       description: {
         ar: 'كوب حليب مجفف كامل الدسم + 40g شوفان + ملعقتان فول سوداني مطحون + 4 تمرات أو موزة',
         fr: 'Verre de lait entier + 40g d’avoine + 2 c. à s. d’arachides moulues + 4 dattes ou banane',
@@ -912,27 +977,31 @@ function buildWorkoutPlan(input: CoachInput): CoachWorkoutPlan {
     };
   }
 
-  // Female dedicated shaping & toning program (distinct from male hypertrophy)
+  // Female dedicated shaping & toning program
   const isFatLoss = goal === 'female_fat_loss';
-  const activeTrainingDays = Math.min(daysPerWeek, 5);
+  const daysPhraseAr =
+    daysPerWeek === 6 ? '5 أيام مقاومة + يوم استشفائي نشط' : `${daysPerWeek} أيام/أسبوع`;
+  const daysPhraseFr =
+    daysPerWeek === 6 ? '5 j renforcement + 1 j récup. active' : `${daysPerWeek} jours/sem.`;
+
   const resistanceSummary: Record<Lang, string> = isFatLoss
     ? isGym
       ? {
-          ar: `${activeTrainingDays} أيام/أسبوع في الجيم • أوزان خفيفة إلى متوسطة (12–15 تكراراً × 3 جولات) لشدّ القوام ومنع الترهل + 10 دقائق إطالة وخصر`,
-          fr: `${activeTrainingDays} jours/sem. en salle • charges légères à modérées (12–15 reps × 3 séries) pour tonifier la silhouette + 10 min d’étirements`,
+          ar: `${daysPhraseAr} في الجيم • أوزان خفيفة إلى متوسطة (12–15 تكراراً × 3 جولات) لشدّ القوام ومنع الترهل + 10 دقائق إطالة وخصر`,
+          fr: `${daysPhraseFr} en salle • charges légères à modérées (12–15 reps × 3 séries) pour tonifier la silhouette + 10 min d’étirements`,
         }
       : {
-          ar: `${activeTrainingDays} أيام/أسبوع في المنزل • تمارين وزن الجسم وحبال المقاومة (سكوات، لانجز، جسر الأرداف، بلانك، شدّ الظهر) 15 تكراراً`,
-          fr: `${activeTrainingDays} jours/sem. à domicile • poids du corps et élastiques (squats, fentes, pont fessier, gainage) 15 reps`,
+          ar: `${daysPhraseAr} في المنزل • تمارين وزن الجسم وحبال المقاومة (سكوات، لانجز، جسر الأرداف، بلانك، شدّ الظهر) 15 تكراراً`,
+          fr: `${daysPhraseFr} à domicile • poids du corps et élastiques (squats, fentes, pont fessier, gainage) 15 reps`,
         }
     : isGym
     ? {
-        ar: `${activeTrainingDays} أيام/أسبوع في الجيم • أوزان متوسطة متدرجة (10–12 تكراراً × 3–4 جولات) بتركيز على الأرداف والأرجل وتقوية الظهر لإبراز تناسق الخصر`,
-        fr: `${activeTrainingDays} jours/sem. en salle • charges modérées progressives (10–12 reps × 3–4 séries) ciblant fessiers, jambes et posture`,
+        ar: `${daysPhraseAr} في الجيم • أوزان متوسطة متدرجة (10–12 تكراراً × 3–4 جولات) بتركيز على الأرداف والأرجل وتقوية الظهر لإبراز تناسق الخصر`,
+        fr: `${daysPhraseFr} en salle • charges modérées progressives (10–12 reps × 3–4 séries) ciblant fessiers, jambes et posture`,
       }
     : {
-        ar: `${activeTrainingDays} أيام/أسبوع في المنزل • مقاومة مركّزة ببطء وتحكم (سكوات بطيء، جسر أرداف بحمل/حبل، فخذين، شدّ علوي خفيف) 12–15 تكراراً`,
-        fr: `${activeTrainingDays} jours/sem. à domicile • renforcement contrôlé (squats lents, pont fessier lesté, cuisses, haut léger) 12–15 reps`,
+        ar: `${daysPhraseAr} في المنزل • مقاومة مركّزة ببطء وتحكم (سكوات بطيء، جسر أرداف بحمل/حبل، فخذين، شدّ علوي خفيف) 12–15 تكراراً`,
+        fr: `${daysPhraseFr} à domicile • renforcement contrôlé (squats lents, pont fessier lesté, cuisses, haut léger) 12–15 reps`,
       };
 
   const cardioSummary: Record<Lang, string> = isFatLoss
@@ -979,7 +1048,7 @@ function buildWorkoutPlan(input: CoachInput): CoachWorkoutPlan {
       { dayLabel: { ar: 'اليوم 3', fr: 'Jour 3' }, focus: { ar: 'كارديو لطيف + خصر وكور', fr: 'Cardio doux & Gainage' }, isRest: false },
       { dayLabel: { ar: 'اليوم 4', fr: 'Jour 4' }, focus: { ar: 'أرداف وأرجل', fr: 'Fessiers & Jambes' }, isRest: false },
       { dayLabel: { ar: 'اليوم 5', fr: 'Jour 5' }, focus: { ar: 'شدّ علوي خفيف + مرونة', fr: 'Tonification douce & Mobilité' }, isRest: false },
-      { dayLabel: { ar: 'اليوم 6', fr: 'Jour 6' }, focus: { ar: 'نشاط استشفائي لطيف (25 د مشي + إطالة دون أوزان)', fr: 'Récupération active (25 min marche + stretching)' }, isRest: true },
+      { dayLabel: { ar: 'اليوم 6', fr: 'Jour 6' }, focus: { ar: 'نشاط استشفائي لطيف (25 د مشي + إطالة)', fr: 'Récupération active (25 min marche + stretching)' }, isRest: true },
       { dayLabel: { ar: 'اليوم 7', fr: 'Jour 7' }, focus: { ar: 'راحة كاملة', fr: 'Repos complet' }, isRest: true },
     ],
   };
@@ -995,7 +1064,10 @@ function buildWorkoutPlan(input: CoachInput): CoachWorkoutPlan {
   };
 }
 
-function buildRecommendation(input: CoachInput, bmiCategory: BmiCategory): CoachRecommendation {
+function buildRecommendation(
+  input: CoachInput,
+  bmiCategory: BmiCategory
+): CoachRecommendation {
   if (input.planMode === 'economic') {
     return {
       kind: 'economic_basket',
@@ -1004,8 +1076,8 @@ function buildRecommendation(input: CoachInput, bmiCategory: BmiCategory): Coach
         fr: 'Panier économique hebdomadaire (sans compléments)',
       },
       subtitle: {
-        ar: 'توفير 100% — مصادر بروتين وطاقة محلية متوفرة بدون مكملات وبدون سلطة خضراء مكلفة',
-        fr: '100 % naturel et économique — sources locales de protéines et d’énergie sans suppléments',
+        ar: 'توفير 100% — مصادر بروتين وطاقة محلية عالية القيمة بدون مكملات',
+        fr: '100 % naturel et économique — sources locales de protéines et d’énergie',
       },
       groups: [
         {
@@ -1016,7 +1088,7 @@ function buildRecommendation(input: CoachInput, bmiCategory: BmiCategory): Coach
           },
         },
         {
-          label: { ar: 'الطاقة والألياف (بدون سلطة)', fr: 'Énergie & fibres (sans salade)' },
+          label: { ar: 'الطاقة والألياف المشبعة', fr: 'Énergie & fibres rassasiantes' },
           items: {
             ar: 'شوفان (1 كغ يكفي أسبوعين) • أرز البيت اليومي • تمر • بطاطا',
             fr: 'Flocons d’avoine (1 kg) • riz du quotidien • dattes • pommes de terre',
@@ -1133,24 +1205,26 @@ export function calculateCoachPlan(rawInput: Partial<CoachInput>): CoachResult {
     ? Math.round(((input.weightKg + idealMaxWeight) / 2) * 10) / 10
     : input.weightKg;
 
-  // Calorie adjustment
-  let delta = 0;
+  // Intended calorie adjustment
+  let intendedDelta = 0;
+  const isCutGoal = input.goal === 'cut' || input.goal === 'female_fat_loss';
   if (input.gender === 'male') {
-    if (input.goal === 'bulk') delta = bmi < 18.5 ? 450 : 350;
-    else if (input.goal === 'lean_muscle') delta = bmi >= 25.0 ? 0 : 200;
-    else delta = bmi >= 28.0 ? -450 : -400;
+    if (input.goal === 'bulk') intendedDelta = bmi < 18.5 ? 450 : 350;
+    else if (input.goal === 'lean_muscle') intendedDelta = bmi >= 25.0 ? 0 : 200;
+    else intendedDelta = bmi >= 28.0 ? -450 : -400;
   } else {
-    if (input.goal === 'female_healthy_gain') delta = bmi < 18.5 ? 350 : 250;
-    else delta = bmi >= 29.0 ? -400 : -300;
+    if (input.goal === 'female_healthy_gain') intendedDelta = bmi < 18.5 ? 350 : 250;
+    else intendedDelta = bmi >= 29.0 ? -400 : -300;
   }
 
-  if (input.age < 18 && delta < -200) {
-    delta = -200;
+  if (input.age < 18 && intendedDelta < -200) {
+    intendedDelta = -200;
   }
 
   const calorieFloor = input.gender === 'male' ? 1500 : 1300;
-  const targetRounded = Math.max(calorieFloor, Math.round((tdee + delta) / 10) * 10);
-  const actualDelta = targetRounded - tdee;
+  const rawTarget = Math.round((tdee + intendedDelta) / 10) * 10;
+  const hitSafetyFloor = isCutGoal && rawTarget <= calorieFloor;
+  const targetRounded = Math.max(calorieFloor, rawTarget);
 
   // Macros calculation
   const proteinPerKg = getProteinMultiplier(input.gender, input.planMode, input.goal);
@@ -1170,6 +1244,22 @@ export function calculateCoachPlan(rawInput: Partial<CoachInput>): CoachResult {
   const fKcal = fatsGrams * 9;
   const cKcal = carbsGrams * 4;
   const totalMacroKcal = pKcal + fKcal + cKcal;
+
+  // Exact reconciled delta matching displayed Target - TDEE
+  const realDelta = totalMacroKcal - tdee;
+  let deltaMode: CalorieDeltaMode;
+  if (hitSafetyFloor && realDelta >= -40) {
+    deltaMode = 'safety_floor';
+  } else if (intendedDelta === 0 || Math.abs(realDelta) <= 25) {
+    deltaMode = 'recomp';
+  } else if (realDelta > 0) {
+    deltaMode = isCutGoal ? 'safety_floor' : 'surplus';
+  } else {
+    deltaMode = 'deficit';
+  }
+
+  const calorieTier: CalorieTier =
+    totalMacroKcal < 1950 ? 'low' : totalMacroKcal >= 2650 ? 'high' : 'medium';
 
   const proteinPercent = Math.round((pKcal / totalMacroKcal) * 100);
   const fatsPercent = Math.round((fKcal / totalMacroKcal) * 100);
@@ -1201,14 +1291,21 @@ export function calculateCoachPlan(rawInput: Partial<CoachInput>): CoachResult {
     isBlockedBySafety,
     alerts,
     planTitle,
-    adviceSummary: buildAdviceSummary(input, bmi),
+    adviceSummary: buildAdviceSummary(
+      input,
+      bmi,
+      waterLiters,
+      deltaMode === 'safety_floor'
+    ),
     macros: {
       bmr,
       tdee,
       effectiveWeightKg,
       usedEffectiveWeight,
       targetCalories: totalMacroKcal,
-      calorieDelta: actualDelta,
+      calorieDelta: deltaMode === 'recomp' ? 0 : realDelta,
+      deltaMode,
+      calorieTier,
       proteinGrams,
       carbsGrams,
       fatsGrams,
@@ -1218,7 +1315,7 @@ export function calculateCoachPlan(rawInput: Partial<CoachInput>): CoachResult {
       proteinPerKg,
       waterLiters,
     },
-    meals: buildMeals(input),
+    meals: buildMeals(input, calorieTier, waterLiters),
     workout: buildWorkoutPlan(input),
     recommendation: buildRecommendation(input, bmiCategory),
     disclaimer: {

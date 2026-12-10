@@ -120,17 +120,21 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
   });
 
   const deltaLabel =
-    macros.calorieDelta > 0
+    macros.deltaMode === 'safety_floor'
+      ? isAr
+        ? 'الحد الأدنى الصحي الآمن'
+        : 'Seuil santé minimal'
+      : macros.deltaMode === 'recomp'
+      ? isAr
+        ? 'ثبات وإعادة تشكيل'
+        : 'Maintien & recomposition'
+      : macros.calorieDelta > 0
       ? isAr
         ? `+${macros.calorieDelta} فائض بناء`
         : `+${macros.calorieDelta} kcal surplus`
-      : macros.calorieDelta < 0
-      ? isAr
-        ? `${macros.calorieDelta} عجز صحي`
-        : `${macros.calorieDelta} kcal déficit`
       : isAr
-      ? 'ثبات وإعادة تشكيل'
-      : 'Maintien & recomposition';
+      ? `${macros.calorieDelta} عجز صحي`
+      : `${macros.calorieDelta} kcal déficit`;
 
   const macroCards: {
     key: MacroKey;
@@ -231,7 +235,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
           ? 'مسرح الاحتياجات اليومية من السعرات والماكروز'
           : 'Tableau de bord cinématique calories et macros'
       }
-      className="relative overflow-hidden w-full rounded-none border-y border-x-0 sm:rounded-[26px] sm:border border-white/15 bg-[#071124]/[0.93] backdrop-blur-md text-white shadow-[0_26px_64px_rgba(0,0,0,0.52)] p-4 sm:p-6"
+      className="relative overflow-hidden w-full rounded-[22px] border border-[#7DD3FC]/30 bg-[#06152C]/[0.86] backdrop-blur-xl text-white shadow-[0_20px_54px_rgba(6,18,43,0.45)] p-4 sm:p-6"
     >
       {/* Subtle Top Specular Hairline */}
       <span
@@ -268,8 +272,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
           <svg
             viewBox="0 0 320 206"
             className="w-full h-full overflow-visible"
-            role="img"
-            aria-label={`${formattedCalories} kcal`}
+            aria-hidden="true"
           >
             {/* Outer subtle architectural halo */}
             <path
