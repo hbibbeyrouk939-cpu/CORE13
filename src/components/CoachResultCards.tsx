@@ -6,14 +6,12 @@ import {
   Dumbbell,
   HeartPulse,
   Leaf,
-  Package,
   ShoppingBasket,
   Sparkles,
   Utensils,
   Zap,
 } from 'lucide-react';
 import {
-  COPY,
   Lang,
   VISIBLE_PRODUCTS,
   buildWhatsAppOrderUrl,
@@ -36,6 +34,7 @@ interface CoachResultCardsProps {
 function resolveMealImage(result: CoachResult): {
   src: string;
   alt: Record<Lang, string>;
+  positionClass: string;
 } {
   if (result.input.planMode === 'economic') {
     return {
@@ -44,6 +43,7 @@ function resolveMealImage(result: CoachResult): {
         ar: 'وجبة اقتصادية محلية من السمك المشوي والأرز والعدس والبيض والتمر',
         fr: 'Repas économique local au poisson grillé, riz, lentilles, œufs et dattes',
       },
+      positionClass: 'object-center',
     };
   }
 
@@ -57,6 +57,7 @@ function resolveMealImage(result: CoachResult): {
         ar: 'وجبة تنشيف محسوبة من الدجاج والسمك المشوي والأرز والعدس والبيض',
         fr: 'Repas de sèche maîtrisé : poulet, poisson grillé, riz, lentilles et œufs',
       },
+      positionClass: 'object-center',
     };
   }
 
@@ -66,12 +67,14 @@ function resolveMealImage(result: CoachResult): {
       ar: 'وجبة بناء عضلي غنية بالسعرات من الدجاج والأرز والبيض والشوفان بالموز والتمر',
       fr: 'Repas prise de masse : poulet grillé, riz, œufs et avoine aux bananes et dattes',
     },
+    positionClass: 'object-center',
   };
 }
 
 function resolveWorkoutImage(result: CoachResult): {
   src: string;
   alt: Record<Lang, string>;
+  positionClass: string;
 } {
   if (result.input.gender === 'female') {
     if (result.input.goal === 'female_healthy_gain') {
@@ -81,6 +84,7 @@ function resolveWorkoutImage(result: CoachResult): {
           ar: 'تمرين مقاومة أنثوي محتشم لتناسق القوام وزيادة الوزن الصحية',
           fr: 'Séance féminine modeste de renforcement pour une prise de poids saine',
         },
+        positionClass: 'object-[center_18%]',
       };
     }
     return {
@@ -89,6 +93,7 @@ function resolveWorkoutImage(result: CoachResult): {
         ar: 'تمرين شدّ وكارديو أنثوي محتشم للتنشيف الصحي وحرق الدهون',
         fr: 'Séance féminine modeste de tonification et cardio doux',
       },
+      positionClass: 'object-[center_15%]',
     };
   }
 
@@ -104,6 +109,7 @@ function resolveWorkoutImage(result: CoachResult): {
         ar: 'تمرين حرق دهون ومقاومة سينمائي في الجيم',
         fr: 'Entraînement perte de gras et conditionnement en salle',
       },
+      positionClass: 'object-[center_16%]',
     };
   }
 
@@ -113,12 +119,12 @@ function resolveWorkoutImage(result: CoachResult): {
       ar: 'تمرين أوزان وبناء عضلي سينمائي في الجيم',
       fr: 'Entraînement musculation aux haltères en salle',
     },
+    positionClass: 'object-[center_12%]',
   };
 }
 
 export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result }) => {
   const isAr = lang === 'ar';
-  const t = COPY[lang];
   const [scheduleOpen, setScheduleOpen] = useState<boolean>(false);
 
   const isEconomic = result.input.planMode === 'economic';
@@ -145,14 +151,6 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
     ? VISIBLE_PRODUCTS.find((p) => p.id === creatineAddon.productId) ?? null
     : null;
 
-  // Frost-glass side gradient that blends photo seamlessly into #EEF5FF frosted surface
-  const sideFadeGradient = isAr
-    ? 'linear-gradient(270deg, rgba(238,245,255,0.96) 0%, rgba(238,245,255,0.72) 34%, rgba(238,245,255,0) 100%)'
-    : 'linear-gradient(90deg, rgba(238,245,255,0.96) 0%, rgba(238,245,255,0.72) 34%, rgba(238,245,255,0) 100%)';
-
-  // Mirror subject horizontally in LTR so dish/athlete stays on outer right edge away from frost fade
-  const photoDirectionClass = isAr ? '' : 'scale-x-[-1]';
-
   const workoutDaysSubtitle =
     isFemale && result.input.daysPerWeek === 6
       ? isGym
@@ -170,329 +168,350 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
       ? `في المنزل · ${result.input.daysPerWeek} أيام أسبوعياً`
       : `À domicile · ${result.input.daysPerWeek} j / sem.`;
 
-  const glassCardShell =
-    'relative overflow-hidden w-full rounded-[22px] border border-white/80 bg-[#EEF5FF]/[0.86] backdrop-blur-xl text-[#07142C] shadow-[0_14px_36px_rgba(6,18,43,0.28)]';
+  // 100% Unified WhatsApp CTA Copy & Style across all supplement recommendations
+  const unifiedOrderLabel = isAr ? 'اطلب عبر الواتساب' : 'Commander sur WhatsApp';
+  const unifiedOrderBtnClass =
+    'min-h-[42px] inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#061A3A] via-[#0B2A54] to-[#0284C7] border border-[#7DD3FC]/55 px-5 py-2 text-xs sm:text-[13px] font-extrabold text-white shadow-[0_8px_22px_rgba(6,26,58,0.28)] hover:brightness-110 active:scale-[0.98] transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]';
+
+  // Full-bleed section frame on mobile (0mm gap), rounded showcase frame on sm+
+  const showcaseFrameClass =
+    'relative overflow-hidden w-full rounded-none sm:rounded-[26px] sm:border sm:border-white/70 shadow-[0_18px_46px_rgba(6,18,43,0.34)]';
+
+  const floatingChipClass =
+    'inline-flex items-center gap-1.5 rounded-full bg-[#060F22]/75 backdrop-blur-md border border-[#BAE6FD]/35 px-3 py-1.5 text-[10.5px] font-extrabold text-white shadow-sm';
 
   return (
-    <div className="space-y-4">
-      {/* 1. NUTRITION CARD (Frosted Glacial Glass + Side Blended Vibrant Photo) */}
-      <section className={glassCardShell}>
-        <div className="grid grid-cols-12 items-stretch">
-          <div className="col-span-8 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-1.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-[#0284C7] shadow-sm">
-                  <Utensils className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-[13.5px] sm:text-base font-extrabold text-[#07142C] leading-snug">
-                    {isEconomic
-                      ? isAr
-                        ? 'التغذية اليومية الاقتصادية'
-                        : 'Nutrition économique'
-                      : isAr
-                      ? 'التغذية اليومية المقترحة'
-                      : 'Nutrition quotidienne'}
-                  </h2>
-                  <p className="text-[10px] sm:text-[11px] font-bold text-[#334155] leading-tight">
-                    {isEconomic
-                      ? isAr
-                        ? 'أطعمة محلية · بدون سلطة · 0 مكملات'
-                        : 'Local · sans salade · 0 supplément'
-                      : isAr
-                      ? 'أطعمة متوفرة متوازنة حول وقت التمرين'
-                      : 'Aliments accessibles autour de la séance'}
-                  </p>
-                </div>
-              </div>
+    <div className="space-y-5">
+      {/* ===================================================================
+          01 / NUTRITION — FULL-BLEED SHARP CULINARY PHOTO + 2x2 ICE-GLASS BENTO
+          =================================================================== */}
+      <section className={`${showcaseFrameClass} coach-reveal coach-delay-2`}>
+        {/* Razor-sharp full-width food photography — zero foggy side blur */}
+        <div className="relative h-[256px] sm:h-[310px] w-full bg-[#071225] overflow-hidden">
+          <img
+            src={mealVisual.src}
+            alt={mealVisual.alt[lang]}
+            width={1080}
+            height={760}
+            loading="lazy"
+            decoding="async"
+            className={`h-full w-full object-cover ${mealVisual.positionClass}`}
+          />
+          {/* Subtle top edge scrim ONLY for the floating chip */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#060F22]/65 to-transparent"
+          />
+          <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
+            <span className={floatingChipClass}>
+              {isAr ? '01 / التغذية اليومية' : '01 / NUTRITION'}
+            </span>
+            {isEconomic ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#060F22]/75 backdrop-blur-md border border-[#7DD3FC]/45 px-2.5 py-1 text-[10px] font-extrabold text-[#BAE6FD]">
+                <Leaf className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>{isAr ? 'توفير 100%' : '100 % Éco'}</span>
+              </span>
+            ) : null}
+          </div>
+        </div>
 
-              {isEconomic ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/90 border border-[#7DD3FC]/60 px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-extrabold text-[#0369A1]">
-                  <Leaf className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" aria-hidden="true" />
-                  <span>{isAr ? 'توفير 100%' : '100 % Éco'}</span>
-                </span>
-              ) : null}
+        {/* Rising Translucent Bluish-White Ice-Glass Sheet with 2x2 Bento Meals */}
+        <div className="coach-ice-sheet relative z-10 -mt-6 rounded-t-[24px] border-t-[1.5px] border-b border-white/90 sm:border-b-0 px-3.5 sm:px-5 pt-4 pb-5 text-[#07142C]">
+          <div className="flex items-center justify-between gap-3 mb-3.5">
+            <div className="min-w-0">
+              <h2 className="text-[17px] sm:text-xl font-extrabold text-[#07142C] leading-snug">
+                {isEconomic
+                  ? isAr
+                    ? 'التغذية اليومية الاقتصادية'
+                    : 'Nutrition économique'
+                  : isAr
+                  ? 'التغذية اليومية المقترحة'
+                  : 'Nutrition quotidienne'}
+              </h2>
+              <p className="text-[11px] sm:text-xs font-semibold text-[#334E6F] mt-0.5">
+                {isEconomic
+                  ? isAr
+                    ? 'أطعمة محلية عالية القيمة · بدون سلطة · 0 مكملات'
+                    : 'Aliments locaux accessibles · sans salade · 0 supplément'
+                  : isAr
+                  ? 'أطعمة متوفرة متوازنة حول وقت التمرين'
+                  : 'Aliments accessibles répartis autour de la séance'}
+              </p>
             </div>
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/85 border border-white text-[#0284C7] shadow-sm">
+              <Utensils className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </div>
 
-            <ul className="space-y-1.5 sm:space-y-2">
-              {result.meals.map((meal, idx) => (
-                <li
-                  key={idx}
-                  className="rounded-xl bg-white/75 border border-white/85 px-2.5 py-2 sm:px-3 sm:py-2.5 flex items-start gap-2 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed"
-                >
+          {/* 2x2 Frosted Ice-Glass Bento Grid */}
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            {result.meals.map((meal, idx) => (
+              <li
+                key={idx}
+                className="coach-ice-cell rounded-2xl p-3 sm:p-3.5 flex flex-col justify-start space-y-1.5"
+              >
+                <div className="flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 h-1.5 w-1.5 sm:h-2 sm:w-2 shrink-0 rounded-full bg-[#0284C7]"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0284C7]"
                   />
-                  <div className="min-w-0">
-                    <span className="font-extrabold text-[#07142C]">{meal.slot[lang]}: </span>
-                    <span className="text-[#1E293B] font-medium">
-                      <BidiAutoText text={meal.description[lang]} />
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="col-span-4 relative min-h-[168px] overflow-hidden">
-            <img
-              src={mealVisual.src}
-              alt={mealVisual.alt[lang]}
-              width={960}
-              height={720}
-              loading="lazy"
-              decoding="async"
-              className={`h-full w-full object-cover object-left ${photoDirectionClass}`}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 start-0 w-10 sm:w-20"
-              style={{ background: sideFadeGradient }}
-            />
-          </div>
+                  <span className="text-[11.5px] sm:text-xs font-extrabold text-[#0284C7] leading-tight">
+                    {meal.slot[lang]}
+                  </span>
+                </div>
+                <p className="text-[11.5px] sm:text-[12.5px] font-semibold text-[#0F2342] leading-relaxed">
+                  <BidiAutoText text={meal.description[lang]} />
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* 2. WORKOUT CARD (Frosted Glacial Glass + Cinematic Side Photo + 7-Day Split) */}
-      <section className={glassCardShell}>
-        <div className="grid grid-cols-12 items-stretch">
-          <div className="col-span-8 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-[#0284C7] shadow-sm">
-                <Dumbbell className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-[13.5px] sm:text-base font-extrabold text-[#07142C] leading-snug">
+      {/* ===================================================================
+          02 / WORKOUT — FULL-BLEED CINEMATIC ATHLETE POSTER + ICE-GLASS DOCK
+          =================================================================== */}
+      <section className={`${showcaseFrameClass} coach-reveal coach-delay-3`}>
+        {/* Full-bleed cinematic portrait poster — zero face clipping */}
+        <div className="relative h-[340px] sm:h-[400px] w-full bg-[#071225] overflow-hidden">
+          <img
+            src={workoutVisual.src}
+            alt={workoutVisual.alt[lang]}
+            width={900}
+            height={1200}
+            loading="lazy"
+            decoding="async"
+            className={`h-full w-full object-cover ${workoutVisual.positionClass}`}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#060F22]/70 to-transparent"
+          />
+          <div className="absolute top-3.5 inset-x-4 flex flex-wrap items-center justify-between gap-2">
+            <span className={floatingChipClass}>
+              {isAr ? '02 / برنامج التمرين' : '02 / ENTRAÎNEMENT'}
+            </span>
+            <span className={floatingChipClass}>{workoutDaysSubtitle}</span>
+          </div>
+        </div>
+
+        {/* Rising Translucent Bluish-White Ice-Glass Lower Dock */}
+        <div className="coach-ice-sheet relative z-10 -mt-6 rounded-t-[24px] border-t-[1.5px] border-b border-white/90 sm:border-b-0 px-4 sm:px-5 pt-4 pb-5 text-[#07142C] space-y-3">
+          <h2 className="text-[17px] sm:text-xl font-extrabold text-[#07142C] leading-snug">
+            {isFemale
+              ? isAr
+                ? 'برنامجك التدريبي الأنثوي'
+                : 'Votre programme féminin'
+              : isAr
+              ? 'مقادير التمرين والأوزان'
+              : 'Volume d’entraînement & charges'}
+          </h2>
+
+          <div className="space-y-2.5">
+            <div className="coach-ice-cell rounded-2xl border-s-[3.5px] border-s-[#0284C7] p-3 sm:p-3.5 flex items-start gap-2.5">
+              <Dumbbell
+                className="h-4 w-4 shrink-0 mt-0.5 text-[#0284C7]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs font-extrabold text-[#07142C]">
                   {isFemale
                     ? isAr
-                      ? 'برنامجك التدريبي الأنثوي'
-                      : 'Votre programme féminin'
+                      ? 'الشدّ والمقاومة'
+                      : 'Tonification & résistance'
                     : isAr
-                    ? 'مقادير التمرين والأوزان'
-                    : 'Volume d’entraînement'}
-                </h2>
-                <p className="text-[10px] sm:text-[11px] font-bold text-[#334155] leading-tight">
-                  {workoutDaysSubtitle}
+                    ? 'المقاومة والأوزان'
+                    : 'Résistance & charges'}
+                </p>
+                <p className="text-[11.5px] sm:text-[12.5px] font-medium text-[#1E3557] leading-relaxed">
+                  <BidiAutoText text={result.workout.resistanceSummary[lang]} />
                 </p>
               </div>
             </div>
 
-            <div className="space-y-2 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed">
-              <div className="rounded-xl bg-white/75 border border-white/85 p-2.5 sm:p-3 flex items-start gap-2">
-                <Dumbbell
-                  className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 mt-0.5 text-[#0284C7]"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <span className="font-extrabold text-[#07142C]">
-                    {isFemale
-                      ? isAr
-                        ? 'الشدّ والمقاومة: '
-                        : 'Tonification : '
-                      : isAr
-                      ? 'المقاومة والأوزان: '
-                      : 'Résistance : '}
-                  </span>
-                  <span className="text-[#1E293B] font-medium">
-                    <BidiAutoText text={result.workout.resistanceSummary[lang]} />
-                  </span>
-                </div>
+            <div className="coach-ice-cell rounded-2xl border-s-[3.5px] border-s-[#0284C7] p-3 sm:p-3.5 flex items-start gap-2.5">
+              <HeartPulse
+                className="h-4 w-4 shrink-0 mt-0.5 text-[#0284C7]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs font-extrabold text-[#07142C]">
+                  {isAr ? 'الكارديو' : 'Cardio'}
+                </p>
+                <p className="text-[11.5px] sm:text-[12.5px] font-medium text-[#1E3557] leading-relaxed">
+                  <BidiAutoText text={result.workout.cardioSummary[lang]} />
+                </p>
               </div>
-
-              <div className="rounded-xl bg-white/75 border border-white/85 p-2.5 sm:p-3 flex items-start gap-2">
-                <HeartPulse
-                  className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 mt-0.5 text-[#0284C7]"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <span className="font-extrabold text-[#07142C]">
-                    {isAr ? 'الكارديو: ' : 'Cardio : '}
-                  </span>
-                  <span className="text-[#1E293B] font-medium">
-                    <BidiAutoText text={result.workout.cardioSummary[lang]} />
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-0.5">
-              <button
-                type="button"
-                aria-expanded={scheduleOpen}
-                onClick={() => setScheduleOpen((prev) => !prev)}
-                className="min-h-[42px] sm:min-h-[44px] w-full rounded-full border border-white/90 bg-white/90 px-3.5 py-1.5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs font-extrabold text-[#07142C] hover:border-[#0284C7] hover:text-[#0284C7] shadow-sm transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
-              >
-                <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <CalendarDays
-                    className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#0284C7] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">
-                    {scheduleOpen
-                      ? isAr
-                        ? 'إخفاء جدول الأسبوع'
-                        : 'Masquer les 7 jours'
-                      : isAr
-                      ? 'عرض توزيع الأسبوع (7 أيام)'
-                      : 'Programme de la semaine (7 j)'}
-                  </span>
-                </span>
-                {scheduleOpen ? (
-                  <ChevronUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" aria-hidden="true" />
-                )}
-              </button>
             </div>
           </div>
 
-          <div className="col-span-4 relative min-h-[172px] overflow-hidden bg-[#07142C]">
-            <img
-              src={workoutVisual.src}
-              alt={workoutVisual.alt[lang]}
-              width={960}
-              height={720}
-              loading="lazy"
-              decoding="async"
-              className={`h-full w-full object-cover object-left-top ${photoDirectionClass}`}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 start-0 w-10 sm:w-20"
-              style={{ background: sideFadeGradient }}
-            />
-          </div>
-        </div>
+          {/* 7-Day Schedule Pill Toggle */}
+          <button
+            type="button"
+            aria-expanded={scheduleOpen}
+            onClick={() => setScheduleOpen((prev) => !prev)}
+            className="min-h-[44px] w-full rounded-full border border-white bg-white/85 px-4 py-2 flex items-center justify-between gap-2 text-xs font-extrabold text-[#07142C] shadow-sm hover:border-[#0284C7] hover:text-[#0284C7] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
+          >
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <CalendarDays
+                className="h-4 w-4 text-[#0284C7] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="truncate">
+                {scheduleOpen
+                  ? isAr
+                    ? 'إخفاء جدول الأسبوع (7 أيام)'
+                    : 'Masquer le programme (7 j)'
+                  : isAr
+                  ? 'عرض توزيع الأسبوع (7 أيام)'
+                  : 'Voir le programme de la semaine (7 j)'}
+              </span>
+            </span>
+            {scheduleOpen ? (
+              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+          </button>
 
-        {scheduleOpen ? (
-          <div className="border-t border-white/70 bg-white/60 p-3.5 sm:p-4 space-y-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {result.workout.schedule.map((day, idx) => (
-                <div
-                  key={idx}
-                  className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] sm:text-xs border ${
-                    day.isRest
-                      ? 'bg-white/75 border-white text-[#475569]'
-                      : 'bg-[#E0F2FE]/80 border-[#7DD3FC]/60 text-[#07142C]'
-                  }`}
-                >
-                  <span
-                    className={`font-extrabold shrink-0 ${
-                      day.isRest ? 'text-[#475569]' : 'text-[#0284C7]'
-                    }`}
-                  >
-                    {day.dayLabel[lang]}
-                  </span>
-                  <span className="font-bold text-end min-w-0">
-                    <BidiAutoText text={day.focus[lang]} />
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10.5px] sm:text-[11px] text-[#334155] leading-relaxed pt-0.5">
-              {result.workout.weeklyNote[lang]}
-            </p>
-          </div>
-        ) : null}
-      </section>
-
-      {/* 3. RECOMMENDATION CARD (Economic Basket OR Matched CORE Supplement + Creatine Add-On) */}
-      {economicBasket ? (
-        <section className={glassCardShell}>
-          <div className="grid grid-cols-12 items-stretch">
-            <div className="col-span-8 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 min-w-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-[#0284C7] shadow-sm">
-                  <ShoppingBasket className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-[13.5px] sm:text-base font-extrabold text-[#07142C] leading-snug">
-                    {economicBasket.title[lang]}
-                  </h2>
-                  <p className="text-[10px] sm:text-[11px] font-bold text-[#0369A1] leading-snug mt-0.5">
-                    {economicBasket.subtitle[lang]}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-1.5 sm:space-y-2">
-                {economicBasket.groups.map((grp, idx) => (
+          {scheduleOpen ? (
+            <div className="pt-2 space-y-2 border-t border-[#07142C]/10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {result.workout.schedule.map((day, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl bg-white/75 border border-white/85 p-2.5 sm:p-3 text-[11px] sm:text-xs leading-snug sm:leading-relaxed"
+                    className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs border ${
+                      day.isRest
+                        ? 'bg-white/60 border-white/85 text-[#475569]'
+                        : 'bg-[#E0F2FE]/80 border-[#7DD3FC]/70 text-[#07142C]'
+                    }`}
                   >
-                    <p className="font-extrabold text-[#07142C]">{grp.label[lang]}</p>
-                    <p className="text-[#1E293B] font-medium mt-0.5">{grp.items[lang]}</p>
+                    <span
+                      className={`font-extrabold shrink-0 ${
+                        day.isRest ? 'text-[#475569]' : 'text-[#0284C7]'
+                      }`}
+                    >
+                      {day.dayLabel[lang]}
+                    </span>
+                    <span className="font-bold text-end min-w-0">
+                      <BidiAutoText text={day.focus[lang]} />
+                    </span>
                   </div>
                 ))}
               </div>
+              <p className="text-[11px] font-medium text-[#2B4263] leading-relaxed pt-0.5">
+                {result.workout.weeklyNote[lang]}
+              </p>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      {/* ===================================================================
+          03 / RECOMMENDATION — ECONOMIC PANTRY OR FLAGSHIP STUDIO SUPPLEMENTS
+          =================================================================== */}
+      {economicBasket ? (
+        <section className={`${showcaseFrameClass} coach-reveal coach-delay-4`}>
+          <div className="relative h-[248px] sm:h-[296px] w-full bg-[#071225] overflow-hidden">
+            <img
+              src="/images/coach-economic-basket.webp"
+              alt={economicBasket.title[lang]}
+              width={1080}
+              height={860}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#060F22]/65 to-transparent"
+            />
+            <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
+              <span className={floatingChipClass}>
+                {isAr ? '03 / السلة الاقتصادية' : '03 / PANIER ÉCONOMIQUE'}
+              </span>
+            </div>
+          </div>
+
+          <div className="coach-ice-sheet relative z-10 -mt-6 rounded-t-[24px] border-t-[1.5px] border-b border-white/90 sm:border-b-0 px-4 sm:px-5 pt-4 pb-5 text-[#07142C] space-y-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-[17px] sm:text-xl font-extrabold text-[#07142C] leading-snug">
+                  {economicBasket.title[lang]}
+                </h2>
+                <p className="text-[11px] sm:text-xs font-semibold text-[#0369A1] mt-0.5">
+                  {economicBasket.subtitle[lang]}
+                </p>
+              </div>
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/85 border border-white text-[#0284C7] shadow-sm">
+                <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
+              </span>
             </div>
 
-            <div className="col-span-4 relative min-h-[168px] overflow-hidden">
-              <img
-                src="/images/coach-economic-basket.webp"
-                alt={economicBasket.title[lang]}
-                width={960}
-                height={720}
-                loading="lazy"
-                decoding="async"
-                className={`h-full w-full object-cover object-left ${photoDirectionClass}`}
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 start-0 w-10 sm:w-20"
-                style={{ background: sideFadeGradient }}
-              />
+            <div className="space-y-2">
+              {economicBasket.groups.map((grp, idx) => (
+                <div
+                  key={idx}
+                  className="coach-ice-cell rounded-2xl p-3 sm:p-3.5 text-xs leading-relaxed"
+                >
+                  <p className="font-extrabold text-[#0284C7]">{grp.label[lang]}</p>
+                  <p className="text-[#0F2342] font-semibold mt-0.5">{grp.items[lang]}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
       ) : productRec && primaryProduct ? (
-        <section className={`${glassCardShell} p-4 sm:p-5 space-y-3.5`}>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-[#0284C7] shadow-sm">
-              <Package className="h-4 w-4" aria-hidden="true" />
+        <section className="coach-ice-sheet coach-reveal coach-delay-4 relative overflow-hidden w-full rounded-t-[24px] rounded-b-none border-t-[1.5px] border-b border-x-0 sm:rounded-[26px] sm:border border-white/90 text-[#07142C] px-4 sm:px-6 pt-5 pb-6">
+          {/* Header */}
+          <div className="space-y-1 pb-4 border-b border-[#07142C]/10">
+            <span className="block text-[10.5px] font-extrabold tracking-wide text-[#0284C7]">
+              {isAr ? '03 / التوصية الذكية' : '03 / RECOMMANDATION'}
             </span>
-            <div>
-              <h2 className="text-[13.5px] sm:text-base font-extrabold text-[#07142C] leading-snug">
-                {isAr ? 'مكملك المقترح من CORE' : 'Votre complément recommandé CORE'}
-              </h2>
-              <p className="text-[10.5px] sm:text-[11px] font-bold text-[#334155]">
-                {isAr ? 'مختار تلقائياً حسب هدفك ومقاييسك' : 'Sélectionné selon votre objectif'}
-              </p>
-            </div>
+            <h2 className="text-[18px] sm:text-xl font-extrabold text-[#07142C] leading-snug">
+              {isAr
+                ? 'مكملك الغذائي المقترح من CORE'
+                : 'Votre complément alimentaire recommandé CORE'}
+            </h2>
+            <p className="text-[11px] sm:text-xs font-semibold text-[#334E6F]">
+              {isAr ? 'مختار تلقائياً حسب هدفك ومقاييسك' : 'Sélectionné selon votre objectif'}
+            </p>
           </div>
 
-          {/* Primary Protein Card */}
-          <div className="grid grid-cols-12 items-center gap-3 rounded-2xl bg-white/80 border border-white p-3 sm:p-4 shadow-sm">
-            <div className="col-span-8 space-y-1.5 sm:space-y-2 min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-[#0369A1]">
+          {/* PANEL A: Primary Protein — Transparent Cutout Floating Directly on Ice Glass */}
+          <div className="grid grid-cols-12 items-center gap-3 sm:gap-5 py-5">
+            <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/85 border border-[#0284C7]/25 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-[#0369A1]">
                 <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>{isAr ? 'الأنسب لهدفك' : 'Adapté à votre objectif'}</span>
               </span>
-              <h3 className="text-[13px] sm:text-base font-extrabold text-[#07142C] leading-snug">
+
+              <h3 className="text-sm sm:text-base font-extrabold text-[#07142C] leading-snug">
                 <BidiAutoText text={primaryProduct.name[lang]} />
               </h3>
-              <p className="text-[11px] sm:text-xs text-[#334155] leading-relaxed">
+
+              <p className="text-[11.5px] sm:text-xs font-medium text-[#263E60] leading-relaxed">
                 <BidiAutoText text={productRec.reason[lang]} />
               </p>
-              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
-                <BidiNum className="font-display text-base sm:text-xl font-extrabold text-[#07142C]">
-                  {formatPriceMru(primaryProduct.priceMru, lang)}
-                </BidiNum>
+
+              <BidiNum className="block font-display text-xl sm:text-2xl font-extrabold text-[#07142C] pt-0.5">
+                {formatPriceMru(primaryProduct.priceMru, lang)}
+              </BidiNum>
+
+              <div className="pt-1">
                 <a
                   href={buildWhatsAppOrderUrl(primaryProduct, lang)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[38px] sm:min-h-[40px] inline-flex items-center gap-1.5 rounded-full bg-gradient-to-l from-[#071A36] via-[#0B264C] to-[#0275B8] px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(7,26,54,0.28)] hover:brightness-110 transition-all touch-manipulation"
+                  className={unifiedOrderBtnClass}
                 >
-                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC]" />
-                  <span>{t.catalog.orderBtn}</span>
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
+                  <span>{unifiedOrderLabel}</span>
                 </a>
               </div>
             </div>
 
-            <div className="col-span-4 flex items-center justify-center">
+            <div className="col-span-5 sm:col-span-4 coach-product-stage py-2">
               <SafeImage
                 src={primaryProduct.image}
                 alt={primaryProduct.name[lang]}
@@ -501,70 +520,87 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                 loading="lazy"
                 decoding="async"
                 fallbackLabel={primaryProduct.name[lang]}
-                containerClassName="w-full max-w-[136px] aspect-[1400/1180] flex items-center justify-center"
-                className="h-full w-full object-contain"
+                containerClassName="relative z-10 w-full max-w-[144px] sm:max-w-[162px] aspect-[1400/1180] flex items-center justify-center"
+                className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(7,20,44,0.18)]"
               />
             </div>
           </div>
 
-          {/* Dedicated Optional Creatine Add-On Card */}
+          {/* PANEL B: Dedicated Optional Creatine Add-On (EXACT SAME LAYOUT & EXACT SAME "اطلب عبر الواتساب" BUTTON) */}
           {creatineAddon && creatineProduct ? (
-            <div className="grid grid-cols-12 items-center gap-3 rounded-2xl bg-gradient-to-br from-[#E0F2FE]/80 via-white/90 to-white/95 border border-[#38BDF8]/55 p-3 sm:p-4 shadow-sm">
-              <div className="col-span-8 space-y-1.5 sm:space-y-2 min-w-0">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#071A36] px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-[#7DD3FC]">
-                  <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{creatineAddon.badge[lang]}</span>
-                </span>
-                <h3 className="text-[13px] sm:text-[15px] font-extrabold text-[#07142C] leading-snug">
-                  {creatineAddon.title[lang]}
-                </h3>
-                <p className="text-[11px] sm:text-xs text-[#1E293B] leading-relaxed">
-                  <BidiAutoText text={creatineAddon.benefit[lang]} />
-                </p>
-                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
-                  <BidiNum className="font-display text-base sm:text-lg font-extrabold text-[#07142C]">
+            <>
+              <div
+                aria-hidden="true"
+                className="h-px w-full bg-gradient-to-r from-transparent via-[#07142C]/15 to-transparent"
+              />
+              <div className="grid grid-cols-12 items-center gap-3 sm:gap-5 pt-5">
+                <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#071A36] border border-[#38BDF8]/40 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-[#7DD3FC]">
+                    <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{creatineAddon.badge[lang]}</span>
+                  </span>
+
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#07142C] leading-snug">
+                    {creatineAddon.title[lang]}
+                  </h3>
+
+                  <p className="text-[11.5px] sm:text-xs font-medium text-[#263E60] leading-relaxed">
+                    <BidiAutoText text={creatineAddon.benefit[lang]} />
+                  </p>
+
+                  <BidiNum className="block font-display text-xl sm:text-2xl font-extrabold text-[#07142C] pt-0.5">
                     {formatPriceMru(creatineProduct.priceMru, lang)}
                   </BidiNum>
-                  <a
-                    href={buildWhatsAppOrderUrl(creatineProduct, lang)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-full border border-[#0284C7] bg-white px-3.5 py-1 text-[11px] sm:text-xs font-extrabold text-[#0284C7] hover:bg-[#0284C7] hover:text-white transition-colors touch-manipulation"
-                  >
-                    <WhatsAppIcon className="h-3.5 w-3.5" />
-                    <span>{isAr ? 'أضف الكرياتين عبر واتساب' : 'Commander la Créatine'}</span>
-                  </a>
+
+                  <div className="pt-1">
+                    <a
+                      href={buildWhatsAppOrderUrl(creatineProduct, lang)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={unifiedOrderBtnClass}
+                    >
+                      <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
+                      <span>{unifiedOrderLabel}</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="col-span-5 sm:col-span-4 coach-product-stage py-2">
+                  <SafeImage
+                    src={creatineProduct.image}
+                    alt={creatineProduct.name[lang]}
+                    width={creatineProduct.assetConstraints.naturalWidth}
+                    height={creatineProduct.assetConstraints.naturalHeight}
+                    loading="lazy"
+                    decoding="async"
+                    fallbackLabel={creatineProduct.name[lang]}
+                    containerClassName="relative z-10 w-full max-w-[134px] sm:max-w-[148px] aspect-[1200/1400] flex items-center justify-center"
+                    className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(7,20,44,0.18)]"
+                  />
                 </div>
               </div>
-
-              <div className="col-span-4 flex items-center justify-center">
-                <SafeImage
-                  src={creatineProduct.image}
-                  alt={creatineProduct.name[lang]}
-                  width={creatineProduct.assetConstraints.naturalWidth}
-                  height={creatineProduct.assetConstraints.naturalHeight}
-                  loading="lazy"
-                  decoding="async"
-                  fallbackLabel={creatineProduct.name[lang]}
-                  containerClassName="w-full max-w-[126px] aspect-[1400/1180] flex items-center justify-center"
-                  className="h-full w-full object-contain"
-                />
-              </div>
-            </div>
+            </>
           ) : secondaryProduct && productRec.secondaryNote ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/80 border border-[#7DD3FC]/55 px-3 py-2 sm:px-3.5 sm:py-2.5 text-[11px] sm:text-xs">
-              <span className="font-bold text-[#0C4A6E]">
-                <BidiAutoText text={productRec.secondaryNote[lang]} />
-              </span>
-              <a
-                href={buildWhatsAppOrderUrl(secondaryProduct, lang)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[34px] inline-flex items-center font-extrabold text-[#0284C7] hover:underline shrink-0"
-              >
-                {t.catalog.orderBtn}
-              </a>
-            </div>
+            <>
+              <div
+                aria-hidden="true"
+                className="h-px w-full bg-gradient-to-r from-transparent via-[#07142C]/15 to-transparent"
+              />
+              <div className="pt-4 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-bold text-[#0F2342] min-w-0 flex-1">
+                  <BidiAutoText text={productRec.secondaryNote[lang]} />
+                </span>
+                <a
+                  href={buildWhatsAppOrderUrl(secondaryProduct, lang)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={unifiedOrderBtnClass}
+                >
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
+                  <span>{unifiedOrderLabel}</span>
+                </a>
+              </div>
+            </>
           ) : null}
         </section>
       ) : null}

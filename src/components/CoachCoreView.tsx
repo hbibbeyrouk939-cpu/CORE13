@@ -277,10 +277,10 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
       <main
         id="main-content"
         tabIndex={-1}
-        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-2.5 sm:px-6 pt-4 pb-16 focus:outline-none"
+        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-0 sm:px-6 pt-4 pb-16 focus:outline-none"
       >
         {/* Top Action Strip */}
-        <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-0">
           <button
             type="button"
             onClick={step === 'result' ? goToInputStep : onBackToStore}
@@ -305,7 +305,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
         </div>
 
         {/* Clean Title + Numbered Progress Stepper */}
-        <div className="mt-4 text-center space-y-2.5 px-1">
+        <div className="mt-4 text-center space-y-2.5 px-4 sm:px-0">
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white [text-wrap:balance] drop-shadow-[0_2px_16px_rgba(6,13,31,0.9)]">
             {step === 'input' ? t.nav.coach : liveResult.planTitle[lang]}
           </h1>
@@ -387,9 +387,9 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               onSubmit={goToResultStep}
             />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {/* Frosted Glacial Advice Summary Card */}
-              <section className="w-full rounded-[22px] border border-white/80 bg-[#EEF5FF]/[0.86] backdrop-blur-xl text-[#07142C] p-4 sm:p-5 shadow-[0_14px_36px_rgba(6,18,43,0.28)] space-y-2">
+              <section className="coach-ice-sheet coach-reveal w-full rounded-t-[24px] rounded-b-none border-t-[1.5px] border-b border-x-0 sm:rounded-[26px] sm:border border-white/90 text-[#07142C] p-4 sm:p-5 space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/90 text-[#0284C7] shadow-sm">
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -414,7 +414,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               <CoachResultCards lang={lang} result={liveResult} />
 
               {/* Primary Bilingual PDF Download CTA + In-App Fallback */}
-              <div className="pt-2 space-y-3">
+              <div className="pt-2 px-4 sm:px-0 space-y-3">
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
