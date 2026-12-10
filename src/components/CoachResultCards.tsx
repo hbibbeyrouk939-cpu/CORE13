@@ -29,11 +29,12 @@ interface CoachResultCardsProps {
   result: CoachResult;
 }
 
-function resolveMealImage(result: CoachResult): {
+function resolveMealVisual(result: CoachResult): {
   src: string;
   alt: Record<Lang, string>;
   width: number;
   height: number;
+  objectPos: string;
 } {
   if (result.input.planMode === 'economic') {
     return {
@@ -43,7 +44,8 @@ function resolveMealImage(result: CoachResult): {
         fr: 'Repas économique local au poisson grillé, riz, lentilles, œufs et dattes',
       },
       width: 1080,
-      height: 1210,
+      height: 1253,
+      objectPos: 'object-[50%_52%]',
     };
   }
 
@@ -58,7 +60,8 @@ function resolveMealImage(result: CoachResult): {
         fr: 'Repas de sèche maîtrisé : poulet, poisson grillé, riz, lentilles et œufs',
       },
       width: 1080,
-      height: 1051,
+      height: 1080,
+      objectPos: 'object-[50%_48%]',
     };
   }
 
@@ -69,13 +72,16 @@ function resolveMealImage(result: CoachResult): {
       fr: 'Repas prise de masse : poulet grillé, riz, œufs et avoine aux bananes et dattes',
     },
     width: 1080,
-    height: 965,
+    height: 1008,
+    objectPos: 'object-[50%_54%]',
   };
 }
 
-function resolveWorkoutImage(result: CoachResult): {
+function resolveWorkoutVisual(result: CoachResult): {
   src: string;
   alt: Record<Lang, string>;
+  themeClass: string;
+  objectPos: string;
   gradeClass: string;
   width: number;
   height: number;
@@ -88,9 +94,11 @@ function resolveWorkoutImage(result: CoachResult): {
           ar: 'تمرين مقاومة أنثوي محتشم لتناسق القوام وزيادة الوزن الصحية',
           fr: 'Séance féminine modeste de renforcement pour une prise de poids saine',
         },
+        themeClass: 'coach-theme-female',
+        objectPos: 'object-[50%_20%]',
         gradeClass: 'coach-athlete-grade-female',
         width: 960,
-        height: 1101,
+        height: 1139,
       };
     }
     return {
@@ -99,39 +107,57 @@ function resolveWorkoutImage(result: CoachResult): {
         ar: 'تمرين شدّ وكارديو أنثوي محتشم للتنشيف الصحي وحرق الدهون',
         fr: 'Séance féminine modeste de tonification et cardio doux',
       },
+      themeClass: 'coach-theme-female',
+      objectPos: 'object-[50%_16%]',
       gradeClass: 'coach-athlete-grade-female',
       width: 960,
-      height: 1165,
+      height: 1203,
     };
   }
 
-  const useFatLossVisual =
-    result.input.goal === 'cut' ||
-    result.bmiCategory === 'overweight' ||
-    result.bmiCategory === 'elevated';
+  // Strictly 3 unique images for the 3 male goals (zero overlap across plans)
+  if (result.input.goal === 'bulk') {
+    return {
+      src: '/images/coach-workout-male-bulk.webp',
+      alt: {
+        ar: 'بنية عضلية بارزة للظهر والكتفين ترمز لخطة التضخيم والقوة',
+        fr: 'Physique athlétique sculpté symbolisant prise de masse et force',
+      },
+      themeClass: 'coach-theme-bulk',
+      objectPos: 'object-[50%_18%]',
+      gradeClass: 'coach-athlete-grade-dark',
+      width: 1080,
+      height: 1250,
+    };
+  }
 
-  if (useFatLossVisual) {
+  if (result.input.goal === 'cut') {
     return {
       src: '/images/coach-workout-male-cut.webp',
       alt: {
-        ar: 'نحت عضلي كلاسيكي يرمز للتنشيف والدقة العضلية',
-        fr: 'Sculpture athlétique symbolisant sèche et définition musculaire',
+        ar: 'تمثال رخامي منحوت يرمز لخطة التنشيف والدقة العضلية',
+        fr: 'Statue en marbre sculptée symbolisant sèche et définition musculaire',
       },
+      themeClass: 'coach-theme-cut',
+      objectPos: 'object-[50%_14%]',
       gradeClass: 'coach-athlete-grade-dark',
       width: 1080,
-      height: 1426,
+      height: 1471,
     };
   }
 
+  // lean_muscle
   return {
-    src: '/images/coach-workout-male-build.webp',
+    src: '/images/coach-workout-male-lean.webp',
     alt: {
-      ar: 'بنية عضلية بارزة للظهر والكتفين ترمز للقوة والبناء العضلي',
-      fr: 'Physique athlétique sculpté symbolisant force et prise de muscle',
+      ar: 'تمثال حجري داكن يرمز لخطة البناء العضلي الصافي والتناسق',
+      fr: 'Sculpture sombre symbolisant muscle sec et équilibre athlétique',
     },
+    themeClass: 'coach-theme-lean',
+    objectPos: 'object-[50%_12%]',
     gradeClass: 'coach-athlete-grade-dark',
     width: 1080,
-    height: 1152,
+    height: 1506,
   };
 }
 
@@ -143,8 +169,8 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
   const isFemale = result.input.gender === 'female';
   const isGym = result.input.location === 'gym';
 
-  const mealVisual = resolveMealImage(result);
-  const workoutVisual = resolveWorkoutImage(result);
+  const mealVisual = resolveMealVisual(result);
+  const workoutVisual = resolveWorkoutVisual(result);
 
   const economicBasket = getEconomicBasket(result.recommendation);
   const productRec = getProductRecommendation(result.recommendation);
@@ -184,44 +210,38 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
   const unifiedOrderBtnClass =
     'min-h-[42px] inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#061A3A] via-[#0B2A54] to-[#0284C7] border border-[#7DD3FC]/45 px-5 py-2 text-xs sm:text-[13px] font-extrabold text-white shadow-[0_8px_22px_rgba(6,26,58,0.28)] hover:brightness-110 active:scale-[0.98] transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]';
 
-  // Calm obsidian stage shared identically across Meals (01), Workout (02), and Economic Basket (03)
-  const darkStageShell =
-    'relative overflow-hidden w-full rounded-none sm:rounded-[26px] border-y border-x-0 sm:border border-white/15 bg-[#060B16] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)]';
-
   const floatingChipClass =
-    'inline-flex items-center gap-1.5 rounded-full bg-[#060B16]/75 backdrop-blur-md border border-white/20 px-3 py-1.5 text-[10.5px] font-extrabold text-white/95 shadow-sm';
+    'inline-flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[10.5px] font-bold text-white/95 shadow-sm';
 
   const accentLineStyle: React.CSSProperties = {
     background: isAr
-      ? 'linear-gradient(270deg, rgba(125, 211, 252, 0.55) 0%, transparent 100%)'
-      : 'linear-gradient(90deg, rgba(125, 211, 252, 0.55) 0%, transparent 100%)',
-  };
-
-  // Very calm bottom-only obsidian dissolve (minimal blue light, keeps 100% of subject natural & crisp)
-  const calmDissolveOverlayStyle: React.CSSProperties = {
-    background:
-      'linear-gradient(180deg, rgba(6,11,22,0.26) 0%, rgba(6,11,22,0) 14%, rgba(6,11,22,0) 64%, rgba(6,11,22,0.58) 84%, #060B16 100%)',
+      ? 'linear-gradient(270deg, var(--stage-accent) 0%, transparent 100%)'
+      : 'linear-gradient(90deg, var(--stage-accent) 0%, transparent 100%)',
   };
 
   return (
     <div className="space-y-5">
       {/* ===================================================================
-          01 / NUTRITION — SAME SEAMLESS DARK-STAGE STYLE AS WORKOUT CARD
+          01 / NUTRITION — FULL-BLEED PHOTO + WARM COLOR-MATCHED EDITORIAL PANEL
           =================================================================== */}
-      <section className={`${darkStageShell} coach-reveal coach-delay-2`}>
+      <section className="coach-stage-card coach-theme-meal w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] coach-reveal coach-delay-2">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-[1]"
         />
 
         {/* Top floating status chips */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
+        <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
           <span className={floatingChipClass}>
             {isAr ? '01 / التغذية اليومية' : '01 / NUTRITION'}
           </span>
           {isEconomic ? (
             <span className={floatingChipClass}>
-              <Leaf className="h-3 w-3 text-sky-200 shrink-0" aria-hidden="true" />
+              <Leaf
+                className="h-3 w-3 shrink-0"
+                style={{ color: 'var(--stage-accent)' }}
+                aria-hidden="true"
+              />
               <span>{isAr ? 'توفير 100% · بدون مكملات' : '100 % Éco · 0 supplément'}</span>
             </span>
           ) : (
@@ -231,8 +251,8 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
           )}
         </div>
 
-        {/* Full-visibility Meal Visual Zone (object-contain guarantees 100% of dish is visible!) */}
-        <div className="relative mt-2 w-full h-[290px] sm:h-[360px] flex items-center justify-center overflow-hidden">
+        {/* Full-bleed edge-to-edge Meal Photo (no small inset box!) */}
+        <div className="relative w-full aspect-[4/3.6] sm:aspect-[16/10] max-h-[440px] overflow-hidden">
           <img
             src={mealVisual.src}
             alt={mealVisual.alt[lang]}
@@ -240,30 +260,30 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
             height={mealVisual.height}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-contain object-center px-2"
+            className={`h-full w-full object-cover ${mealVisual.objectPos}`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={calmDissolveOverlayStyle}
+            className="coach-stage-fade pointer-events-none absolute inset-0"
           />
-        </div>
 
-        {/* Luminous Section Heading + Nested Frosted Ice-Glass 2x2 Bento Meals Card */}
-        <div className="relative z-10 -mt-9 sm:-mt-11 px-3 sm:px-5 pb-5 space-y-3.5">
-          <div className="px-1.5 space-y-1.5">
-            <div className="flex items-center gap-3">
-              <span className="font-display text-[11px] font-bold tracking-[0.18em] uppercase text-sky-200/80">
+          {/* Heading seamlessly rising over the dissolved bottom of the photo */}
+          <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 sm:px-6 space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="font-display text-[11px] font-bold tracking-[0.18em] uppercase"
+                style={{ color: 'var(--stage-accent)' }}
+              >
                 {isAr ? 'نظامك الغذائي' : 'NUTRITION'}
               </span>
               <span
                 aria-hidden="true"
-                className="h-[1.5px] w-14"
+                className="h-[1.5px] w-14 rounded-full"
                 style={accentLineStyle}
               />
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-[0_2px_12px_rgba(6,11,22,0.95)]">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
               {isEconomic
                 ? isAr
                   ? 'التغذية اليومية الاقتصادية'
@@ -273,24 +293,31 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                 : 'Nutrition quotidienne'}
             </h2>
           </div>
+        </div>
 
-          <div className="coach-ice-sheet rounded-[22px] border border-white/85 p-3 sm:p-4 text-[#07142C]">
+        {/* Color-Matched Dark-Glass 2x2 Bento Meals Panel */}
+        <div className="relative z-10 px-3 pb-5 pt-1 sm:px-5 sm:pb-6">
+          <div className="coach-stage-panel rounded-[22px] p-3 sm:p-4">
             <ul className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {result.meals.map((meal, idx) => (
                 <li
                   key={idx}
-                  className="coach-ice-cell rounded-2xl p-3 sm:p-3.5 flex flex-col justify-start space-y-1.5"
+                  className="coach-stage-cell rounded-2xl p-3 sm:p-3.5 flex flex-col justify-start space-y-1.5"
                 >
                   <div className="flex items-center gap-1.5">
                     <span
                       aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0284C7]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: 'var(--stage-accent)' }}
                     />
-                    <span className="text-[11.5px] sm:text-xs font-extrabold text-[#0284C7] leading-tight">
+                    <span
+                      className="text-[11.5px] sm:text-xs font-extrabold leading-tight"
+                      style={{ color: 'var(--stage-accent)' }}
+                    >
                       {meal.slot[lang]}
                     </span>
                   </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] font-semibold text-[#0F2342] leading-relaxed">
+                  <p className="text-[11.5px] sm:text-[12.5px] font-medium text-slate-100/90 leading-relaxed">
                     <BidiAutoText text={meal.description[lang]} />
                   </p>
                 </li>
@@ -301,24 +328,26 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
       </section>
 
       {/* ===================================================================
-          02 / WORKOUT — FULL-BODY VISIBLE ATHLETE + CALM LOW-BLUE DISSOLVE
+          02 / WORKOUT — FULL-BLEED UNIQUE ATHLETE + COLOR-MATCHED EDITORIAL PANEL
           =================================================================== */}
-      <section className={`${darkStageShell} coach-reveal coach-delay-3`}>
+      <section
+        className={`coach-stage-card ${workoutVisual.themeClass} w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] coach-reveal coach-delay-3`}
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-[1]"
         />
 
         {/* Top floating status chips */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
+        <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
           <span className={floatingChipClass}>
             {isAr ? '02 / برنامج التمرين' : '02 / ENTRAÎNEMENT'}
           </span>
           <span className={floatingChipClass}>{workoutDaysSubtitle}</span>
         </div>
 
-        {/* Full-Body Athlete Showcase Zone (object-contain ensures 100% of body/arms/head is NEVER clipped!) */}
-        <div className="relative mt-1 w-full h-[380px] sm:h-[460px] flex items-center justify-center overflow-hidden">
+        {/* Full-bleed edge-to-edge Athlete Photo (shows almost the entire physique cleanly!) */}
+        <div className="relative w-full aspect-[4/4.6] sm:aspect-[16/10] max-h-[540px] overflow-hidden">
           <img
             src={workoutVisual.src}
             alt={workoutVisual.alt[lang]}
@@ -326,32 +355,30 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
             height={workoutVisual.height}
             loading="lazy"
             decoding="async"
-            className={`h-full w-full object-contain object-top px-1 ${workoutVisual.gradeClass}`}
+            className={`h-full w-full object-cover ${workoutVisual.objectPos} ${workoutVisual.gradeClass}`}
           />
-
-          {/* Whisper-soft neutral obsidian dissolve — drastically lowered blue glare */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={calmDissolveOverlayStyle}
+            className="coach-stage-fade pointer-events-none absolute inset-0"
           />
-        </div>
 
-        {/* Content rises gently at the base of the fully visible physique */}
-        <div className="relative z-10 -mt-12 sm:-mt-14 px-3 sm:px-5 pb-5 space-y-3.5">
-          <div className="px-1.5 space-y-1.5">
-            <div className="flex items-center gap-3">
-              <span className="font-display text-[11px] font-bold tracking-[0.18em] uppercase text-sky-200/80">
+          {/* Heading over seamless bottom dissolve */}
+          <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 sm:px-6 space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="font-display text-[11px] font-bold tracking-[0.18em] uppercase"
+                style={{ color: 'var(--stage-accent)' }}
+              >
                 {isAr ? 'خطة الأداء' : 'PERFORMANCE'}
               </span>
               <span
                 aria-hidden="true"
-                className="h-[1.5px] w-14"
+                className="h-[1.5px] w-14 rounded-full"
                 style={accentLineStyle}
               />
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-[0_2px_12px_rgba(6,11,22,0.95)]">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
               {isFemale
                 ? isAr
                   ? 'برنامجك التدريبي الأنثوي'
@@ -361,15 +388,19 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                 : 'Volume d’entraînement & charges'}
             </h2>
           </div>
+        </div>
 
-          <div className="coach-ice-sheet rounded-[22px] border border-white/85 p-3.5 sm:p-4 text-[#07142C] space-y-2.5">
-            <div className="coach-ice-cell rounded-2xl border-s-[3.5px] border-s-[#0284C7] p-3 sm:p-3.5 flex items-start gap-2.5">
+        {/* Color-Matched Dark-Glass Workout Panel */}
+        <div className="relative z-10 px-3 pb-5 pt-1 sm:px-5 sm:pb-6">
+          <div className="coach-stage-panel rounded-[22px] p-3.5 sm:p-4 space-y-2.5">
+            <div className="coach-stage-cell rounded-2xl p-3.5 flex items-start gap-2.5">
               <Dumbbell
-                className="h-4 w-4 shrink-0 mt-0.5 text-[#0284C7]"
+                className="h-4 w-4 shrink-0 mt-0.5"
+                style={{ color: 'var(--stage-accent)' }}
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-0.5">
-                <p className="text-xs font-extrabold text-[#07142C]">
+                <p className="text-xs sm:text-[13px] font-extrabold text-white">
                   {isFemale
                     ? isAr
                       ? 'الشدّ والمقاومة'
@@ -378,36 +409,43 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                     ? 'المقاومة والأوزان'
                     : 'Résistance & charges'}
                 </p>
-                <p className="text-[11.5px] sm:text-[12.5px] font-medium text-[#1E3557] leading-relaxed">
+                <p className="text-[11.5px] sm:text-[12.5px] font-medium text-slate-200/90 leading-relaxed">
                   <BidiAutoText text={result.workout.resistanceSummary[lang]} />
                 </p>
               </div>
             </div>
 
-            <div className="coach-ice-cell rounded-2xl border-s-[3.5px] border-s-[#0284C7] p-3 sm:p-3.5 flex items-start gap-2.5">
+            <div className="coach-stage-cell rounded-2xl p-3.5 flex items-start gap-2.5">
               <HeartPulse
-                className="h-4 w-4 shrink-0 mt-0.5 text-[#0284C7]"
+                className="h-4 w-4 shrink-0 mt-0.5"
+                style={{ color: 'var(--stage-accent)' }}
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-0.5">
-                <p className="text-xs font-extrabold text-[#07142C]">
+                <p className="text-xs sm:text-[13px] font-extrabold text-white">
                   {isAr ? 'الكارديو' : 'Cardio'}
                 </p>
-                <p className="text-[11.5px] sm:text-[12.5px] font-medium text-[#1E3557] leading-relaxed">
+                <p className="text-[11.5px] sm:text-[12.5px] font-medium text-slate-200/90 leading-relaxed">
                   <BidiAutoText text={result.workout.cardioSummary[lang]} />
                 </p>
               </div>
             </div>
 
+            {/* Color-matched 7-Day Schedule Pill Toggle */}
             <button
               type="button"
               aria-expanded={scheduleOpen}
               onClick={() => setScheduleOpen((prev) => !prev)}
-              className="min-h-[44px] w-full rounded-full border border-white bg-white/85 px-4 py-2 flex items-center justify-between gap-2 text-xs font-extrabold text-[#07142C] shadow-sm hover:border-[#0284C7] hover:text-[#0284C7] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
+              className="min-h-[44px] w-full rounded-full px-4 py-2 flex items-center justify-between gap-2 text-xs font-extrabold text-white transition-all hover:brightness-110 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              style={{
+                background: 'var(--stage-accent-soft)',
+                border: '1px solid var(--stage-border)',
+              }}
             >
               <span className="inline-flex items-center gap-2 min-w-0">
                 <CalendarDays
-                  className="h-4 w-4 text-[#0284C7] shrink-0"
+                  className="h-4 w-4 shrink-0"
+                  style={{ color: 'var(--stage-accent)' }}
                   aria-hidden="true"
                 />
                 <span className="truncate">
@@ -421,28 +459,46 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                 </span>
               </span>
               {scheduleOpen ? (
-                <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ChevronUp
+                  className="h-4 w-4 shrink-0"
+                  style={{ color: 'var(--stage-accent)' }}
+                  aria-hidden="true"
+                />
               ) : (
-                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ChevronDown
+                  className="h-4 w-4 shrink-0"
+                  style={{ color: 'var(--stage-accent)' }}
+                  aria-hidden="true"
+                />
               )}
             </button>
 
             {scheduleOpen ? (
-              <div className="pt-2 space-y-2 border-t border-[#07142C]/10">
+              <div className="pt-2.5 space-y-2 border-t border-white/10">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {result.workout.schedule.map((day, idx) => (
                     <div
                       key={idx}
-                      className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs border ${
+                      className="rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs border"
+                      style={
                         day.isRest
-                          ? 'bg-white/60 border-white/85 text-[#475569]'
-                          : 'bg-[#E0F2FE]/80 border-[#7DD3FC]/70 text-[#07142C]'
-                      }`}
+                          ? {
+                              background: 'rgba(255, 255, 255, 0.03)',
+                              borderColor: 'rgba(255, 255, 255, 0.08)',
+                              color: 'rgba(203, 213, 225, 0.72)',
+                            }
+                          : {
+                              background: 'var(--stage-accent-soft)',
+                              borderColor: 'var(--stage-border)',
+                              color: '#FFFFFF',
+                            }
+                      }
                     >
                       <span
-                        className={`font-extrabold shrink-0 ${
-                          day.isRest ? 'text-[#475569]' : 'text-[#0284C7]'
-                        }`}
+                        className="font-extrabold shrink-0"
+                        style={
+                          day.isRest ? undefined : { color: 'var(--stage-accent)' }
+                        }
                       >
                         {day.dayLabel[lang]}
                       </span>
@@ -452,7 +508,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] font-medium text-[#2B4263] leading-relaxed pt-0.5">
+                <p className="text-[11px] font-medium text-slate-300/85 leading-relaxed pt-0.5">
                   {result.workout.weeklyNote[lang]}
                 </p>
               </div>
@@ -462,16 +518,16 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
       </section>
 
       {/* ===================================================================
-          03 / RECOMMENDATION — ECONOMIC PANTRY (SAME DARK STAGE) OR SUPPLEMENTS
+          03 / RECOMMENDATION — ECONOMIC PANTRY (COLOR-MATCHED STAGE) OR SUPPLEMENTS
           =================================================================== */}
       {economicBasket ? (
-        <section className={`${darkStageShell} coach-reveal coach-delay-4`}>
+        <section className="coach-stage-card coach-theme-meal w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] coach-reveal coach-delay-4">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-[1]"
           />
 
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
+          <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
             <span className={floatingChipClass}>
               {isAr ? '03 / السلة الاقتصادية' : '03 / PANIER ÉCONOMIQUE'}
             </span>
@@ -480,49 +536,56 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
             </span>
           </div>
 
-          <div className="relative mt-2 w-full h-[290px] sm:h-[350px] flex items-center justify-center overflow-hidden">
+          <div className="relative w-full aspect-[4/3.6] sm:aspect-[16/10] max-h-[440px] overflow-hidden">
             <img
               src="/images/coach-economic-basket.webp"
               alt={economicBasket.title[lang]}
               width={1080}
-              height={1181}
+              height={1209}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-contain object-center px-2"
+              className="h-full w-full object-cover object-center"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={calmDissolveOverlayStyle}
+              className="coach-stage-fade pointer-events-none absolute inset-0"
             />
-          </div>
 
-          <div className="relative z-10 -mt-9 sm:-mt-11 px-3 sm:px-5 pb-5 space-y-3.5">
-            <div className="px-1.5 space-y-1.5">
-              <div className="flex items-center gap-3">
-                <span className="font-display text-[11px] font-bold tracking-[0.18em] uppercase text-sky-200/80">
+            <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 sm:px-6 space-y-1.5">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="font-display text-[11px] font-bold tracking-[0.18em] uppercase"
+                  style={{ color: 'var(--stage-accent)' }}
+                >
                   {isAr ? 'قائمة التسوق' : 'PANIER LOCAL'}
                 </span>
                 <span
                   aria-hidden="true"
-                  className="h-[1.5px] w-14"
+                  className="h-[1.5px] w-14 rounded-full"
                   style={accentLineStyle}
                 />
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-[0_2px_12px_rgba(6,11,22,0.95)]">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                 {economicBasket.title[lang]}
               </h2>
             </div>
+          </div>
 
-            <div className="coach-ice-sheet rounded-[22px] border border-white/85 p-3.5 sm:p-4 text-[#07142C] space-y-2">
+          <div className="relative z-10 px-3 pb-5 pt-1 sm:px-5 sm:pb-6">
+            <div className="coach-stage-panel rounded-[22px] p-3.5 sm:p-4 space-y-2">
               {economicBasket.groups.map((grp, idx) => (
                 <div
                   key={idx}
-                  className="coach-ice-cell rounded-2xl p-3 sm:p-3.5 text-xs leading-relaxed"
+                  className="coach-stage-cell rounded-2xl p-3 sm:p-3.5 text-xs leading-relaxed"
                 >
-                  <p className="font-extrabold text-[#0284C7]">{grp.label[lang]}</p>
-                  <p className="text-[#0F2342] font-semibold mt-0.5">{grp.items[lang]}</p>
+                  <p
+                    className="font-extrabold"
+                    style={{ color: 'var(--stage-accent)' }}
+                  >
+                    {grp.label[lang]}
+                  </p>
+                  <p className="text-slate-100/90 font-medium mt-0.5">{grp.items[lang]}</p>
                 </div>
               ))}
             </div>

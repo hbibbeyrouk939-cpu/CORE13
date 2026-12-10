@@ -1090,3 +1090,97 @@ html[dir='rtl'] .core-menu-panel--open {
 .coach-athlete-grade-female {
   filter: contrast(1.03) brightness(1.01) saturate(0.96);
 }
+
+/* ===== CORE29: Color-Matched Editorial Stage Cards ===== */
+.coach-stage-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--stage-bg, #060b16);
+  border-top: 1px solid var(--stage-border, rgba(255, 255, 255, 0.12));
+  border-bottom: 1px solid var(--stage-border, rgba(255, 255, 255, 0.12));
+}
+
+@media (min-width: 640px) {
+  .coach-stage-card {
+    border: 1px solid var(--stage-border, rgba(255, 255, 255, 0.14));
+  }
+}
+
+/* Meals & Basket: Warm Slate Charcoal + Soft Amber Gold matching food tones */
+.coach-theme-meal {
+  --stage-bg: #0c0f14;
+  --stage-bg-rgb: 12, 15, 20;
+  --stage-accent: #e5b869;
+  --stage-accent-soft: rgba(229, 184, 105, 0.13);
+  --stage-border: rgba(229, 184, 105, 0.24);
+  --stage-panel: rgba(16, 20, 27, 0.78);
+  --stage-cell: rgba(255, 255, 255, 0.045);
+}
+
+/* Male Bulk (Muscular Back): Warm Obsidian Charcoal + Muted Bronze */
+.coach-theme-bulk {
+  --stage-bg: #090b0f;
+  --stage-bg-rgb: 9, 11, 15;
+  --stage-accent: #d4a373;
+  --stage-accent-soft: rgba(212, 163, 115, 0.13);
+  --stage-border: rgba(212, 163, 115, 0.24);
+  --stage-panel: rgba(15, 17, 22, 0.78);
+  --stage-cell: rgba(255, 255, 255, 0.045);
+}
+
+/* Male Lean Muscle (Dark Sculpted Statue): Charcoal Stone + Burnished Silver */
+.coach-theme-lean {
+  --stage-bg: #080b10;
+  --stage-bg-rgb: 8, 11, 16;
+  --stage-accent: #cbd5e1;
+  --stage-accent-soft: rgba(203, 213, 225, 0.12);
+  --stage-border: rgba(203, 213, 225, 0.22);
+  --stage-panel: rgba(14, 18, 25, 0.78);
+  --stage-cell: rgba(255, 255, 255, 0.045);
+}
+
+/* Male Cut (Pale Marble Statue): Deep Obsidian + Crisp Glacial Marble */
+.coach-theme-cut {
+  --stage-bg: #060b16;
+  --stage-bg-rgb: 6, 11, 22;
+  --stage-accent: #bae6fd;
+  --stage-accent-soft: rgba(186, 230, 253, 0.12);
+  --stage-border: rgba(186, 230, 253, 0.22);
+  --stage-panel: rgba(11, 18, 32, 0.78);
+  --stage-cell: rgba(255, 255, 255, 0.045);
+}
+
+/* Female Programs: Slate Studio Navy + Soft Cool Sky */
+.coach-theme-female {
+  --stage-bg: #08101c;
+  --stage-bg-rgb: 8, 16, 28;
+  --stage-accent: #93c5fd;
+  --stage-accent-soft: rgba(147, 197, 253, 0.13);
+  --stage-border: rgba(147, 197, 253, 0.24);
+  --stage-panel: rgba(13, 22, 36, 0.78);
+  --stage-cell: rgba(255, 255, 255, 0.05);
+}
+
+.coach-stage-fade {
+  background: linear-gradient(
+    to top,
+    var(--stage-bg) 4%,
+    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.74) 26%,
+    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.18) 50%,
+    rgba(var(--stage-bg-rgb, 6, 11, 22), 0) 68%,
+    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.32) 100%
+  );
+}
+
+.coach-stage-panel {
+  background: var(--stage-panel);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid var(--stage-border);
+}
+
+.coach-stage-cell {
+  background: var(--stage-cell);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-inline-start: 2.5px solid var(--stage-accent);
+}
