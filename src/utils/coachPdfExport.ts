@@ -1,9 +1,5 @@
-import { Lang, VISIBLE_PRODUCTS, formatPriceMru } from '../data/storeData';
-import {
-  CoachResult,
-  getEconomicBasket,
-  getProductRecommendation,
-} from '../data/coachEngine';
+import { Lang } from '../data/storeData';
+import { CoachResult, getEconomicBasket } from '../data/coachEngine';
 
 export interface ExportedPdfHandle {
   filename: string;
@@ -12,16 +8,16 @@ export interface ExportedPdfHandle {
 
 /**
  * Builds a valid single-page A4 PDF-1.4 binary wrapping a high-resolution JPEG.
- * Because typography is rendered by the browser's native BiDi shaping engine,
- * Arabic RTL ligatures and French Latin glyphs stay 100% intact with zero external bloat.
+ * Uses the browser's native Canvas2D BiDi text engine so Arabic RTL ligatures
+ * and French Latin typography stay 100% crisp with zero external dependencies.
  */
 function buildSinglePagePdfFromJpeg(
   jpegBytes: Uint8Array,
   imgWidthPx: number,
   imgHeightPx: number
 ): Blob {
-  const pageWidthPt = 595.28; // A4 width (pt)
-  const pageHeightPt = 841.89; // A4 height (pt)
+  const pageWidthPt = 595.28;
+  const pageHeightPt = 841.89;
 
   const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
@@ -39,21 +35,17 @@ function buildSinglePagePdfFromJpeg(
 
   pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
 
-  // 1: Catalog
   offsets.push(cursor);
   pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
-  // 2: Pages
   offsets.push(cursor);
   pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
 
-  // 3: Page
   offsets.push(cursor);
   pushStr(
     `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidthPt.toFixed(2)} ${pageHeightPt.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
   );
 
-  // 4: JPEG XObject
   offsets.push(cursor);
   pushStr(
     `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgWidthPx} /Height ${imgHeightPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
@@ -61,7 +53,6 @@ function buildSinglePagePdfFromJpeg(
   pushBytes(jpegBytes);
   pushStr('\nendstream\nendobj\n');
 
-  // 5: Content stream fitting the image to the full A4 canvas
   const contentStream = `q\n${pageWidthPt.toFixed(2)} 0 0 ${pageHeightPt.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
   const contentBytes = encoder.encode(contentStream);
   offsets.push(cursor);
@@ -69,7 +60,6 @@ function buildSinglePagePdfFromJpeg(
   pushBytes(contentBytes);
   pushStr('endstream\nendobj\n');
 
-  // Cross-reference table
   const xrefStart = cursor;
   pushStr(`xref\n0 ${offsets.length}\n`);
   pushStr('0000000000 65535 f \n');
@@ -77,7 +67,6 @@ function buildSinglePagePdfFromJpeg(
     pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
   }
 
-  // Trailer
   pushStr(
     `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`
   );
@@ -171,7 +160,7 @@ export async function exportCoachPlanPdf(
     try {
       await document.fonts.ready;
     } catch {
-      // Fallback to system sans-serif if font readiness rejects
+      // Proceed with fallback fonts
     }
   }
 
@@ -180,7 +169,7 @@ export async function exportCoachPlanPdf(
   const H = 1754;
   const PAD = 52;
   const CONTENT_W = W - PAD * 2;
-  const INNER_PAD = 26;
+  const INNER_PAD = 28;
   const INNER_W = CONTENT_W - INNER_PAD * 2;
 
   const canvas = document.createElement('canvas');
@@ -205,14 +194,14 @@ export async function exportCoachPlanPdf(
     ? '"IBM Plex Sans Arabic", "Alexandria", system-ui, sans-serif'
     : '"Plus Jakarta Sans", system-ui, sans-serif';
 
-  // Crisp light paper background
+  // Clean light background
   ctx.fillStyle = '#F8FAFC';
   ctx.fillRect(0, 0, W, H);
 
   // =========================================================================
   // 1. HEADER BANNER (CORE wordmark appears once)
   // =========================================================================
-  const headerH = 204;
+  const headerH = 212;
   const headerGrad = ctx.createLinearGradient(0, 0, W, headerH);
   headerGrad.addColorStop(0, '#060D1F');
   headerGrad.addColorStop(0.58, '#0B1E3D');
@@ -220,17 +209,14 @@ export async function exportCoachPlanPdf(
   ctx.fillStyle = headerGrad;
   ctx.fillRect(0, 0, W, headerH);
 
-  // Subtle cyan hairline at bottom of header
   ctx.fillStyle = '#38BDF8';
   ctx.fillRect(0, headerH - 4, W, 4);
 
-  // Brand wordmark
   ctx.textAlign = alignStart;
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 32px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
   ctx.fillText('CORE', startX, 58);
 
-  // Generation date on opposite side
   const dateStr = new Intl.DateTimeFormat(isAr ? 'ar-MA' : 'fr-FR', {
     year: 'numeric',
     month: 'short',
@@ -241,17 +227,15 @@ export async function exportCoachPlanPdf(
   ctx.font = `600 17px ${bodyFont}`;
   ctx.fillText(dateStr, endX, 54);
 
-  // Plan Title
   ctx.textAlign = alignStart;
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 34px ${displayFont}`;
+  ctx.font = `800 35px ${displayFont}`;
   ctx.fillText(
     trimTextToWidth(ctx, result.planTitle[lang], CONTENT_W),
     startX,
-    118
+    120
   );
 
-  // User Metrics & BMI Summary Line
   const genderLabel =
     result.input.gender === 'male' ? (isAr ? 'ذكر' : 'Homme') : isAr ? 'أنثى' : 'Femme';
   const locLabel =
@@ -277,19 +261,19 @@ export async function exportCoachPlanPdf(
 
   ctx.fillStyle = '#CBD5E1';
   ctx.font = `500 17.5px ${bodyFont}`;
-  ctx.fillText(trimTextToWidth(ctx, summaryLine, CONTENT_W), startX, 162);
+  ctx.fillText(trimTextToWidth(ctx, summaryLine, CONTENT_W), startX, 168);
 
-  let y = headerH + 22;
+  let y = headerH + 26;
 
   // =========================================================================
-  // 2. ADVICE SUMMARY CARD (+ active safety note if any)
+  // 2. ADVICE SUMMARY CARD (+ active safety alert if any)
   // =========================================================================
-  ctx.font = `500 18px ${bodyFont}`;
+  ctx.font = `500 18.5px ${bodyFont}`;
   const adviceLines = wrapTextLines(ctx, result.adviceSummary[lang], INNER_W).slice(0, 4);
   const topAlert = result.alerts[0] ?? null;
   let alertLines: string[] = [];
   if (topAlert) {
-    ctx.font = `600 15.5px ${bodyFont}`;
+    ctx.font = `600 16px ${bodyFont}`;
     alertLines = wrapTextLines(
       ctx,
       `${topAlert.title[lang]}: ${topAlert.message[lang]}`,
@@ -297,9 +281,9 @@ export async function exportCoachPlanPdf(
     ).slice(0, 2);
   }
 
-  const adviceBodyH = adviceLines.length * 26;
-  const alertBlockH = alertLines.length > 0 ? alertLines.length * 22 + 24 : 0;
-  const adviceH = 58 + adviceBodyH + (alertBlockH > 0 ? alertBlockH + 10 : 0);
+  const adviceBodyH = adviceLines.length * 28;
+  const alertBlockH = alertLines.length > 0 ? alertLines.length * 23 + 24 : 0;
+  const adviceH = 62 + adviceBodyH + (alertBlockH > 0 ? alertBlockH + 12 : 0);
 
   drawRoundedRect(ctx, PAD, y, CONTENT_W, adviceH, 16);
   ctx.fillStyle = '#FFFFFF';
@@ -308,22 +292,21 @@ export async function exportCoachPlanPdf(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Start accent bar
   ctx.fillStyle = '#0284C7';
   drawRoundedRect(ctx, isAr ? W - PAD - 7 : PAD, y + 14, 7, adviceH - 28, 3.5);
   ctx.fill();
 
   ctx.textAlign = alignStart;
   ctx.fillStyle = '#0284C7';
-  ctx.font = `800 19px ${displayFont}`;
-  ctx.fillText(isAr ? 'خلاصة النصيحة' : 'Conseil essentiel', innerStartX, y + 34);
+  ctx.font = `800 20px ${displayFont}`;
+  ctx.fillText(isAr ? 'خلاصة النصيحة' : 'Conseil essentiel', innerStartX, y + 36);
 
   ctx.fillStyle = '#1E293B';
-  ctx.font = `500 18px ${bodyFont}`;
-  const afterAdviceY = drawLines(ctx, adviceLines, innerStartX, y + 64, 26);
+  ctx.font = `500 18.5px ${bodyFont}`;
+  const afterAdviceY = drawLines(ctx, adviceLines, innerStartX, y + 68, 28);
 
   if (alertLines.length > 0) {
-    const alertBoxY = afterAdviceY + 2;
+    const alertBoxY = afterAdviceY + 4;
     drawRoundedRect(ctx, PAD + INNER_PAD, alertBoxY, INNER_W, alertBlockH, 10);
     ctx.fillStyle = '#FEF3C7';
     ctx.fill();
@@ -332,17 +315,17 @@ export async function exportCoachPlanPdf(
     ctx.stroke();
 
     ctx.fillStyle = '#78350F';
-    ctx.font = `600 15.5px ${bodyFont}`;
+    ctx.font = `600 16px ${bodyFont}`;
     const alertTextX = isAr ? W - PAD - INNER_PAD - 12 : PAD + INNER_PAD + 12;
-    drawLines(ctx, alertLines, alertTextX, alertBoxY + 22, 22);
+    drawLines(ctx, alertLines, alertTextX, alertBoxY + 23, 23);
   }
 
-  y += adviceH + 18;
+  y += adviceH + 22;
 
   // =========================================================================
-  // 3. OBSIDIAN-NAVY MACRO TELEMETRY STRIP (with Proportional 3-Color Energy Bar)
+  // 3. OBSIDIAN-NAVY MACRO TELEMETRY STRIP
   // =========================================================================
-  const macroH = 170;
+  const macroH = 178;
   drawRoundedRect(ctx, PAD, y, CONTENT_W, macroH, 18);
   ctx.fillStyle = '#071124';
   ctx.fill();
@@ -395,26 +378,25 @@ export async function exportCoachPlanPdf(
       ctx.strokeStyle = 'rgba(255,255,255,0.12)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(PAD + colW * i, y + 24);
-      ctx.lineTo(PAD + colW * i, y + macroH - 36);
+      ctx.moveTo(PAD + colW * i, y + 26);
+      ctx.lineTo(PAD + colW * i, y + macroH - 38);
       ctx.stroke();
     }
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#94A3B8';
-    ctx.font = `700 16px ${bodyFont}`;
-    ctx.fillText(col.title, colCenterX, y + 42);
+    ctx.font = `700 16.5px ${bodyFont}`;
+    ctx.fillText(col.title, colCenterX, y + 44);
 
     ctx.fillStyle = col.color;
-    ctx.font = '800 36px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(col.value, colCenterX, y + 92);
+    ctx.font = '800 38px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(col.value, colCenterX, y + 96);
 
     ctx.fillStyle = '#CBD5E1';
-    ctx.font = `600 14.5px ${bodyFont}`;
-    ctx.fillText(col.sub, colCenterX, y + 122);
+    ctx.font = `600 15px ${bodyFont}`;
+    ctx.fillText(col.sub, colCenterX, y + 128);
   });
 
-  // Proportional 3-segment energy bar along bottom of telemetry card
   const barX = PAD + INNER_PAD;
   const barY = y + macroH - 22;
   const barW = INNER_W;
@@ -437,18 +419,27 @@ export async function exportCoachPlanPdf(
   drawRoundedRect(ctx, barX + pW + gapPx + cW + gapPx, barY, fW, barH, 4);
   ctx.fill();
 
-  y += macroH + 18;
+  y += macroH + 22;
 
   // =========================================================================
-  // 4. DAILY NUTRITION MEALS CARD (Dynamic Height)
+  // 4. DAILY NUTRITION MEALS CARD (Pure plan — zero brand ads in post-workout copy)
   // =========================================================================
-  ctx.font = `600 17px ${bodyFont}`;
+  ctx.font = `600 17.5px ${bodyFont}`;
+  const cleanMealDescription = (desc: string): string => {
+    // Keep standard post-workout protein slot neutral inside PDF (no brand promotion)
+    return desc
+      .replace(/حصة High Nutrition Whey \(24g بروتين[^)]*\)/g, 'حصة بروتين سريع الامتصاص (24g بروتين)')
+      .replace(/حصة High Nutrition Whey \(24g\)/g, 'حصة بروتين سريع الامتصاص (24g)')
+      .replace(/1 dose High Nutrition Whey \(24g protéines[^)]*\)/g, '1 portion de protéines (24g)')
+      .replace(/1 dose High Nutrition Whey \(24g\)/g, '1 portion de protéines (24g)');
+  };
+
   const preparedMeals = result.meals.map((meal) => {
-    const lineText = `${meal.slot[lang]}: ${meal.description[lang]}`;
+    const lineText = `${meal.slot[lang]}: ${cleanMealDescription(meal.description[lang])}`;
     return wrapTextLines(ctx, lineText, INNER_W - 22).slice(0, 2);
   });
   const totalMealLines = preparedMeals.reduce((acc, lines) => acc + lines.length, 0);
-  const mealsH = 66 + totalMealLines * 24 + preparedMeals.length * 10;
+  const mealsH = 70 + totalMealLines * 26 + preparedMeals.length * 12;
 
   drawRoundedRect(ctx, PAD, y, CONTENT_W, mealsH, 16);
   ctx.fillStyle = '#FFFFFF';
@@ -459,7 +450,7 @@ export async function exportCoachPlanPdf(
 
   ctx.textAlign = alignStart;
   ctx.fillStyle = '#0B132B';
-  ctx.font = `800 20px ${displayFont}`;
+  ctx.font = `800 21px ${displayFont}`;
   ctx.fillText(
     result.input.planMode === 'economic'
       ? isAr
@@ -469,29 +460,29 @@ export async function exportCoachPlanPdf(
       ? 'النظام الغذائي اليومي المقترح'
       : 'Plan alimentaire quotidien suggéré',
     innerStartX,
-    y + 38
+    y + 40
   );
 
-  let mealY = y + 74;
+  let mealY = y + 78;
   const mealTextX = isAr ? W - PAD - INNER_PAD - 18 : PAD + INNER_PAD + 18;
   const dotX = isAr ? W - PAD - INNER_PAD - 6 : PAD + INNER_PAD + 6;
-  ctx.font = `600 17px ${bodyFont}`;
+  ctx.font = `600 17.5px ${bodyFont}`;
   for (const lines of preparedMeals) {
     ctx.fillStyle = '#0284C7';
     ctx.beginPath();
-    ctx.arc(dotX, mealY - 6, 4.2, 0, Math.PI * 2);
+    ctx.arc(dotX, mealY - 6, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#1E293B';
-    mealY = drawLines(ctx, lines, mealTextX, mealY, 24) + 10;
+    mealY = drawLines(ctx, lines, mealTextX, mealY, 26) + 12;
   }
 
-  y += mealsH + 18;
+  y += mealsH + 22;
 
   // =========================================================================
-  // 5. TRAINING VOLUME + 7-DAY WEEKLY SCHEDULE CARD
+  // 5. TRAINING VOLUME + 7-DAY WEEKLY SCHEDULE + PROGRESSION NOTE
   // =========================================================================
-  ctx.font = `600 16.5px ${bodyFont}`;
+  ctx.font = `600 17px ${bodyFont}`;
   const resLines = wrapTextLines(
     ctx,
     `${isAr ? 'المقاومة والأوزان: ' : 'Résistance : '}${result.workout.resistanceSummary[lang]}`,
@@ -502,14 +493,17 @@ export async function exportCoachPlanPdf(
     `${isAr ? 'الكارديو: ' : 'Cardio : '}${result.workout.cardioSummary[lang]}`,
     INNER_W
   ).slice(0, 2);
+  ctx.font = `500 16px ${bodyFont}`;
+  const noteLines = wrapTextLines(ctx, result.workout.weeklyNote[lang], INNER_W).slice(0, 2);
 
   const cellGap = 12;
   const cellW = (INNER_W - cellGap) / 2;
-  const cellH = 40;
+  const cellH = 44;
   const scheduleRows = Math.ceil(result.workout.schedule.length / 2);
-  const gridHeight = scheduleRows * cellH + (scheduleRows - 1) * 9;
-  const workoutTextH = (resLines.length + cardioLines.length) * 23 + 10;
-  const workoutH = 66 + workoutTextH + 14 + gridHeight + 18;
+  const gridHeight = scheduleRows * cellH + (scheduleRows - 1) * 10;
+  const workoutTextH = (resLines.length + cardioLines.length) * 25 + 10;
+  const noteBlockH = noteLines.length * 22 + 16;
+  const workoutH = 68 + workoutTextH + 14 + gridHeight + 16 + noteBlockH;
 
   drawRoundedRect(ctx, PAD, y, CONTENT_W, workoutH, 16);
   ctx.fillStyle = '#FFFFFF';
@@ -520,7 +514,7 @@ export async function exportCoachPlanPdf(
 
   ctx.textAlign = alignStart;
   ctx.fillStyle = '#0B132B';
-  ctx.font = `800 20px ${displayFont}`;
+  ctx.font = `800 21px ${displayFont}`;
   ctx.fillText(
     result.input.gender === 'female'
       ? isAr
@@ -530,21 +524,21 @@ export async function exportCoachPlanPdf(
       ? 'مقادير التمرين والأوزان وتوزيع الأسبوع'
       : 'Volume d’entraînement & programme hebdomadaire',
     innerStartX,
-    y + 38
+    y + 40
   );
 
   ctx.fillStyle = '#1E293B';
-  ctx.font = `600 16.5px ${bodyFont}`;
-  let wy = drawLines(ctx, resLines, innerStartX, y + 72, 23);
-  wy = drawLines(ctx, cardioLines, innerStartX, wy + 6, 23);
+  ctx.font = `600 17px ${bodyFont}`;
+  let wy = drawLines(ctx, resLines, innerStartX, y + 76, 25);
+  wy = drawLines(ctx, cardioLines, innerStartX, wy + 6, 25);
 
-  const gridTop = wy + 12;
+  const gridTop = wy + 14;
   result.workout.schedule.forEach((day, idx) => {
     const row = Math.floor(idx / 2);
     const col = idx % 2;
     const visualCol = isAr ? 1 - col : col;
     const cx = PAD + INNER_PAD + visualCol * (cellW + cellGap);
-    const cy = gridTop + row * (cellH + 9);
+    const cy = gridTop + row * (cellH + 10);
 
     drawRoundedRect(ctx, cx, cy, cellW, cellH, 10);
     ctx.fillStyle = day.isRest ? '#F8FAFC' : '#F0F9FF';
@@ -555,49 +549,52 @@ export async function exportCoachPlanPdf(
 
     ctx.textAlign = alignStart;
     ctx.fillStyle = day.isRest ? '#64748B' : '#0284C7';
-    ctx.font = `800 15px ${bodyFont}`;
-    const labelX = isAr ? cx + cellW - 12 : cx + 12;
-    ctx.fillText(day.dayLabel[lang], labelX, cy + 25);
+    ctx.font = `800 15.5px ${bodyFont}`;
+    const labelX = isAr ? cx + cellW - 14 : cx + 14;
+    ctx.fillText(day.dayLabel[lang], labelX, cy + 27);
 
     ctx.textAlign = alignEnd;
     ctx.fillStyle = day.isRest ? '#64748B' : '#0B132B';
-    ctx.font = `600 14.5px ${bodyFont}`;
-    const focusX = isAr ? cx + 12 : cx + cellW - 12;
+    ctx.font = `600 15px ${bodyFont}`;
+    const focusX = isAr ? cx + 14 : cx + cellW - 14;
     ctx.fillText(
-      trimTextToWidth(ctx, day.focus[lang], cellW - 108),
+      trimTextToWidth(ctx, day.focus[lang], cellW - 112),
       focusX,
-      cy + 25
+      cy + 27
     );
   });
 
-  y += workoutH + 18;
-
-  // =========================================================================
-  // 6. RECOMMENDATION CARD (Economic Basket OR Matched CORE Supplement)
-  // =========================================================================
-  const footerTop = H - 94;
-  const maxRecH = Math.max(170, footerTop - y - 16);
-  const recH = Math.min(216, maxRecH);
-
-  drawRoundedRect(ctx, PAD, y, CONTENT_W, recH, 16);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-  ctx.strokeStyle = '#E2E8F0';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  const economicBasket = getEconomicBasket(result.recommendation);
-  const productRec = getProductRecommendation(result.recommendation);
-
+  // Practical weekly progression note inside workout card
   ctx.textAlign = alignStart;
-  if (economicBasket) {
+  ctx.fillStyle = '#475569';
+  ctx.font = `500 16px ${bodyFont}`;
+  drawLines(ctx, noteLines, innerStartX, gridTop + gridHeight + 28, 22);
+
+  y += workoutH + 20;
+
+  // =========================================================================
+  // 6. ECONOMIC WEEKLY GROCERY BASKET ONLY (Zero Supplement Ads in PDF!)
+  // =========================================================================
+  const footerTop = H - 96;
+  const economicBasket = getEconomicBasket(result.recommendation);
+
+  if (economicBasket && footerTop - y >= 165) {
+    const basketH = Math.min(206, footerTop - y - 16);
+    drawRoundedRect(ctx, PAD, y, CONTENT_W, basketH, 16);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = alignStart;
     ctx.fillStyle = '#0B132B';
     ctx.font = `800 19.5px ${displayFont}`;
     ctx.fillText(economicBasket.title[lang], innerStartX, y + 36);
 
-    let gy = y + 68;
+    let gy = y + 66;
     for (const grp of economicBasket.groups) {
-      if (gy + 36 > y + recH - 8) break;
+      if (gy + 34 > y + basketH - 8) break;
       ctx.fillStyle = '#0284C7';
       ctx.font = `800 15.5px ${bodyFont}`;
       ctx.fillText(`${grp.label[lang]}:`, innerStartX, gy);
@@ -605,45 +602,7 @@ export async function exportCoachPlanPdf(
       ctx.fillStyle = '#334155';
       ctx.font = `500 15.5px ${bodyFont}`;
       ctx.fillText(trimTextToWidth(ctx, grp.items[lang], INNER_W), innerStartX, gy + 21);
-      gy += 46;
-    }
-  } else if (productRec) {
-    const primary = VISIBLE_PRODUCTS.find((p) => p.id === productRec.primaryProductId);
-    ctx.fillStyle = '#0B132B';
-    ctx.font = `800 19.5px ${displayFont}`;
-    ctx.fillText(
-      isAr ? 'مكملك المقترح من متجر CORE' : 'Votre complément recommandé CORE',
-      innerStartX,
-      y + 38
-    );
-
-    if (primary) {
-      ctx.fillStyle = '#0284C7';
-      ctx.font = `800 22px ${displayFont}`;
-      ctx.fillText(
-        trimTextToWidth(
-          ctx,
-          `${primary.name[lang]}  —  ${formatPriceMru(primary.priceMru, lang)}`,
-          INNER_W
-        ),
-        innerStartX,
-        y + 78
-      );
-    }
-
-    ctx.fillStyle = '#334155';
-    ctx.font = `500 17px ${bodyFont}`;
-    const reasonLines = wrapTextLines(ctx, productRec.reason[lang], INNER_W).slice(0, 2);
-    const afterReasonY = drawLines(ctx, reasonLines, innerStartX, y + 112, 24);
-
-    if (productRec.secondaryNote && afterReasonY + 18 < y + recH) {
-      ctx.fillStyle = '#0369A1';
-      ctx.font = `700 16px ${bodyFont}`;
-      ctx.fillText(
-        trimTextToWidth(ctx, productRec.secondaryNote[lang], INNER_W),
-        innerStartX,
-        afterReasonY + 12
-      );
+      gy += 45;
     }
   }
 
@@ -659,16 +618,15 @@ export async function exportCoachPlanPdf(
 
   ctx.textAlign = alignStart;
   ctx.fillStyle = '#64748B';
-  ctx.font = `500 14px ${bodyFont}`;
+  ctx.font = `500 14.5px ${bodyFont}`;
   const disclaimerLines = wrapTextLines(ctx, result.disclaimer[lang], CONTENT_W).slice(0, 2);
-  drawLines(ctx, disclaimerLines, startX, footerTop + 24, 19);
+  drawLines(ctx, disclaimerLines, startX, footerTop + 26, 20);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0B132B';
   ctx.font = '800 14.5px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('CORE — PROTEIN & CREATINE  |  BUILD A STRONGER YOU', W / 2, H - 20);
+  ctx.fillText('CORE — PERSONAL TRAINING & NUTRITION PLAN', W / 2, H - 20);
 
-  // Encode JPEG & wrap into valid A4 PDF
   const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
   const base64 = dataUrl.split(',')[1];
   const jpegBytes = base64ToUint8Array(base64);
@@ -678,7 +636,6 @@ export async function exportCoachPlanPdf(
     lang === 'ar' ? 'CORE-Coach-Plan-AR.pdf' : 'CORE-Coach-Plan-FR.pdf';
   const blobUrl = URL.createObjectURL(pdfBlob);
 
-  // Direct download trigger (Desktop, Chrome Android, Safari)
   try {
     const link = document.createElement('a');
     link.href = blobUrl;

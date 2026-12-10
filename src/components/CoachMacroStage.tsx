@@ -231,7 +231,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
           ? 'مسرح الاحتياجات اليومية من السعرات والماكروز'
           : 'Tableau de bord cinématique calories et macros'
       }
-      className="relative overflow-hidden rounded-[26px] bg-[#071124] text-white border border-white/15 shadow-[0_26px_64px_rgba(0,0,0,0.52)] p-4 sm:p-6"
+      className="relative overflow-hidden w-full rounded-none border-y border-x-0 sm:rounded-[26px] sm:border border-white/15 bg-[#071124]/[0.93] backdrop-blur-md text-white shadow-[0_26px_64px_rgba(0,0,0,0.52)] p-4 sm:p-6"
     >
       {/* Subtle Top Specular Hairline */}
       <span

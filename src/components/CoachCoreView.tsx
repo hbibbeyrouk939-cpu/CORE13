@@ -177,7 +177,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
 
   return (
     <div className="relative min-h-[100dvh] bg-[#060D1F] text-white overflow-x-clip flex flex-col">
-      {/* Dark Gym Backdrop with upper editorial veil masking the wall CORE sign */}
+      {/* Atmospheric Gym Backdrop — clear cinematic depth while keeping cards razor-sharp */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 select-none">
         <img
           src="/images/coach-gym-bg.webp"
@@ -186,13 +186,13 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
           height={1000}
           loading="eager"
           decoding="async"
-          className="h-full w-full object-cover object-bottom opacity-60"
+          className="h-full w-full object-cover object-bottom opacity-85"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(6, 13, 31, 0.96) 0%, rgba(6, 13, 31, 0.90) 32%, rgba(6, 13, 31, 0.72) 66%, rgba(6, 13, 31, 0.92) 100%)',
+              'linear-gradient(180deg, rgba(6, 13, 31, 0.92) 0%, rgba(6, 13, 31, 0.68) 24%, rgba(6, 13, 31, 0.34) 50%, rgba(6, 13, 31, 0.42) 78%, rgba(6, 13, 31, 0.82) 100%)',
           }}
         />
       </div>
@@ -234,9 +234,9 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
       <main
         id="main-content"
         tabIndex={-1}
-        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 sm:px-6 pt-5 pb-16 focus:outline-none"
+        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-0 sm:px-6 pt-5 pb-16 focus:outline-none"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-0">
           <button
             type="button"
             onClick={step === 'result' ? () => setStep('input') : onBackToStore}
@@ -264,19 +264,19 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
         </div>
 
         {/* Clean Title — Zero CORE wordmark repetition */}
-        <div className="mt-5 text-center space-y-2">
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white [text-wrap:balance]">
+        <div className="mt-5 px-4 sm:px-0 text-center space-y-2">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white [text-wrap:balance] drop-shadow-[0_2px_14px_rgba(6,13,31,0.9)]">
             {step === 'input' ? t.nav.coach : liveResult.planTitle[lang]}
           </h1>
 
           {step === 'input' ? (
-            <p className="text-xs sm:text-sm text-[#CBD5E1] max-w-md mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#E2E8F0] max-w-md mx-auto leading-relaxed drop-shadow-[0_1px_8px_rgba(6,13,31,0.9)]">
               {isAr
                 ? 'حدّد نوع الخطة ومقاييسك ليحسب المحرّك احتياجاتك بدقة وينبّهك فورًا لأي تعارض صحي.'
                 : 'Choisissez votre plan et vos mesures pour un calcul précis avec contrôle IMC en direct.'}
             </p>
           ) : (
-            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-[11.5px] font-bold text-[#E2E8F0]">
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-[#060D1F]/70 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-[11.5px] font-bold text-white">
               {summaryItems.map((item, idx) => (
                 <React.Fragment key={idx}>
                   {idx > 0 ? <span className="text-[#38BDF8]">·</span> : null}
@@ -297,9 +297,9 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               onSubmit={handleCalculate}
             />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-4 sm:space-y-5">
               {/* Crisp Pure White Advice Summary Card */}
-              <section className="rounded-[24px] bg-white/[0.98] text-[#0B132B] p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.34)] border border-white space-y-2">
+              <section className="w-full rounded-none border-y border-x-0 sm:rounded-[24px] sm:border border-white bg-white/[0.97] text-[#0B132B] p-4 sm:p-5 shadow-[0_18px_46px_rgba(0,0,0,0.36)] space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -324,7 +324,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               <CoachResultCards lang={lang} result={liveResult} />
 
               {/* Primary Bilingual PDF Download Action + In-App Browser Fallback (Phase 5) */}
-              <div className="pt-2 space-y-3">
+              <div className="pt-2 px-4 sm:px-0 space-y-3">
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
@@ -380,7 +380,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep('input')}
-                  className="min-h-[48px] w-full rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 hover:bg-white/20 transition-colors touch-manipulation"
+                  className="min-h-[48px] w-full rounded-full border border-white/25 bg-[#060D1F]/70 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 hover:bg-[#060D1F]/85 transition-colors touch-manipulation"
                 >
                   <SlidersHorizontal className="h-4 w-4 text-[#7DD3FC]" aria-hidden="true" />
                   <span>
@@ -388,7 +388,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
                   </span>
                 </button>
 
-                <p className="text-center text-[11px] text-[#CBD5E1]/85 leading-relaxed pt-1">
+                <p className="text-center text-[11px] text-[#E2E8F0] leading-relaxed pt-1 drop-shadow-[0_1px_6px_rgba(6,13,31,0.95)]">
                   {liveResult.disclaimer[lang]}
                 </p>
 

@@ -78,12 +78,20 @@ export interface CoachWorkoutPlan {
   schedule: CoachDaySplit[];
 }
 
+export interface CoachCreatineAddon {
+  productId: 'creatine-ocn-120';
+  badge: Record<Lang, string>;
+  title: Record<Lang, string>;
+  benefit: Record<Lang, string>;
+}
+
 export interface CoachProductSuggestion {
   kind: 'products';
   primaryProductId: 'whey-large-76' | 'whey-medium-choco-32';
   secondaryProductId?: 'creatine-ocn-120';
   reason: Record<Lang, string>;
   secondaryNote?: Record<Lang, string>;
+  creatineAddon?: CoachCreatineAddon;
 }
 
 export interface CoachEconomicBasket {
@@ -987,7 +995,7 @@ function buildWorkoutPlan(input: CoachInput): CoachWorkoutPlan {
   };
 }
 
-function buildRecommendation(input: CoachInput): CoachRecommendation {
+function buildRecommendation(input: CoachInput, bmiCategory: BmiCategory): CoachRecommendation {
   if (input.planMode === 'economic') {
     return {
       kind: 'economic_basket',
@@ -1025,6 +1033,28 @@ function buildRecommendation(input: CoachInput): CoachRecommendation {
     };
   }
 
+  const healthyMuscleCreatineAddon: CoachCreatineAddon | undefined =
+    input.gender === 'male' &&
+    input.age >= 18 &&
+    bmiCategory === 'healthy' &&
+    (input.goal === 'lean_muscle' || input.goal === 'bulk')
+      ? {
+          productId: 'creatine-ocn-120',
+          badge: {
+            ar: 'خيار إضافي مقترح لوزنك الصحي',
+            fr: 'Option recommandée pour votre profil',
+          },
+          title: {
+            ar: 'إضافة الكرياتين لتعزيز الطاقة والكتلة العضلية',
+            fr: 'Ajouter la Créatine pour l’énergie et la force',
+          },
+          benefit: {
+            ar: 'لأن وزنك في النطاق الصحي وهدفك بناء العضل، يُعد الكرياتين مونوهيدرات أقوى مكمل إضافي مدعوم علمياً؛ يرفع مستويات الطاقة السريعة (ATP)، يزيد قدرة التحمّل والأوزان داخل التمرين، ويدعم امتلاء العضلات والاستشفاء بجرعة 5g يومياً فقط.',
+            fr: 'Avec un poids équilibré et un objectif musculaire, la créatine monohydrate est le complément additionnel le plus étudié : elle augmente l’énergie ATP, améliore l’endurance et les charges à l’entraînement, et soutient la récupération (5g/jour).',
+          },
+        }
+      : undefined;
+
   if (input.gender === 'male' && input.goal === 'bulk' && input.age >= 18) {
     return {
       kind: 'products',
@@ -1034,10 +1064,13 @@ function buildRecommendation(input: CoachInput): CoachRecommendation {
         ar: 'بكج التوفير (76 حصة × 24g بروتين + شيكر) يمنحك استمرارية لشهرين ونصف لدعم التضخيم بأفضل قيمة.',
         fr: 'Le Pack Économie (76 doses × 24g protéines + shaker) assure plus de 2 mois de régularité pour votre prise de masse.',
       },
-      secondaryNote: {
-        ar: 'إضافة اختيارية للقوة: Protein OCN Creatine Monohydrate (490 MRU)',
-        fr: 'Option force recommandée : Protein OCN Créatine Monohydrate (490 MRU)',
-      },
+      creatineAddon: healthyMuscleCreatineAddon,
+      secondaryNote: healthyMuscleCreatineAddon
+        ? undefined
+        : {
+            ar: 'إضافة اختيارية للقوة: Protein OCN Creatine Monohydrate (490 MRU)',
+            fr: 'Option force recommandée : Protein OCN Créatine Monohydrate (490 MRU)',
+          },
     };
   }
 
@@ -1050,10 +1083,13 @@ function buildRecommendation(input: CoachInput): CoachRecommendation {
         ar: 'حصة نقية (24g بروتين • 0g سكر مضاف) مع شيكر جاهز لتغطية احتياجك اليومي بدقة وسهولة.',
         fr: '24g de protéines pures sans sucre ajouté avec shaker inclus pour atteindre votre quota quotidien.',
       },
-      secondaryNote: {
-        ar: 'لدعم الأداء والقوة: Protein OCN Creatine Monohydrate (490 MRU)',
-        fr: 'Pour la force : Protein OCN Créatine Monohydrate (490 MRU)',
-      },
+      creatineAddon: healthyMuscleCreatineAddon,
+      secondaryNote: healthyMuscleCreatineAddon
+        ? undefined
+        : {
+            ar: 'لدعم الأداء والقوة: Protein OCN Creatine Monohydrate (490 MRU)',
+            fr: 'Pour la force : Protein OCN Créatine Monohydrate (490 MRU)',
+          },
     };
   }
 
@@ -1184,7 +1220,7 @@ export function calculateCoachPlan(rawInput: Partial<CoachInput>): CoachResult {
     },
     meals: buildMeals(input),
     workout: buildWorkoutPlan(input),
-    recommendation: buildRecommendation(input),
+    recommendation: buildRecommendation(input, bmiCategory),
     disclaimer: {
       ar: 'هذه الخطة إرشادية رياضية وغذائية عامة مبنية على المعادلات القياسية ومؤشر BMI، ولا تغني عن استشارة طبيب أو اختصاصي تغذية عند وجود حالة صحية أو حمل أو رضاعة.',
       fr: 'Ce plan est fourni à titre indicatif sur la base d’équations standards et de l’IMC ; il ne remplace pas l’avis d’un médecin ou d’un nutritionniste.',

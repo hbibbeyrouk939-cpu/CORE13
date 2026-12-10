@@ -11,8 +11,6 @@ import {
   Home,
   Info,
   Leaf,
-  Minus,
-  Plus,
   Ruler,
   Scale,
   ShieldAlert,
@@ -133,10 +131,15 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
     });
   };
 
-  const handleStep = (field: MetricFieldKey, delta: number) => {
+  const handleSliderChange = (field: MetricFieldKey, rawValue: string) => {
+    const parsed = Number(rawValue);
+    if (!Number.isFinite(parsed)) return;
     const { min, max } = COACH_LIMITS[field];
-    const nextVal = Math.round(clampNumber(input[field] + delta, min, max));
-    updateField(field, nextVal);
+    const clamped =
+      field === 'weightKg'
+        ? Math.round(clampNumber(parsed, min, max) * 2) / 2
+        : Math.round(clampNumber(parsed, min, max));
+    updateField(field, clamped);
   };
 
   const handleDraftChange = (field: MetricFieldKey, raw: string) => {
@@ -243,7 +246,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
       className="space-y-4"
     >
       {/* CARD 1: Independent Plan Mode + Gender */}
-      <section className="rounded-[24px] bg-white/[0.98] text-[#0B132B] p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.34)] border border-white space-y-4">
+      <section className="w-full rounded-none border-y border-x-0 sm:rounded-[24px] sm:border border-white bg-white/[0.97] text-[#0B132B] p-4 sm:p-5 shadow-[0_18px_46px_rgba(0,0,0,0.36)] space-y-4">
         {/* Independent Plan Mode */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
@@ -255,7 +258,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
             {planModes.map(({ id, title, badge, desc, Icon }) => {
               const active = input.planMode === id;
               return (
@@ -374,7 +377,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
       </section>
 
       {/* CARD 2: Body Measurements + Live Visual BMI Spectrum */}
-      <section className="rounded-[24px] bg-white/[0.98] text-[#0B132B] p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.34)] border border-white space-y-4">
+      <section className="w-full rounded-none border-y border-x-0 sm:rounded-[24px] sm:border border-white bg-white/[0.97] text-[#0B132B] p-4 sm:p-5 shadow-[0_18px_46px_rgba(0,0,0,0.36)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
             {isAr ? '3. مقاييس الجسم' : '3. Mesures corporelles'}
@@ -391,55 +394,82 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           </span>
         </div>
 
-        {/* Tactile 3-column Metric Steppers */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {/* Precision Tactile Sliders + Instant Tap-to-Type Pill */}
+        <div className="space-y-3">
           {metricFields.map(({ key, label, unit, Icon }) => {
             const limits = COACH_LIMITS[key];
+            const currentVal = clampNumber(input[key], limits.min, limits.max);
+            const pct = ((currentVal - limits.min) / (limits.max - limits.min)) * 100;
+            const midVal = Math.round((limits.min + limits.max) / 2);
+
             return (
               <div
                 key={key}
-                className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 sm:p-3 flex flex-col items-center text-center"
+                className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3 space-y-2.5"
               >
-                <div className="flex items-center gap-1 text-[11px] font-bold text-[#475569]">
-                  <Icon className="h-3.5 w-3.5 text-[#0284C7] shrink-0" aria-hidden="true" />
-                  <span>{label[lang]}</span>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs sm:text-sm font-extrabold text-[#0B132B] leading-tight">
+                        {label[lang]}
+                      </span>
+                      <span className="block text-[10px] font-bold text-[#64748B]">
+                        {isAr ? 'اسحب أو المس الرقم للكتابة' : 'Glissez ou touchez le chiffre'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Direct Tap-to-Type Value Pill (auto-selects on tap for instant 2-digit entry) */}
+                  <label className="inline-flex items-baseline gap-1 rounded-xl bg-white border border-[#CBD5E1] px-2.5 py-1 shadow-[0_2px_6px_rgba(11,19,43,0.05)] focus-within:border-[#0284C7] focus-within:ring-2 focus-within:ring-[#0284C7]/20 transition-all cursor-text">
+                    <input
+                      type="text"
+                      inputMode={key === 'weightKg' ? 'decimal' : 'numeric'}
+                      value={drafts[key]}
+                      aria-label={`${label[lang]} (${limits.min}–${limits.max})`}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => handleDraftChange(key, e.target.value)}
+                      onBlur={() => commitDraft(key)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          commitDraft(key);
+                          e.currentTarget.blur();
+                        }
+                      }}
+                      className="w-12 sm:w-14 bg-transparent text-center font-display text-lg sm:text-xl font-extrabold text-[#0B132B] tabular-nums focus:outline-none"
+                    />
+                    <span className="text-[11px] font-extrabold text-[#0284C7]">
+                      {unit[lang]}
+                    </span>
+                  </label>
                 </div>
 
-                <div className="mt-1.5 flex items-baseline justify-center gap-1">
-                  <input
-                    type="text"
-                    inputMode={key === 'weightKg' ? 'decimal' : 'numeric'}
-                    value={drafts[key]}
-                    aria-label={`${label[lang]} (${limits.min}–${limits.max})`}
-                    onChange={(e) => handleDraftChange(key, e.target.value)}
-                    onBlur={() => commitDraft(key)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        commitDraft(key);
-                      }
-                    }}
-                    className="w-14 sm:w-16 bg-transparent text-center font-display text-xl sm:text-2xl font-extrabold text-[#0B132B] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0284C7] rounded-lg"
-                  />
-                  <span className="text-[10.5px] font-bold text-[#64748B]">{unit[lang]}</span>
-                </div>
+                {/* Full-width Precision Slider (aligned LTR with the BMI Spectrum Bar below) */}
+                <div className="space-y-1.5" dir="ltr">
+                  <div className="flex items-center h-7">
+                    <input
+                      type="range"
+                      min={limits.min}
+                      max={limits.max}
+                      step={key === 'weightKg' ? 0.5 : 1}
+                      value={currentVal}
+                      aria-label={label[lang]}
+                      onChange={(e) => handleSliderChange(key, e.target.value)}
+                      className="core-metric-slider"
+                      style={{
+                        background: `linear-gradient(90deg, #0284C7 0%, #38BDF8 ${pct.toFixed(1)}%, #E2E8F0 ${pct.toFixed(1)}%, #E2E8F0 100%)`,
+                      }}
+                    />
+                  </div>
 
-                <div className="mt-2 flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label={`${isAr ? 'إنقاص' : 'Diminuer'} ${label[lang]}`}
-                    onClick={() => handleStep(key, -1)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B132B] hover:border-[#0284C7] hover:text-[#0284C7] active:scale-95 transition-all touch-manipulation"
-                  >
-                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`${isAr ? 'زيادة' : 'Augmenter'} ${label[lang]}`}
-                    onClick={() => handleStep(key, 1)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B132B] hover:border-[#0284C7] hover:text-[#0284C7] active:scale-95 transition-all touch-manipulation"
-                  >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  {/* Subtle Ruler Scale Marks */}
+                  <div className="flex items-center justify-between px-0.5 text-[10px] font-bold text-[#94A3B8] tabular-nums">
+                    <span>{limits.min}</span>
+                    <span>{midVal}</span>
+                    <span>{limits.max}</span>
+                  </div>
                 </div>
               </div>
             );
@@ -481,7 +511,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
       </section>
 
       {/* CARD 3: Location, Days/Week, and Gender-Aware Goal */}
-      <section className="rounded-[24px] bg-white/[0.98] text-[#0B132B] p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.34)] border border-white space-y-4">
+      <section className="w-full rounded-none border-y border-x-0 sm:rounded-[24px] sm:border border-white bg-white/[0.97] text-[#0B132B] p-4 sm:p-5 shadow-[0_18px_46px_rgba(0,0,0,0.36)] space-y-4">
         {/* Training Location */}
         <div className="space-y-2.5">
           <h2 className="text-xs sm:text-sm font-extrabold text-[#0B132B]">
@@ -568,7 +598,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           <div
             className={`grid gap-2.5 ${
               availableGoals.length === 2
-                ? 'grid-cols-1 min-[420px]:grid-cols-2'
+                ? 'grid-cols-2'
                 : 'grid-cols-3'
             }`}
           >
@@ -622,7 +652,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
             return (
               <div
                 key={alert.id}
-                className={`rounded-[22px] p-4 border shadow-[0_14px_34px_rgba(0,0,0,0.28)] space-y-3 ${
+                className={`w-full rounded-none border-y border-x-0 sm:rounded-[22px] sm:border p-4 shadow-[0_14px_34px_rgba(0,0,0,0.28)] space-y-3 ${
                   isBlock
                     ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#7F1D1D]'
                     : isWarn
@@ -676,7 +706,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
       ) : null}
 
       {/* Primary Submit CTA */}
-      <div className="pt-1 space-y-2.5">
+      <div className="pt-1 px-4 sm:px-0 space-y-2.5">
         <button
           type="submit"
           disabled={liveResult.isBlockedBySafety}
@@ -700,7 +730,7 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           ) : null}
         </button>
 
-        <p className="text-center text-[11px] text-[#CBD5E1]/90 leading-relaxed">
+        <p className="text-center text-[11px] text-[#E2E8F0] leading-relaxed drop-shadow-[0_1px_4px_rgba(6,13,31,0.9)]">
           {liveResult.disclaimer[lang]}
         </p>
       </div>
