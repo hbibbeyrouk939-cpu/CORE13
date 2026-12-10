@@ -1081,3 +1081,12 @@ html[dir='rtl'] .core-menu-panel--open {
     transform: none !important;
   }
 }
+
+/* Coach CORE — Campaign Athlete Prominence Grading */
+.coach-athlete-grade-dark {
+  filter: contrast(1.10) brightness(1.12) saturate(0.88);
+}
+
+.coach-athlete-grade-female {
+  filter: contrast(1.06) brightness(1.04) saturate(0.92);
+}

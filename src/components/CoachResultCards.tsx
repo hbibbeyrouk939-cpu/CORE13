@@ -75,6 +75,10 @@ function resolveWorkoutImage(result: CoachResult): {
   src: string;
   alt: Record<Lang, string>;
   positionClass: string;
+  gradeClass: string;
+  width: number;
+  height: number;
+  isSculptedDark: boolean;
 } {
   if (result.input.gender === 'female') {
     if (result.input.goal === 'female_healthy_gain') {
@@ -84,7 +88,11 @@ function resolveWorkoutImage(result: CoachResult): {
           ar: 'تمرين مقاومة أنثوي محتشم لتناسق القوام وزيادة الوزن الصحية',
           fr: 'Séance féminine modeste de renforcement pour une prise de poids saine',
         },
-        positionClass: 'object-[center_18%]',
+        positionClass: 'object-[50%_14%]',
+        gradeClass: 'coach-athlete-grade-female',
+        width: 900,
+        height: 1200,
+        isSculptedDark: false,
       };
     }
     return {
@@ -93,7 +101,11 @@ function resolveWorkoutImage(result: CoachResult): {
         ar: 'تمرين شدّ وكارديو أنثوي محتشم للتنشيف الصحي وحرق الدهون',
         fr: 'Séance féminine modeste de tonification et cardio doux',
       },
-      positionClass: 'object-[center_15%]',
+      positionClass: 'object-[50%_12%]',
+      gradeClass: 'coach-athlete-grade-female',
+      width: 900,
+      height: 1200,
+      isSculptedDark: false,
     };
   }
 
@@ -106,20 +118,28 @@ function resolveWorkoutImage(result: CoachResult): {
     return {
       src: '/images/coach-workout-male-cut.webp',
       alt: {
-        ar: 'تمرين حرق دهون ومقاومة سينمائي في الجيم',
-        fr: 'Entraînement perte de gras et conditionnement en salle',
+        ar: 'نحت عضلي كلاسيكي يرمز للتنشيف والدقة العضلية',
+        fr: 'Sculpture athlétique symbolisant sèche et définition musculaire',
       },
-      positionClass: 'object-[center_16%]',
+      positionClass: 'object-[50%_0%]',
+      gradeClass: 'coach-athlete-grade-dark',
+      width: 1080,
+      height: 1517,
+      isSculptedDark: true,
     };
   }
 
   return {
     src: '/images/coach-workout-male-build.webp',
     alt: {
-      ar: 'تمرين أوزان وبناء عضلي سينمائي في الجيم',
-      fr: 'Entraînement musculation aux haltères en salle',
+      ar: 'بنية عضلية بارزة للظهر والكتفين ترمز للقوة والبناء العضلي',
+      fr: 'Physique athlétique sculpté symbolisant force et prise de muscle',
     },
-    positionClass: 'object-[center_12%]',
+    positionClass: 'object-[50%_16%]',
+    gradeClass: 'coach-athlete-grade-dark',
+    width: 1080,
+    height: 1210,
+    isSculptedDark: true,
   };
 }
 
@@ -269,45 +289,90 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
       </section>
 
       {/* ===================================================================
-          02 / WORKOUT — FULL-BLEED CINEMATIC ATHLETE POSTER + ICE-GLASS DOCK
+          02 / WORKOUT — SEAMLESS OBSIDIAN-DISSOLVE STAGE (Why Protein / Creatine Style)
           =================================================================== */}
-      <section className={`${showcaseFrameClass} coach-reveal coach-delay-3`}>
-        {/* Full-bleed cinematic portrait poster — zero face clipping */}
-        <div className="relative h-[340px] sm:h-[400px] w-full bg-[#071225] overflow-hidden">
+      <section className="relative overflow-hidden w-full rounded-none sm:rounded-[26px] border-y border-x-0 sm:border border-white/20 bg-[#050D20] text-white shadow-[0_22px_56px_rgba(5,13,32,0.52)] coach-reveal coach-delay-3">
+        {/* Signature subtle grain texture from Why Protein / Why Creatine */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-25 z-[1]"
+        />
+
+        {/* Seamless full-bleed background athlete layer with multi-stop obsidian dissolve */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[640px] overflow-hidden"
+        >
           <img
             src={workoutVisual.src}
             alt={workoutVisual.alt[lang]}
-            width={900}
-            height={1200}
+            width={workoutVisual.width}
+            height={workoutVisual.height}
             loading="lazy"
             decoding="async"
-            className={`h-full w-full object-cover ${workoutVisual.positionClass}`}
+            className={`h-full w-full object-cover opacity-95 ${workoutVisual.positionClass} ${workoutVisual.gradeClass}`}
           />
+
+          {/* Subtle cool cyan studio rim halo harmonizing sculpted highlights with CORE navy */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#060F22]/70 to-transparent"
+            className="absolute inset-0"
+            style={{
+              background: workoutVisual.isSculptedDark
+                ? 'radial-gradient(ellipse 76% 62% at 50% 34%, rgba(56, 189, 248, 0.14) 0%, rgba(5, 13, 32, 0.18) 62%, #050D20 100%)'
+                : 'radial-gradient(ellipse 76% 62% at 50% 36%, rgba(56, 189, 248, 0.12) 0%, rgba(5, 13, 32, 0.30) 64%, #050D20 100%)',
+            }}
           />
-          <div className="absolute top-3.5 inset-x-4 flex flex-wrap items-center justify-between gap-2">
-            <span className={floatingChipClass}>
-              {isAr ? '02 / برنامج التمرين' : '02 / ENTRAÎNEMENT'}
-            </span>
-            <span className={floatingChipClass}>{workoutDaysSubtitle}</span>
-          </div>
+
+          {/* Multi-stop vertical fade (identical technique to EducationalFeatureSection) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(5,13,32,0.48) 0%, rgba(5,13,32,0.04) 14%, rgba(5,13,32,0.02) 44%, rgba(5,13,32,0.56) 62%, rgba(5,13,32,0.88) 78%, #050D20 96%, #050D20 100%)',
+            }}
+          />
         </div>
 
-        {/* Rising Translucent Bluish-White Ice-Glass Lower Dock */}
-        <div className="coach-ice-sheet relative z-10 -mt-6 rounded-t-[24px] border-t-[1.5px] border-b border-white/90 sm:border-b-0 px-4 sm:px-5 pt-4 pb-5 text-[#07142C] space-y-3">
-          <h2 className="text-[17px] sm:text-xl font-extrabold text-[#07142C] leading-snug">
-            {isFemale
-              ? isAr
-                ? 'برنامجك التدريبي الأنثوي'
-                : 'Votre programme féminin'
-              : isAr
-              ? 'مقادير التمرين والأوزان'
-              : 'Volume d’entraînement & charges'}
-          </h2>
+        {/* Top floating status chips over upper dark studio margin */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
+          <span className={floatingChipClass}>
+            {isAr ? '02 / برنامج التمرين' : '02 / ENTRAÎNEMENT'}
+          </span>
+          <span className={floatingChipClass}>{workoutDaysSubtitle}</span>
+        </div>
 
-          <div className="space-y-2.5">
+        {/* Content rises organically out of the dissolved lower athlete backdrop (ZERO harsh seam!) */}
+        <div className="relative z-10 pt-[275px] sm:pt-[335px] px-3 sm:px-5 pb-5 space-y-3.5">
+          {/* Signature Why Protein / Why Creatine Index Line + Luminous Headline */}
+          <div className="px-1.5 space-y-2">
+            <div className="flex items-center gap-3">
+              <span className="font-display text-[11px] font-extrabold tracking-[0.2em] uppercase text-sky-300">
+                {isAr ? 'خطة الأداء' : 'PERFORMANCE'}
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-[2px] w-16 opacity-90"
+                style={{
+                  background: isAr
+                    ? 'linear-gradient(270deg, #38BDF8 0%, transparent 100%)'
+                    : 'linear-gradient(90deg, #38BDF8 0%, transparent 100%)',
+                }}
+              />
+            </div>
+
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-[0_2px_14px_rgba(5,13,32,0.95)]">
+              {isFemale
+                ? isAr
+                  ? 'برنامجك التدريبي الأنثوي'
+                  : 'Votre programme féminin'
+                : isAr
+                ? 'مقادير التمرين والأوزان'
+                : 'Volume d’entraînement & charges'}
+            </h2>
+          </div>
+
+          {/* Floating Frosted Bluish-White Ice-Glass Card nested cleanly inside the dissolved obsidian stage */}
+          <div className="coach-ice-sheet rounded-[22px] border border-white/85 p-3.5 sm:p-4 text-[#07142C] space-y-2.5">
             <div className="coach-ice-cell rounded-2xl border-s-[3.5px] border-s-[#0284C7] p-3 sm:p-3.5 flex items-start gap-2.5">
               <Dumbbell
                 className="h-4 w-4 shrink-0 mt-0.5 text-[#0284C7]"
@@ -343,67 +408,67 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* 7-Day Schedule Pill Toggle */}
-          <button
-            type="button"
-            aria-expanded={scheduleOpen}
-            onClick={() => setScheduleOpen((prev) => !prev)}
-            className="min-h-[44px] w-full rounded-full border border-white bg-white/85 px-4 py-2 flex items-center justify-between gap-2 text-xs font-extrabold text-[#07142C] shadow-sm hover:border-[#0284C7] hover:text-[#0284C7] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
-          >
-            <span className="inline-flex items-center gap-2 min-w-0">
-              <CalendarDays
-                className="h-4 w-4 text-[#0284C7] shrink-0"
-                aria-hidden="true"
-              />
-              <span className="truncate">
-                {scheduleOpen
-                  ? isAr
-                    ? 'إخفاء جدول الأسبوع (7 أيام)'
-                    : 'Masquer le programme (7 j)'
-                  : isAr
-                  ? 'عرض توزيع الأسبوع (7 أيام)'
-                  : 'Voir le programme de la semaine (7 j)'}
+            {/* 7-Day Schedule Pill Toggle */}
+            <button
+              type="button"
+              aria-expanded={scheduleOpen}
+              onClick={() => setScheduleOpen((prev) => !prev)}
+              className="min-h-[44px] w-full rounded-full border border-white bg-white/85 px-4 py-2 flex items-center justify-between gap-2 text-xs font-extrabold text-[#07142C] shadow-sm hover:border-[#0284C7] hover:text-[#0284C7] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <CalendarDays
+                  className="h-4 w-4 text-[#0284C7] shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="truncate">
+                  {scheduleOpen
+                    ? isAr
+                      ? 'إخفاء جدول الأسبوع (7 أيام)'
+                      : 'Masquer le programme (7 j)'
+                    : isAr
+                    ? 'عرض توزيع الأسبوع (7 أيام)'
+                    : 'Voir le programme de la semaine (7 j)'}
+                </span>
               </span>
-            </span>
-            {scheduleOpen ? (
-              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
-          </button>
+              {scheduleOpen ? (
+                <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+            </button>
 
-          {scheduleOpen ? (
-            <div className="pt-2 space-y-2 border-t border-[#07142C]/10">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                {result.workout.schedule.map((day, idx) => (
-                  <div
-                    key={idx}
-                    className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs border ${
-                      day.isRest
-                        ? 'bg-white/60 border-white/85 text-[#475569]'
-                        : 'bg-[#E0F2FE]/80 border-[#7DD3FC]/70 text-[#07142C]'
-                    }`}
-                  >
-                    <span
-                      className={`font-extrabold shrink-0 ${
-                        day.isRest ? 'text-[#475569]' : 'text-[#0284C7]'
+            {scheduleOpen ? (
+              <div className="pt-2 space-y-2 border-t border-[#07142C]/10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {result.workout.schedule.map((day, idx) => (
+                    <div
+                      key={idx}
+                      className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs border ${
+                        day.isRest
+                          ? 'bg-white/60 border-white/85 text-[#475569]'
+                          : 'bg-[#E0F2FE]/80 border-[#7DD3FC]/70 text-[#07142C]'
                       }`}
                     >
-                      {day.dayLabel[lang]}
-                    </span>
-                    <span className="font-bold text-end min-w-0">
-                      <BidiAutoText text={day.focus[lang]} />
-                    </span>
-                  </div>
-                ))}
+                      <span
+                        className={`font-extrabold shrink-0 ${
+                          day.isRest ? 'text-[#475569]' : 'text-[#0284C7]'
+                        }`}
+                      >
+                        {day.dayLabel[lang]}
+                      </span>
+                      <span className="font-bold text-end min-w-0">
+                        <BidiAutoText text={day.focus[lang]} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] font-medium text-[#2B4263] leading-relaxed pt-0.5">
+                  {result.workout.weeklyNote[lang]}
+                </p>
               </div>
-              <p className="text-[11px] font-medium text-[#2B4263] leading-relaxed pt-0.5">
-                {result.workout.weeklyNote[lang]}
-              </p>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       </section>
 
