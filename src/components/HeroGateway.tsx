@@ -361,7 +361,7 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             <div dir="ltr" className="mt-[2.4dvh] flex flex-col items-start">
               <h1
                 dir={isRtl ? 'rtl' : 'ltr'}
-                className="w-full text-left text-[clamp(2.25rem,11vw,3.2rem)] font-extrabold leading-[1.06] tracking-tight"
+                className="w-full text-left text-[clamp(1.85rem,8.8vw,2.65rem)] font-extrabold leading-[1.12] tracking-tight"
               >
                 <span className="hero-gw-feather-line hero-gw-line1 block pb-0.5">
                   <span className="hero-gw-sheen-white">{g.titleLine1}</span>

@@ -224,7 +224,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(6, 15, 34, 0.84) 0%, rgba(7, 20, 44, 0.36) 22%, rgba(16, 40, 74, 0.14) 50%, rgba(180, 214, 245, 0.14) 78%, rgba(8, 22, 48, 0.56) 100%)',
+              'linear-gradient(180deg, rgba(6, 11, 22, 0.84) 0%, rgba(6, 14, 28, 0.42) 24%, rgba(6, 14, 28, 0.24) 54%, rgba(6, 14, 28, 0.36) 80%, rgba(6, 11, 22, 0.68) 100%)',
           }}
         />
       </div>
