@@ -217,14 +217,18 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
           height={1000}
           loading="eager"
           decoding="async"
-          className="h-full w-full object-cover object-center opacity-95"
+          className={`h-full w-full object-cover object-center transition-opacity duration-300 ${
+            step === 'result' ? 'opacity-25' : 'opacity-95'
+          }`}
         />
-        {/* Light atmospheric veil: protects top header readability & adds cool glacial depth without dulling natural gym colors */}
+        {/* Adaptive atmospheric veil: natural gym ambiance on Input step, deep clean obsidian on Results step (zero wall-logo bleed) */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 transition-all duration-300"
           style={{
             background:
-              'linear-gradient(180deg, rgba(6, 11, 22, 0.84) 0%, rgba(6, 14, 28, 0.42) 24%, rgba(6, 14, 28, 0.24) 54%, rgba(6, 14, 28, 0.36) 80%, rgba(6, 11, 22, 0.68) 100%)',
+              step === 'result'
+                ? 'linear-gradient(180deg, rgba(4, 8, 18, 0.94) 0%, rgba(4, 9, 20, 0.88) 45%, rgba(4, 8, 18, 0.96) 100%)'
+                : 'linear-gradient(180deg, rgba(6, 11, 22, 0.84) 0%, rgba(6, 14, 28, 0.42) 24%, rgba(6, 14, 28, 0.24) 54%, rgba(6, 14, 28, 0.36) 80%, rgba(6, 11, 22, 0.68) 100%)',
           }}
         />
       </div>
@@ -388,19 +392,45 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
             />
           ) : (
             <div className="space-y-5">
-              {/* Frosted Glacial Advice Summary Card */}
-              <section className="coach-ice-sheet coach-reveal w-full rounded-t-[24px] rounded-b-none border-t-[1.5px] border-b border-x-0 sm:rounded-[26px] sm:border border-white/90 text-[#07142C] p-4 sm:p-5 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/90 text-[#0284C7] shadow-sm">
+              {/* Dark Editorial Advice Summary Card — unified with 01 & 02 */}
+              <section className="coach-stage-card coach-theme-core coach-reveal w-full rounded-none sm:rounded-[26px] text-white shadow-[0_20px_50px_rgba(4,9,20,0.48)] p-4 sm:p-5 space-y-3">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"
+                />
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="font-display text-[10.5px] font-bold tracking-[0.18em] uppercase"
+                        style={{ color: 'var(--stage-accent)' }}
+                      >
+                        {isAr ? 'توجيه الكوتش' : 'CONSEIL COACH'}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-[1.5px] w-12 rounded-full"
+                        style={{
+                          background: isAr
+                            ? 'linear-gradient(270deg, var(--stage-accent) 0%, transparent 100%)'
+                            : 'linear-gradient(90deg, var(--stage-accent) 0%, transparent 100%)',
+                        }}
+                      />
+                    </div>
+                    <h2 className="text-base sm:text-lg font-extrabold text-white leading-snug">
+                      {isAr ? 'خلاصة النصيحة' : 'Conseil essentiel'}
+                    </h2>
+                  </div>
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/15 border border-sky-300/25 text-sky-300">
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <h2 className="text-sm sm:text-base font-extrabold text-[#07142C]">
-                    {isAr ? 'خلاصة النصيحة' : 'Conseil essentiel'}
-                  </h2>
                 </div>
-                <p className="text-xs sm:text-sm text-[#1E293B] font-medium leading-relaxed">
-                  {liveResult.adviceSummary[lang]}
-                </p>
+
+                <div className="relative z-10 coach-stage-cell rounded-2xl p-3.5">
+                  <p className="text-xs sm:text-sm text-slate-100/95 font-medium leading-relaxed">
+                    {liveResult.adviceSummary[lang]}
+                  </p>
+                </div>
               </section>
 
               {/* Centerpiece Cinematic Macro Telemetry Stage */}
@@ -413,78 +443,85 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               {/* Frosted Photo Nutrition, Workout & Recommendation Cards */}
               <CoachResultCards lang={lang} result={liveResult} />
 
-              {/* Primary Bilingual PDF Download CTA + In-App Fallback */}
-              <div className="pt-2 px-4 sm:px-0 space-y-3">
-                <button
-                  type="button"
-                  onClick={handleDownloadPdf}
-                  disabled={pdfStatus === 'generating'}
-                  className="min-h-[54px] w-full rounded-full bg-gradient-to-r from-[#061A3A] via-[#0275B8] to-[#0EA5E9] px-6 py-3 text-sm sm:text-base font-extrabold text-white shadow-[0_12px_32px_rgba(14,165,233,0.42)] border border-[#7DD3FC]/50 inline-flex items-center justify-center gap-2.5 hover:brightness-110 active:scale-[0.985] disabled:opacity-75 transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F]"
-                >
-                  {pdfStatus === 'generating' ? (
-                    <Loader2 className="h-5 w-5 animate-spin shrink-0" aria-hidden="true" />
-                  ) : pdfStatus === 'done' ? (
-                    <CheckCircle2 className="h-5 w-5 text-[#BAE6FD] shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Download className="h-5 w-5 text-[#BAE6FD] shrink-0" aria-hidden="true" />
-                  )}
-                  <span>
-                    {pdfStatus === 'generating'
-                      ? isAr
-                        ? 'جاري تجهيز ملف PDF...'
-                        : 'Génération du PDF...'
-                      : pdfStatus === 'done'
-                      ? isAr
-                        ? 'تم تنزيل الخطة بنجاح (PDF)'
-                        : 'Plan téléchargé avec succès (PDF)'
-                      : pdfStatus === 'error'
-                      ? isAr
-                        ? 'تعذّر التنزيل — أعد المحاولة'
-                        : 'Échec — réessayer le téléchargement'
-                      : isAr
-                      ? 'تنزيل الخطة الغذائية والتدريبية (PDF)'
-                      : 'Télécharger mon plan complet (PDF)'}
-                  </span>
-                </button>
+              {/* Grounded Obsidian Action Dock (PDF Download + Edit + Disclaimer) */}
+              <div className="coach-stage-card coach-theme-core w-full rounded-none sm:rounded-[26px] px-4 py-5 sm:p-6 space-y-3 shadow-[0_20px_50px_rgba(4,9,20,0.48)]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"
+                />
 
-                {pdfFallbackUrl ? (
-                  <div className="flex justify-center">
-                    <a
-                      href={pdfFallbackUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download={pdfFilename}
-                      className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[#07142C]/70 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-[#BAE6FD] hover:bg-[#07142C]/90 hover:text-white transition-colors touch-manipulation"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {isAr
-                          ? 'لم يبدأ التنزيل؟ افتح ملف PDF مباشرة'
-                          : 'Téléchargement bloqué ? Ouvrir le PDF directement'}
-                      </span>
-                    </a>
+                <div className="relative z-10 space-y-3">
+                  <button
+                    type="button"
+                    onClick={handleDownloadPdf}
+                    disabled={pdfStatus === 'generating'}
+                    className="min-h-[54px] w-full rounded-full bg-gradient-to-l from-[#061A3A] via-[#0B2A54] to-[#0284C7] px-6 py-3 text-sm sm:text-base font-extrabold text-white shadow-[0_12px_30px_rgba(2,132,199,0.34)] border border-sky-300/45 inline-flex items-center justify-center gap-2.5 hover:brightness-110 active:scale-[0.985] disabled:opacity-75 transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F]"
+                  >
+                    {pdfStatus === 'generating' ? (
+                      <Loader2 className="h-5 w-5 animate-spin shrink-0" aria-hidden="true" />
+                    ) : pdfStatus === 'done' ? (
+                      <CheckCircle2 className="h-5 w-5 text-sky-200 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Download className="h-5 w-5 text-sky-200 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>
+                      {pdfStatus === 'generating'
+                        ? isAr
+                          ? 'جاري تجهيز ملف PDF...'
+                          : 'Génération du PDF...'
+                        : pdfStatus === 'done'
+                        ? isAr
+                          ? 'تم تنزيل الخطة بنجاح (PDF)'
+                          : 'Plan téléchargé avec succès (PDF)'
+                        : pdfStatus === 'error'
+                        ? isAr
+                          ? 'تعذّر التنزيل — أعد المحاولة'
+                          : 'Échec — réessayer le téléchargement'
+                        : isAr
+                        ? 'تنزيل الخطة الغذائية والتدريبية (PDF)'
+                        : 'Télécharger mon plan complet (PDF)'}
+                    </span>
+                  </button>
+
+                  {pdfFallbackUrl ? (
+                    <div className="flex justify-center">
+                      <a
+                        href={pdfFallbackUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download={pdfFilename}
+                        className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-4 py-1.5 text-xs font-bold text-sky-200 hover:bg-white/[0.12] hover:text-white transition-colors touch-manipulation"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>
+                          {isAr
+                            ? 'لم يبدأ التنزيل؟ افتح ملف PDF مباشرة'
+                            : 'Téléchargement bloqué ? Ouvrir le PDF directement'}
+                        </span>
+                      </a>
+                    </div>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    onClick={goToInputStep}
+                    className="min-h-[48px] w-full rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-slate-100 inline-flex items-center justify-center gap-2 hover:bg-white/[0.09] hover:border-white/25 transition-colors touch-manipulation"
+                  >
+                    <SlidersHorizontal className="h-4 w-4 text-sky-300" aria-hidden="true" />
+                    <span>
+                      {isAr ? 'تعديل البيانات أو الهدف' : 'Modifier mes données ou mon objectif'}
+                    </span>
+                  </button>
+
+                  <p className="text-center text-[11px] font-medium text-slate-400 leading-relaxed pt-2 px-1">
+                    {liveResult.disclaimer[lang]}
+                  </p>
+
+                  <div className="pt-2 flex items-center justify-center gap-3 text-[11px] font-bold tracking-wider text-slate-400">
+                    <span className="h-px w-8 bg-white/15" aria-hidden="true" />
+                    <span>CORE | BUILD A STRONGER YOU</span>
+                    <span className="h-px w-8 bg-white/15" aria-hidden="true" />
                   </div>
-                ) : null}
-
-                <button
-                  type="button"
-                  onClick={goToInputStep}
-                  className="min-h-[48px] w-full rounded-full border border-white/30 bg-[#07142C]/65 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 hover:bg-[#07142C]/85 transition-colors touch-manipulation"
-                >
-                  <SlidersHorizontal className="h-4 w-4 text-[#7DD3FC]" aria-hidden="true" />
-                  <span>
-                    {isAr ? 'تعديل البيانات أو الهدف' : 'Modifier mes données ou mon objectif'}
-                  </span>
-                </button>
-
-                <p className="text-center text-[11px] font-medium text-white/95 leading-relaxed pt-1 drop-shadow-[0_1px_6px_rgba(6,13,31,0.95)] px-2">
-                  {liveResult.disclaimer[lang]}
-                </p>
-
-                <div className="pt-2 flex items-center justify-center gap-3 text-[11px] font-bold tracking-wider text-white/80 drop-shadow-[0_1px_4px_rgba(6,13,31,0.9)]">
-                  <span className="h-px w-8 bg-white/30" aria-hidden="true" />
-                  <span>CORE | BUILD A STRONGER YOU</span>
-                  <span className="h-px w-8 bg-white/30" aria-hidden="true" />
                 </div>
               </div>
             </div>

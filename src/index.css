@@ -1184,3 +1184,65 @@ html[dir='rtl'] .core-menu-panel--open {
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-inline-start: 2.5px solid var(--stage-accent);
 }
+
+/* ===== CORE30: Unified Obsidian Telemetry & Studio Supplement Themes ===== */
+.coach-theme-core {
+  --stage-bg: #070d1a;
+  --stage-bg-rgb: 7, 13, 26;
+  --stage-accent: #7dd3fc;
+  --stage-accent-soft: rgba(125, 211, 252, 0.11);
+  --stage-border: rgba(148, 197, 255, 0.18);
+  --stage-panel: rgba(13, 21, 38, 0.78);
+  --stage-cell: rgba(255, 255, 255, 0.04);
+}
+
+.coach-theme-studio {
+  --stage-bg: #060b16;
+  --stage-bg-rgb: 6, 11, 22;
+  --stage-accent: #38bdf8;
+  --stage-accent-soft: rgba(56, 189, 248, 0.12);
+  --stage-border: rgba(148, 197, 255, 0.18);
+  --stage-panel: rgba(12, 20, 36, 0.80);
+  --stage-cell: rgba(255, 255, 255, 0.04);
+}
+
+/* Dark Studio Product Pedestal — refined radial rim light + grounded shadow (zero milky box) */
+.coach-product-stage-dark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coach-product-stage-dark::before {
+  content: '';
+  position: absolute;
+  inset: 6% 4% 12% 4%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(186, 230, 253, 0.17) 0%,
+    rgba(56, 189, 248, 0.08) 44%,
+    rgba(6, 11, 22, 0) 74%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.coach-product-stage-dark::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 14%;
+  right: 14%;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.25) 52%,
+    rgba(0, 0, 0, 0) 78%
+  );
+  pointer-events: none;
+  z-index: 0;
+}

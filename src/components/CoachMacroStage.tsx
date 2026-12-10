@@ -141,9 +141,9 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
     kcal: number;
     percent: number;
     color: string;
-    activeAccent: string;
     glow: string;
     bgAccent: string;
+    borderAccent: string;
     Icon: typeof Dumbbell;
     shortRole: Record<Lang, string>;
     insight: Record<Lang, string>;
@@ -155,10 +155,10 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
       grams: macros.proteinGrams,
       kcal: macros.proteinGrams * 4,
       percent: macros.proteinPercent,
-      color: '#0284C7',
-      activeAccent: '#7DD3FC',
-      glow: 'rgba(2, 132, 199, 0.28)',
-      bgAccent: 'rgba(2, 132, 199, 0.14)',
+      color: '#38BDF8',
+      glow: 'rgba(56, 189, 248, 0.24)',
+      bgAccent: 'rgba(56, 189, 248, 0.13)',
+      borderAccent: 'rgba(56, 189, 248, 0.45)',
       Icon: Dumbbell,
       shortRole: { ar: 'بناء واستشفاء', fr: 'Muscle & récup.' },
       insight: {
@@ -179,10 +179,10 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
       grams: macros.carbsGrams,
       kcal: macros.carbsGrams * 4,
       percent: macros.carbsPercent,
-      color: '#0B2447',
-      activeAccent: '#E0F2FE',
-      glow: 'rgba(11, 36, 71, 0.22)',
-      bgAccent: 'rgba(11, 36, 71, 0.11)',
+      color: '#E2E8F0',
+      glow: 'rgba(226, 232, 240, 0.18)',
+      bgAccent: 'rgba(226, 232, 240, 0.10)',
+      borderAccent: 'rgba(226, 232, 240, 0.42)',
       Icon: Zap,
       shortRole: { ar: 'طاقة التمرين', fr: 'Énergie séance' },
       insight: {
@@ -197,10 +197,10 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
       grams: macros.fatsGrams,
       kcal: macros.fatsGrams * 9,
       percent: macros.fatsPercent,
-      color: '#D97706',
-      activeAccent: '#FCD34D',
-      glow: 'rgba(217, 119, 6, 0.28)',
-      bgAccent: 'rgba(217, 119, 6, 0.14)',
+      color: '#E5B869',
+      glow: 'rgba(229, 184, 105, 0.24)',
+      bgAccent: 'rgba(229, 184, 105, 0.13)',
+      borderAccent: 'rgba(229, 184, 105, 0.45)',
       Icon: Droplets,
       shortRole: { ar: 'هرمونات ومفاصل', fr: 'Hormones & vitalité' },
       insight: {
@@ -218,7 +218,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
   ];
 
   const activeItem = macroCards.find((m) => m.key === activeMacro) ?? null;
-  const ambientColor = activeItem ? activeItem.glow : 'rgba(56, 189, 248, 0.22)';
+  const ambientColor = activeItem ? activeItem.glow : 'rgba(56, 189, 248, 0.11)';
 
   const numberFormatter = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-US', {
     maximumFractionDigits: 0,
@@ -237,33 +237,39 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
           ? 'مسرح الاحتياجات اليومية من السعرات والماكروز'
           : 'Tableau de bord calories et macros'
       }
-      className="coach-ice-sheet coach-reveal coach-delay-1 relative overflow-hidden w-full rounded-t-[24px] rounded-b-none border-t-[1.5px] border-b border-x-0 sm:rounded-[26px] sm:border border-white/90 text-[#07142C] p-4 sm:p-6"
+      className="coach-stage-card coach-theme-core coach-reveal coach-delay-1 w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] p-4 sm:p-6"
     >
-      {/* Dynamic Subtle Glacial Halo reacting smoothly to selected macro */}
+      {/* Subtle grain texture matching 01 & 02 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-72 sm:w-96 rounded-full blur-3xl transition-colors duration-500"
+        className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"
+      />
+
+      {/* Restrained Top Ambient Glow reacting to active macro */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-56 w-72 sm:w-96 rounded-full blur-3xl transition-colors duration-500 z-0"
         style={{ background: ambientColor }}
       />
 
       {/* Top Telemetry Meta Strip (BMI + Daily Hydration) */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#07142C]/10">
-        <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#334E6F]">
-          <Activity className="h-3.5 w-3.5 text-[#0284C7] shrink-0" aria-hidden="true" />
-          <BidiNum className="text-[#07142C] font-extrabold">{`BMI ${bmi}`}</BidiNum>
-          <span className="text-[#07142C]/25">·</span>
-          <span className="text-[#1E3557] font-bold">{bmiLabel[lang]}</span>
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-white/10">
+        <div className="inline-flex items-center gap-1.5 text-[11.5px] sm:text-xs font-bold text-slate-300">
+          <Activity className="h-3.5 w-3.5 text-sky-300 shrink-0" aria-hidden="true" />
+          <BidiNum className="text-white font-extrabold">{`BMI ${bmi}`}</BidiNum>
+          <span className="text-white/25">·</span>
+          <span className="text-slate-200 font-semibold">{bmiLabel[lang]}</span>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/75 border border-white px-2.5 py-1 text-[11px] font-bold text-[#0369A1] shadow-sm">
-          <Droplets className="h-3.5 w-3.5 text-[#0284C7] shrink-0" aria-hidden="true" />
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] border border-white/15 px-3 py-1 text-[11px] font-bold text-sky-200">
+          <Droplets className="h-3.5 w-3.5 text-sky-300 shrink-0" aria-hidden="true" />
           <span>{isAr ? 'الماء اليومي:' : 'Eau / jour :'}</span>
-          <BidiNum className="text-[#07142C] font-extrabold">{macros.waterLiters}</BidiNum>
+          <BidiNum className="text-white font-extrabold">{macros.waterLiters}</BidiNum>
         </div>
       </div>
 
-      {/* Centerpiece 210° Segmented Calorie Arc Gauge on Ice-Glass */}
-      <div className="relative z-10 mt-3 flex flex-col items-center">
+      {/* Centerpiece 210° Segmented Obsidian Calorie Arc Gauge */}
+      <div className="relative z-10 mt-4 flex flex-col items-center">
         <div className="relative w-full max-w-[330px] aspect-[320/206] flex items-center justify-center">
           <svg
             viewBox="0 0 320 206"
@@ -273,7 +279,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
             <path
               d={describeArc(cx, cy, radius + 12, startDeg, startDeg + totalSpan)}
               fill="none"
-              stroke="rgba(7, 20, 44, 0.06)"
+              stroke="rgba(255, 255, 255, 0.05)"
               strokeWidth="1.5"
               strokeLinecap="round"
             />
@@ -281,7 +287,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
             <path
               d={describeArc(cx, cy, radius, startDeg, startDeg + totalSpan)}
               fill="none"
-              stroke="rgba(7, 20, 44, 0.10)"
+              stroke="rgba(255, 255, 255, 0.08)"
               strokeWidth="12"
               strokeLinecap="round"
             />
@@ -293,7 +299,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
                 y1={tk.p1.y}
                 x2={tk.p2.x}
                 y2={tk.p2.y}
-                stroke={tk.isMajor ? 'rgba(7, 20, 44, 0.40)' : 'rgba(7, 20, 44, 0.18)'}
+                stroke={tk.isMajor ? 'rgba(226, 232, 240, 0.40)' : 'rgba(148, 163, 184, 0.18)'}
                 strokeWidth={tk.isMajor ? '1.8' : '1.1'}
                 strokeLinecap="round"
               />
@@ -308,7 +314,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
                   d={m.arcPath}
                   fill="none"
                   stroke={m.color}
-                  strokeWidth={isSelected ? '15' : '12'}
+                  strokeWidth={isSelected ? '14.5' : '11.5'}
                   strokeLinecap="round"
                   pathLength={100}
                   strokeDasharray="100"
@@ -316,10 +322,10 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
                   onClick={() => toggleMacro(m.key)}
                   className="cursor-pointer"
                   style={{
-                    opacity: isDimmed ? 0.25 : 1,
+                    opacity: isDimmed ? 0.24 : 1,
                     filter: isSelected
                       ? `drop-shadow(0 0 10px ${m.glow})`
-                      : `drop-shadow(0 2px 4px ${m.glow})`,
+                      : `drop-shadow(0 0 4px ${m.glow})`,
                     transition: reducedMotion
                       ? 'opacity 150ms ease'
                       : 'stroke-dashoffset 880ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease, stroke-width 200ms ease',
@@ -331,23 +337,23 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
 
           {/* Centered Display Calories inside the dial */}
           <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex flex-col items-center text-center">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/85 border border-white text-[#0284C7] shadow-sm mb-1">
-              <Flame className="h-4 w-4" aria-hidden="true" />
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] border border-white/15 text-sky-300 mb-1.5">
+              <Flame className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
 
-            <BidiNum className="font-display text-[2.45rem] sm:text-[2.9rem] leading-none font-extrabold tracking-tight text-[#07142C] tabular-nums">
+            <BidiNum className="font-display text-[2.45rem] sm:text-[2.9rem] leading-none font-extrabold tracking-tight text-white tabular-nums">
               {formattedCalories}
             </BidiNum>
 
-            <span className="mt-1 text-[11.5px] font-bold text-[#334E6F]">
+            <span className="mt-1.5 text-[11.5px] font-semibold text-slate-300">
               {isAr ? 'سعرة حرارية يومياً' : 'kcal / jour'}
             </span>
 
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
-              <span className="inline-flex items-center rounded-full bg-[#071A36] border border-[#38BDF8]/40 px-3 py-0.5 text-[11px] font-extrabold text-[#7DD3FC] shadow-sm">
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+              <span className="inline-flex items-center rounded-full bg-sky-400/15 border border-sky-300/35 px-3 py-0.5 text-[11px] font-extrabold text-sky-200">
                 {deltaLabel}
               </span>
-              <span className="inline-flex items-center rounded-full bg-white/80 border border-white px-2.5 py-0.5 text-[10.5px] font-bold text-[#2B4263]">
+              <span className="inline-flex items-center rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-300">
                 <BidiNum>
                   {isAr ? `الثبات: ${formattedTdee}` : `Maintien : ${formattedTdee}`}
                 </BidiNum>
@@ -357,7 +363,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
         </div>
       </div>
 
-      {/* Three Interactive Frosted Macro Capsules */}
+      {/* Three Interactive Obsidian-Glass Macro Capsules */}
       <div className="relative z-10 mt-5 grid grid-cols-3 gap-2 sm:gap-3">
         {macroCards.map((m) => {
           const Icon = m.Icon;
@@ -369,64 +375,51 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
               type="button"
               aria-pressed={isSelected}
               onClick={() => toggleMacro(m.key)}
-              className={`rounded-2xl p-2.5 sm:p-3.5 text-start border transition-all duration-200 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
-                isSelected
-                  ? 'bg-gradient-to-b from-[#061A3A] to-[#0B2A54] text-white border-[#38BDF8]/70 shadow-[0_12px_26px_rgba(6,26,58,0.34)] -translate-y-0.5'
-                  : 'coach-ice-cell text-[#07142C] hover:border-[#0284C7]/55'
-              } ${isDimmed ? 'opacity-75' : 'opacity-100'}`}
+              className={`rounded-2xl p-2.5 sm:p-3.5 text-start border transition-all duration-200 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
+                isSelected ? '-translate-y-0.5' : 'hover:bg-white/[0.07]'
+              } ${isDimmed ? 'opacity-55' : 'opacity-100'}`}
+              style={{
+                background: isSelected ? m.bgAccent : 'rgba(255, 255, 255, 0.04)',
+                borderColor: isSelected ? m.borderAccent : 'rgba(255, 255, 255, 0.10)',
+                boxShadow: isSelected ? `0 10px 26px ${m.glow}` : undefined,
+              }}
             >
               <div className="flex items-center justify-between gap-1">
                 <span
                   className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
                   style={{
-                    backgroundColor: isSelected ? 'rgba(255,255,255,0.14)' : m.bgAccent,
-                    color: isSelected ? m.activeAccent : m.color,
+                    backgroundColor: m.bgAccent,
+                    color: m.color,
                   }}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <BidiNum
                   className="text-[11px] sm:text-xs font-extrabold tabular-nums"
-                  style={{ color: isSelected ? m.activeAccent : m.color }}
+                  style={{ color: m.color }}
                 >
                   {`${m.percent}%`}
                 </BidiNum>
               </div>
 
               <div className="mt-2.5">
-                <BidiNum
-                  className={`font-display text-lg sm:text-2xl font-extrabold tabular-nums block leading-tight ${
-                    isSelected ? 'text-white' : 'text-[#07142C]'
-                  }`}
-                >
+                <BidiNum className="font-display text-lg sm:text-2xl font-extrabold text-white tabular-nums block leading-tight">
                   {`${m.grams}g`}
                 </BidiNum>
-                <p
-                  className={`text-[11.5px] sm:text-xs font-extrabold mt-0.5 truncate ${
-                    isSelected ? 'text-white' : 'text-[#07142C]'
-                  }`}
-                >
+                <p className="text-[11.5px] sm:text-xs font-extrabold text-white mt-0.5 truncate">
                   {m.label[lang]}
                 </p>
-                <p
-                  className={`text-[10px] leading-tight mt-0.5 truncate ${
-                    isSelected ? 'text-[#BAE6FD]' : 'text-[#334E6F]'
-                  }`}
-                >
+                <p className="text-[10px] text-slate-300/80 leading-tight mt-0.5 truncate">
                   {m.shortRole[lang]}
                 </p>
               </div>
 
-              <div
-                className={`mt-2.5 h-1.5 w-full rounded-full overflow-hidden ${
-                  isSelected ? 'bg-white/15' : 'bg-[#07142C]/10'
-                }`}
-              >
+              <div className="mt-2.5 h-1.5 w-full rounded-full overflow-hidden bg-white/10">
                 <div
                   className="h-full rounded-full transition-all duration-700"
                   style={{
                     width: mounted ? `${m.percent}%` : '0%',
-                    backgroundColor: isSelected ? m.activeAccent : m.color,
+                    backgroundColor: m.color,
                   }}
                 />
               </div>
@@ -435,16 +428,19 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
         })}
       </div>
 
-      {/* Live Coach Insight Bar */}
+      {/* Interactive Dark-Glass Coach Insight Bar */}
       <div
         aria-live="polite"
-        className="coach-ice-cell relative z-10 mt-3.5 rounded-2xl px-3.5 py-3 space-y-1.5"
+        className="coach-stage-cell relative z-10 mt-3.5 rounded-2xl px-3.5 py-3 space-y-1.5"
+        style={{
+          borderInlineStartColor: activeItem ? activeItem.color : 'var(--stage-accent)',
+        }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#07142C]">
+          <div className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold text-white">
             <Sparkles
               className="h-3.5 w-3.5 shrink-0 transition-colors"
-              style={{ color: activeItem ? activeItem.color : '#0284C7' }}
+              style={{ color: activeItem ? activeItem.color : '#7DD3FC' }}
               aria-hidden="true"
             />
             <span>
@@ -462,6 +458,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
               style={{
                 backgroundColor: activeItem.bgAccent,
                 color: activeItem.color,
+                border: `1px solid ${activeItem.borderAccent}`,
               }}
             >
               <BidiNum>{`${numberFormatter.format(activeItem.kcal)} kcal (${activeItem.percent}%)`}</BidiNum>
@@ -469,7 +466,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
           ) : null}
         </div>
 
-        <p className="text-[11.5px] sm:text-xs text-[#1E3557] font-medium leading-relaxed">
+        <p className="text-[11.5px] sm:text-xs text-slate-200/90 font-medium leading-relaxed">
           {activeItem
             ? activeItem.insight[lang]
             : isAr
@@ -478,8 +475,8 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
         </p>
 
         {macros.usedEffectiveWeight ? (
-          <div className="pt-1.5 mt-1 border-t border-[#07142C]/10 flex items-center gap-1.5 text-[10.5px] text-[#334E6F] font-medium">
-            <Info className="h-3.5 w-3.5 text-[#0284C7] shrink-0" aria-hidden="true" />
+          <div className="pt-1.5 mt-1 border-t border-white/10 flex items-center gap-1.5 text-[10.5px] text-slate-300/85 font-medium">
+            <Info className="h-3.5 w-3.5 text-sky-300 shrink-0" aria-hidden="true" />
             <span>
               {isAr
                 ? `تم احتساب البروتين والدهون على الوزن المرجعي الفعّال (${macros.effectiveWeightKg} كغ) لضمان أرقام عملية وآمنة.`

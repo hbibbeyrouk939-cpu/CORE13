@@ -22,7 +22,7 @@ import {
 } from '../data/coachEngine';
 import { WhatsAppIcon } from './BrandAssets';
 import { SafeImage } from './SafeImage';
-import { BidiAutoText, BidiNum } from './BidiText';
+import { BidiAutoText, BidiLtr, BidiNum } from './BidiText';
 
 interface CoachResultCardsProps {
   lang: Lang;
@@ -159,6 +159,27 @@ function resolveWorkoutVisual(result: CoachResult): {
     width: 1080,
     height: 1506,
   };
+}
+
+function renderSafeProductTitle(name: string, isAr: boolean): React.ReactNode {
+  if (!isAr) {
+    return name;
+  }
+  const plusIdx = name.indexOf('+');
+  if (plusIdx !== -1) {
+    const before = name.slice(0, plusIdx).trim();
+    const after = name.slice(plusIdx + 1).trim();
+    return (
+      <>
+        <BidiAutoText text={before} />
+        <span className="mx-1 text-sky-300 font-extrabold" aria-hidden="true">
+          +
+        </span>
+        <span>{after}</span>
+      </>
+    );
+  }
+  return <BidiAutoText text={name} />;
 }
 
 export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result }) => {
@@ -592,90 +613,108 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
           </div>
         </section>
       ) : productRec && primaryProduct ? (
-        <section className="coach-ice-sheet coach-reveal coach-delay-4 relative overflow-hidden w-full rounded-t-[24px] rounded-b-none border-t-[1.5px] border-b border-x-0 sm:rounded-[26px] sm:border border-white/90 text-[#07142C] px-4 sm:px-6 pt-5 pb-6">
-          <div className="space-y-1 pb-4 border-b border-[#07142C]/10">
-            <span className="block text-[10.5px] font-extrabold tracking-wide text-[#0284C7]">
-              {isAr ? '03 / التوصية الذكية' : '03 / RECOMMANDATION'}
-            </span>
-            <h2 className="text-[18px] sm:text-xl font-extrabold text-[#07142C] leading-snug">
+        <section className="coach-stage-card coach-theme-studio coach-reveal coach-delay-4 w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] px-4 sm:px-6 pt-5 pb-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"
+          />
+
+          {/* Editorial Section Header matching 01 & 02 */}
+          <div className="relative z-10 space-y-1.5 pb-4 border-b border-white/10">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="font-display text-[11px] font-bold tracking-[0.18em] uppercase"
+                style={{ color: 'var(--stage-accent)' }}
+              >
+                {isAr ? '03 / التوصية الذكية' : '03 / RECOMMANDATION'}
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-[1.5px] w-14 rounded-full"
+                style={accentLineStyle}
+              />
+            </div>
+
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight">
               {isAr
                 ? 'مكملك الغذائي المقترح من CORE'
                 : 'Votre complément alimentaire recommandé CORE'}
             </h2>
-            <p className="text-[11px] sm:text-xs font-semibold text-[#334E6F]">
+            <p className="text-[11.5px] sm:text-xs font-medium text-slate-300/85">
               {isAr ? 'مختار تلقائياً حسب هدفك ومقاييسك' : 'Sélectionné selon votre objectif'}
             </p>
           </div>
 
-          <div className="grid grid-cols-12 items-center gap-3 sm:gap-5 py-5">
-            <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/85 border border-[#0284C7]/25 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-[#0369A1]">
-                <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>{isAr ? 'الأنسب لهدفك' : 'Adapté à votre objectif'}</span>
-              </span>
+          {/* PANEL A: Primary Protein — Dark Obsidian Studio Showcase */}
+          <div className="relative z-10 mt-4 coach-stage-panel rounded-[22px] p-4 sm:p-5">
+            <div className="grid grid-cols-12 items-center gap-3 sm:gap-5">
+              <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 border border-sky-300/35 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-sky-200">
+                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{isAr ? 'الأنسب لهدفك' : 'Adapté à votre objectif'}</span>
+                </span>
 
-              <h3 className="text-sm sm:text-base font-extrabold text-[#07142C] leading-snug">
-                <BidiAutoText text={primaryProduct.name[lang]} />
-              </h3>
+                <h3 className="text-sm sm:text-base font-extrabold text-white leading-snug">
+                  {renderSafeProductTitle(primaryProduct.name[lang], isAr)}
+                </h3>
 
-              <p className="text-[11.5px] sm:text-xs font-medium text-[#263E60] leading-relaxed">
-                <BidiAutoText text={productRec.reason[lang]} />
-              </p>
+                <p className="text-[11.5px] sm:text-xs font-medium text-slate-300 leading-relaxed">
+                  <BidiAutoText text={productRec.reason[lang]} />
+                </p>
 
-              <BidiNum className="block font-display text-xl sm:text-2xl font-extrabold text-[#07142C] pt-0.5">
-                {formatPriceMru(primaryProduct.priceMru, lang)}
-              </BidiNum>
+                <BidiNum className="block font-display text-xl sm:text-2xl font-extrabold text-white pt-0.5">
+                  {formatPriceMru(primaryProduct.priceMru, lang)}
+                </BidiNum>
 
-              <div className="pt-1">
-                <a
-                  href={buildWhatsAppOrderUrl(primaryProduct, lang)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={unifiedOrderBtnClass}
-                >
-                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
-                  <span>{unifiedOrderLabel}</span>
-                </a>
+                <div className="pt-1">
+                  <a
+                    href={buildWhatsAppOrderUrl(primaryProduct, lang)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={unifiedOrderBtnClass}
+                  >
+                    <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
+                    <span>{unifiedOrderLabel}</span>
+                  </a>
+                </div>
               </div>
-            </div>
 
-            <div className="col-span-5 sm:col-span-4 coach-product-stage py-2">
-              <SafeImage
-                src={primaryProduct.image}
-                alt={primaryProduct.name[lang]}
-                width={primaryProduct.assetConstraints.naturalWidth}
-                height={primaryProduct.assetConstraints.naturalHeight}
-                loading="lazy"
-                decoding="async"
-                fallbackLabel={primaryProduct.name[lang]}
-                containerClassName="relative z-10 w-full max-w-[144px] sm:max-w-[162px] aspect-[1400/1180] flex items-center justify-center"
-                className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(7,20,44,0.18)]"
-              />
+              <div className="col-span-5 sm:col-span-4 coach-product-stage-dark py-3">
+                <SafeImage
+                  src={primaryProduct.image}
+                  alt={primaryProduct.name[lang]}
+                  width={primaryProduct.assetConstraints.naturalWidth}
+                  height={primaryProduct.assetConstraints.naturalHeight}
+                  loading="lazy"
+                  decoding="async"
+                  darkSkeleton
+                  fallbackLabel={primaryProduct.name[lang]}
+                  containerClassName="relative z-10 w-full max-w-[144px] sm:max-w-[162px] aspect-[1400/1180] flex items-center justify-center p-1"
+                  className="h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)]"
+                />
+              </div>
             </div>
           </div>
 
+          {/* PANEL B: Dedicated Optional Creatine Add-On (Healthy BMI + Muscle Goal) */}
           {creatineAddon && creatineProduct ? (
-            <>
-              <div
-                aria-hidden="true"
-                className="h-px w-full bg-gradient-to-r from-transparent via-[#07142C]/15 to-transparent"
-              />
-              <div className="grid grid-cols-12 items-center gap-3 sm:gap-5 pt-5">
+            <div className="relative z-10 mt-3.5 coach-stage-panel rounded-[22px] p-4 sm:p-5">
+              <div className="grid grid-cols-12 items-center gap-3 sm:gap-5">
                 <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#071A36] border border-[#38BDF8]/40 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-[#7DD3FC]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 border border-sky-300/35 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-sky-200">
                     <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>{creatineAddon.badge[lang]}</span>
                   </span>
 
-                  <h3 className="text-sm sm:text-base font-extrabold text-[#07142C] leading-snug">
+                  <h3 className="text-sm sm:text-base font-extrabold text-white leading-snug">
                     {creatineAddon.title[lang]}
                   </h3>
 
-                  <p className="text-[11.5px] sm:text-xs font-medium text-[#263E60] leading-relaxed">
+                  <p className="text-[11.5px] sm:text-xs font-medium text-slate-300 leading-relaxed">
                     <BidiAutoText text={creatineAddon.benefit[lang]} />
                   </p>
 
-                  <BidiNum className="block font-display text-xl sm:text-2xl font-extrabold text-[#07142C] pt-0.5">
+                  <BidiNum className="block font-display text-xl sm:text-2xl font-extrabold text-white pt-0.5">
                     {formatPriceMru(creatineProduct.priceMru, lang)}
                   </BidiNum>
 
@@ -692,7 +731,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                   </div>
                 </div>
 
-                <div className="col-span-5 sm:col-span-4 coach-product-stage py-2">
+                <div className="col-span-5 sm:col-span-4 coach-product-stage-dark py-3">
                   <SafeImage
                     src={creatineProduct.image}
                     alt={creatineProduct.name[lang]}
@@ -700,34 +739,62 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                     height={creatineProduct.assetConstraints.naturalHeight}
                     loading="lazy"
                     decoding="async"
+                    darkSkeleton
                     fallbackLabel={creatineProduct.name[lang]}
-                    containerClassName="relative z-10 w-full max-w-[134px] sm:max-w-[148px] aspect-[1200/1400] flex items-center justify-center"
-                    className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(7,20,44,0.18)]"
+                    containerClassName="relative z-10 w-full max-w-[132px] sm:max-w-[146px] aspect-[1200/1400] flex items-center justify-center p-1.5"
+                    className="h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)]"
                   />
                 </div>
               </div>
-            </>
+            </div>
           ) : secondaryProduct && productRec.secondaryNote ? (
-            <>
-              <div
-                aria-hidden="true"
-                className="h-px w-full bg-gradient-to-r from-transparent via-[#07142C]/15 to-transparent"
-              />
-              <div className="pt-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-bold text-[#0F2342] min-w-0 flex-1">
-                  <BidiAutoText text={productRec.secondaryNote[lang]} />
-                </span>
-                <a
-                  href={buildWhatsAppOrderUrl(secondaryProduct, lang)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={unifiedOrderBtnClass}
-                >
-                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
-                  <span>{unifiedOrderLabel}</span>
-                </a>
+            /* Structured BiDi-Safe Secondary Creatine Mini-Studio Row (ZERO scrambled price text!) */
+            <div className="relative z-10 mt-3.5 coach-stage-panel rounded-[22px] p-3.5 sm:p-4">
+              <div className="grid grid-cols-12 items-center gap-3">
+                <div className="col-span-8 sm:col-span-9 space-y-1.5 min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-sky-300">
+                    <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>
+                      {isAr ? 'إضافة اختيارية لدعم الأداء والقوة' : 'Option performance & force'}
+                    </span>
+                  </span>
+
+                  <p className="text-xs sm:text-sm font-extrabold text-white leading-snug">
+                    <BidiLtr>{secondaryProduct.name[lang]}</BidiLtr>
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <BidiNum className="font-display text-base sm:text-lg font-extrabold text-white">
+                      {formatPriceMru(secondaryProduct.priceMru, lang)}
+                    </BidiNum>
+                    <a
+                      href={buildWhatsAppOrderUrl(secondaryProduct, lang)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={unifiedOrderBtnClass}
+                    >
+                      <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
+                      <span>{unifiedOrderLabel}</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="col-span-4 sm:col-span-3 coach-product-stage-dark py-1.5">
+                  <SafeImage
+                    src={secondaryProduct.image}
+                    alt={secondaryProduct.name[lang]}
+                    width={secondaryProduct.assetConstraints.naturalWidth}
+                    height={secondaryProduct.assetConstraints.naturalHeight}
+                    loading="lazy"
+                    decoding="async"
+                    darkSkeleton
+                    fallbackLabel={secondaryProduct.name[lang]}
+                    containerClassName="relative z-10 w-full max-w-[84px] sm:max-w-[96px] aspect-[1200/1400] flex items-center justify-center p-1"
+                    className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]"
+                  />
+                </div>
               </div>
-            </>
+            </div>
           ) : null}
         </section>
       ) : null}
