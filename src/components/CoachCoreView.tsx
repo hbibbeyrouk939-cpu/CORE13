@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -109,13 +109,26 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
     };
   }, []);
 
+  const snapScrollToTop = useCallback(() => {
+    const rootEl = document.documentElement;
+    const prevBehavior = rootEl.style.scrollBehavior;
+    rootEl.style.scrollBehavior = 'auto';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    rootEl.style.scrollBehavior = prevBehavior;
+  }, []);
+
+  // Snap to top synchronously before browser paint whenever step changes (never opens from bottom!)
+  useLayoutEffect(() => {
+    snapScrollToTop();
+  }, [step, snapScrollToTop]);
+
   const goToInputStep = useCallback(() => {
     if (window.location.hash !== '#coach') {
       window.history.replaceState({ view: 'coach', step: 'input' }, '', '#coach');
     }
+    snapScrollToTop();
     setStep('input');
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [reducedMotion]);
+  }, [snapScrollToTop]);
 
   const goToResultStep = useCallback(() => {
     if (liveResult.isBlockedBySafety) return;
@@ -123,9 +136,9 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
     if (window.location.hash !== '#coach-result') {
       window.history.pushState({ view: 'coach', step: 'result' }, '', '#coach-result');
     }
+    snapScrollToTop();
     setStep('result');
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [liveResult.isBlockedBySafety, reducedMotion]);
+  }, [liveResult.isBlockedBySafety, snapScrollToTop]);
 
   useEffect(() => {
     return () => {
@@ -207,8 +220,8 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
   ];
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#0B1B34] text-white overflow-x-clip flex flex-col">
-      {/* Natural-Color Gym Backdrop — preserves original gym ambiance cleanly behind frosted cards */}
+    <div className="relative min-h-[100dvh] bg-[#060B16] text-white overflow-x-clip flex flex-col">
+      {/* Unified Deep Obsidian Gym Backdrop across Input & Result views */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 select-none">
         <img
           src="/images/coach-gym-bg.webp"
@@ -217,18 +230,13 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
           height={1000}
           loading="eager"
           decoding="async"
-          className={`h-full w-full object-cover object-center transition-opacity duration-300 ${
-            step === 'result' ? 'opacity-25' : 'opacity-95'
-          }`}
+          className="h-full w-full object-cover object-bottom opacity-22"
         />
-        {/* Adaptive atmospheric veil: natural gym ambiance on Input step, deep clean obsidian on Results step (zero wall-logo bleed) */}
         <div
-          className="absolute inset-0 transition-all duration-300"
+          className="absolute inset-0"
           style={{
             background:
-              step === 'result'
-                ? 'linear-gradient(180deg, rgba(4, 8, 18, 0.94) 0%, rgba(4, 9, 20, 0.88) 45%, rgba(4, 8, 18, 0.96) 100%)'
-                : 'linear-gradient(180deg, rgba(6, 11, 22, 0.84) 0%, rgba(6, 14, 28, 0.42) 24%, rgba(6, 14, 28, 0.24) 54%, rgba(6, 14, 28, 0.36) 80%, rgba(6, 11, 22, 0.68) 100%)',
+              'linear-gradient(180deg, rgba(4, 8, 18, 0.95) 0%, rgba(6, 11, 22, 0.88) 45%, rgba(4, 8, 18, 0.96) 100%)',
           }}
         />
       </div>
@@ -391,9 +399,9 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               onSubmit={goToResultStep}
             />
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-0 sm:space-y-6">
               {/* Dark Editorial Advice Summary Card — unified with 01 & 02 */}
-              <section className="coach-stage-card coach-theme-core coach-reveal w-full rounded-none sm:rounded-[26px] text-white shadow-[0_20px_50px_rgba(4,9,20,0.48)] p-4 sm:p-5 space-y-3">
+              <section className="coach-stage-card coach-theme-core coach-reveal w-full rounded-none sm:rounded-[26px] text-white px-4 pt-5 pb-3 sm:p-6 space-y-3">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"
@@ -444,7 +452,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               <CoachResultCards lang={lang} result={liveResult} />
 
               {/* Grounded Obsidian Action Dock (PDF Download + Edit + Disclaimer) */}
-              <div className="coach-stage-card coach-theme-core w-full rounded-none sm:rounded-[26px] px-4 py-5 sm:p-6 space-y-3 shadow-[0_20px_50px_rgba(4,9,20,0.48)]">
+              <div className="coach-stage-card coach-theme-core w-full rounded-none sm:rounded-[26px] px-4 pt-2 pb-8 sm:p-6 space-y-3">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"

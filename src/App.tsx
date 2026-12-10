@@ -81,6 +81,14 @@ function resolveRouteFromHash(rawHash: string): {
   return { view: 'hero', section: null };
 }
 
+function snapWindowTopInstant(): void {
+  const rootEl = document.documentElement;
+  const prev = rootEl.style.scrollBehavior;
+  rootEl.style.scrollBehavior = 'auto';
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  rootEl.style.scrollBehavior = prev;
+}
+
 function scrollToStoreSection(section: StoreSectionId | null, behavior: ScrollBehavior): void {
   if (!section || section === 'catalog') {
     window.scrollTo({ top: 0, behavior });
@@ -192,7 +200,7 @@ export default function App() {
 
       pendingSectionRef.current = null;
       setActiveView(route.view);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      snapWindowTopInstant();
     };
 
     window.addEventListener('hashchange', syncFromLocation);
@@ -286,7 +294,7 @@ export default function App() {
       window.history.pushState({ view: 'hero' }, '', `${window.location.pathname}${window.location.search}`);
     }
     setActiveView('hero');
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    snapWindowTopInstant();
   }, []);
 
   const navigateToStore = useCallback(
@@ -317,7 +325,7 @@ export default function App() {
       window.history.pushState({ view: 'coach' }, '', '#coach');
     }
     setActiveView('coach');
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    snapWindowTopInstant();
   }, []);
 
   const navigateToTrustDelivery = useCallback(() => {
@@ -328,7 +336,7 @@ export default function App() {
       window.history.pushState({ view: 'trust-delivery' }, '', '#trust-delivery');
     }
     setActiveView('trust-delivery');
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    snapWindowTopInstant();
   }, []);
 
   const handleNavigateTarget = useCallback(

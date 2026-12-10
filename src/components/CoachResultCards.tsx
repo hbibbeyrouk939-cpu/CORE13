@@ -241,7 +241,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-0 sm:space-y-6">
       {/* ===================================================================
           01 / NUTRITION — FULL-BLEED PHOTO + WARM COLOR-MATCHED EDITORIAL PANEL
           =================================================================== */}
@@ -645,7 +645,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
             </p>
           </div>
 
-          {/* PANEL A: Primary Protein — Dark Obsidian Studio Showcase */}
+          {/* Unified Studio Showcase Panel (Protein + Optional Creatine separated by whisper hairline) */}
           <div className="relative z-10 mt-4 coach-stage-panel rounded-[22px] p-4 sm:p-5">
             <div className="grid grid-cols-12 items-center gap-3 sm:gap-5">
               <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
@@ -679,7 +679,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                 </div>
               </div>
 
-              <div className="col-span-5 sm:col-span-4 coach-product-stage-dark py-3">
+              <div className="col-span-5 sm:col-span-4 coach-product-stage-dark p-2.5 sm:p-3">
                 <SafeImage
                   src={primaryProduct.image}
                   alt={primaryProduct.name[lang]}
@@ -689,17 +689,16 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                   decoding="async"
                   darkSkeleton
                   fallbackLabel={primaryProduct.name[lang]}
-                  containerClassName="relative z-10 w-full max-w-[144px] sm:max-w-[162px] aspect-[1400/1180] flex items-center justify-center p-1"
-                  className="h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)]"
+                  containerClassName="relative z-10 w-full max-w-[146px] sm:max-w-[164px] aspect-[1400/1180] flex items-center justify-center"
+                  className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)]"
                 />
               </div>
             </div>
-          </div>
 
-          {/* PANEL B: Dedicated Optional Creatine Add-On (Healthy BMI + Muscle Goal) */}
-          {creatineAddon && creatineProduct ? (
-            <div className="relative z-10 mt-3.5 coach-stage-panel rounded-[22px] p-4 sm:p-5">
-              <div className="grid grid-cols-12 items-center gap-3 sm:gap-5">
+            {/* Dedicated Optional Creatine Add-On (Healthy BMI + Muscle Goal) */}
+            {creatineAddon && creatineProduct ? (
+              <div className="mt-5 pt-5 border-t border-white/[0.08]">
+                <div className="grid grid-cols-12 items-center gap-3 sm:gap-5">
                 <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
                   <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 border border-sky-300/35 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-sky-200">
                     <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -731,71 +730,71 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
                   </div>
                 </div>
 
-                <div className="col-span-5 sm:col-span-4 coach-product-stage-dark py-3">
-                  <SafeImage
-                    src={creatineProduct.image}
-                    alt={creatineProduct.name[lang]}
-                    width={creatineProduct.assetConstraints.naturalWidth}
-                    height={creatineProduct.assetConstraints.naturalHeight}
-                    loading="lazy"
-                    decoding="async"
-                    darkSkeleton
-                    fallbackLabel={creatineProduct.name[lang]}
-                    containerClassName="relative z-10 w-full max-w-[132px] sm:max-w-[146px] aspect-[1200/1400] flex items-center justify-center p-1.5"
-                    className="h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)]"
-                  />
-                </div>
-              </div>
-            </div>
-          ) : secondaryProduct && productRec.secondaryNote ? (
-            /* Structured BiDi-Safe Secondary Creatine Mini-Studio Row (ZERO scrambled price text!) */
-            <div className="relative z-10 mt-3.5 coach-stage-panel rounded-[22px] p-3.5 sm:p-4">
-              <div className="grid grid-cols-12 items-center gap-3">
-                <div className="col-span-8 sm:col-span-9 space-y-1.5 min-w-0">
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-sky-300">
-                    <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>
-                      {isAr ? 'إضافة اختيارية لدعم الأداء والقوة' : 'Option performance & force'}
-                    </span>
-                  </span>
-
-                  <p className="text-xs sm:text-sm font-extrabold text-white leading-snug">
-                    <BidiLtr>{secondaryProduct.name[lang]}</BidiLtr>
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                    <BidiNum className="font-display text-base sm:text-lg font-extrabold text-white">
-                      {formatPriceMru(secondaryProduct.priceMru, lang)}
-                    </BidiNum>
-                    <a
-                      href={buildWhatsAppOrderUrl(secondaryProduct, lang)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={unifiedOrderBtnClass}
-                    >
-                      <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
-                      <span>{unifiedOrderLabel}</span>
-                    </a>
+                  <div className="col-span-5 sm:col-span-4 coach-product-stage-dark p-2.5 sm:p-3">
+                    <SafeImage
+                      src={creatineProduct.image}
+                      alt={creatineProduct.name[lang]}
+                      width={creatineProduct.assetConstraints.naturalWidth}
+                      height={creatineProduct.assetConstraints.naturalHeight}
+                      loading="lazy"
+                      decoding="async"
+                      darkSkeleton
+                      fallbackLabel={creatineProduct.name[lang]}
+                      containerClassName="relative z-10 w-full max-w-[134px] sm:max-w-[148px] aspect-[1200/1400] flex items-center justify-center"
+                      className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)]"
+                    />
                   </div>
                 </div>
+              </div>
+            ) : secondaryProduct && productRec.secondaryNote ? (
+              <div className="mt-4 pt-4 border-t border-white/[0.08]">
+                <div className="grid grid-cols-12 items-center gap-3">
+                  <div className="col-span-8 sm:col-span-9 space-y-1.5 min-w-0">
+                    <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-sky-300">
+                      <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>
+                        {isAr ? 'إضافة اختيارية لدعم الأداء والقوة' : 'Option performance & force'}
+                      </span>
+                    </span>
 
-                <div className="col-span-4 sm:col-span-3 coach-product-stage-dark py-1.5">
-                  <SafeImage
-                    src={secondaryProduct.image}
-                    alt={secondaryProduct.name[lang]}
-                    width={secondaryProduct.assetConstraints.naturalWidth}
-                    height={secondaryProduct.assetConstraints.naturalHeight}
-                    loading="lazy"
-                    decoding="async"
-                    darkSkeleton
-                    fallbackLabel={secondaryProduct.name[lang]}
-                    containerClassName="relative z-10 w-full max-w-[84px] sm:max-w-[96px] aspect-[1200/1400] flex items-center justify-center p-1"
-                    className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]"
-                  />
+                    <p className="text-xs sm:text-sm font-extrabold text-white leading-snug">
+                      <BidiLtr>{secondaryProduct.name[lang]}</BidiLtr>
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <BidiNum className="font-display text-base sm:text-lg font-extrabold text-white">
+                        {formatPriceMru(secondaryProduct.priceMru, lang)}
+                      </BidiNum>
+                      <a
+                        href={buildWhatsAppOrderUrl(secondaryProduct, lang)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={unifiedOrderBtnClass}
+                      >
+                        <WhatsAppIcon className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
+                        <span>{unifiedOrderLabel}</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="col-span-4 sm:col-span-3 coach-product-stage-dark p-2">
+                    <SafeImage
+                      src={secondaryProduct.image}
+                      alt={secondaryProduct.name[lang]}
+                      width={secondaryProduct.assetConstraints.naturalWidth}
+                      height={secondaryProduct.assetConstraints.naturalHeight}
+                      loading="lazy"
+                      decoding="async"
+                      darkSkeleton
+                      fallbackLabel={secondaryProduct.name[lang]}
+                      containerClassName="relative z-10 w-full max-w-[84px] sm:max-w-[96px] aspect-[1200/1400] flex items-center justify-center"
+                      className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </section>
       ) : null}
     </div>

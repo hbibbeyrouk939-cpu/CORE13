@@ -1091,158 +1091,181 @@ html[dir='rtl'] .core-menu-panel--open {
   filter: contrast(1.03) brightness(1.01) saturate(0.96);
 }
 
-/* ===== CORE29: Color-Matched Editorial Stage Cards ===== */
+/* ===== CORE31: Seamless Borderless Dark Luxury System & 60fps Performance ===== */
 .coach-stage-card {
   position: relative;
   overflow: hidden;
   background-color: var(--stage-bg, #060b16);
-  border-top: 1px solid var(--stage-border, rgba(255, 255, 255, 0.12));
-  border-bottom: 1px solid var(--stage-border, rgba(255, 255, 255, 0.12));
+  border: none;
+  contain: layout paint;
 }
 
 @media (min-width: 640px) {
   .coach-stage-card {
-    border: 1px solid var(--stage-border, rgba(255, 255, 255, 0.14));
+    border: 1px solid var(--stage-border, rgba(255, 255, 255, 0.12));
   }
 }
 
-/* Meals & Basket: Warm Slate Charcoal + Soft Amber Gold matching food tones */
+/* Core Telemetry & Input Form Theme */
+.coach-theme-core {
+  --stage-bg: #060b16;
+  --stage-bg-rgb: 6, 11, 22;
+  --stage-accent: #7dd3fc;
+  --stage-accent-soft: rgba(125, 211, 252, 0.12);
+  --stage-border: rgba(148, 197, 255, 0.14);
+  --stage-panel: rgba(13, 21, 38, 0.90);
+  --stage-cell: rgba(255, 255, 255, 0.038);
+}
+
+/* Meals & Economic Basket: Warm Obsidian Slate + Soft Amber Gold */
 .coach-theme-meal {
-  --stage-bg: #0c0f14;
-  --stage-bg-rgb: 12, 15, 20;
+  --stage-bg: #0a0d14;
+  --stage-bg-rgb: 10, 13, 20;
   --stage-accent: #e5b869;
   --stage-accent-soft: rgba(229, 184, 105, 0.13);
-  --stage-border: rgba(229, 184, 105, 0.24);
-  --stage-panel: rgba(16, 20, 27, 0.78);
-  --stage-cell: rgba(255, 255, 255, 0.045);
+  --stage-border: rgba(229, 184, 105, 0.18);
+  --stage-panel: rgba(16, 20, 29, 0.90);
+  --stage-cell: rgba(255, 255, 255, 0.038);
 }
 
-/* Male Bulk (Muscular Back): Warm Obsidian Charcoal + Muted Bronze */
+/* Male Bulk (Muscular Back): Warm Charcoal Obsidian + Muted Bronze */
 .coach-theme-bulk {
-  --stage-bg: #090b0f;
-  --stage-bg-rgb: 9, 11, 15;
+  --stage-bg: #080b12;
+  --stage-bg-rgb: 8, 11, 18;
   --stage-accent: #d4a373;
   --stage-accent-soft: rgba(212, 163, 115, 0.13);
-  --stage-border: rgba(212, 163, 115, 0.24);
-  --stage-panel: rgba(15, 17, 22, 0.78);
-  --stage-cell: rgba(255, 255, 255, 0.045);
+  --stage-border: rgba(212, 163, 115, 0.18);
+  --stage-panel: rgba(14, 18, 26, 0.90);
+  --stage-cell: rgba(255, 255, 255, 0.038);
 }
 
-/* Male Lean Muscle (Dark Sculpted Statue): Charcoal Stone + Burnished Silver */
+/* Male Lean Muscle (Dark Sculpted Statue): Slate Charcoal + Burnished Silver */
 .coach-theme-lean {
-  --stage-bg: #080b10;
-  --stage-bg-rgb: 8, 11, 16;
+  --stage-bg: #070a12;
+  --stage-bg-rgb: 7, 10, 18;
   --stage-accent: #cbd5e1;
   --stage-accent-soft: rgba(203, 213, 225, 0.12);
-  --stage-border: rgba(203, 213, 225, 0.22);
-  --stage-panel: rgba(14, 18, 25, 0.78);
-  --stage-cell: rgba(255, 255, 255, 0.045);
+  --stage-border: rgba(203, 213, 225, 0.18);
+  --stage-panel: rgba(13, 18, 28, 0.90);
+  --stage-cell: rgba(255, 255, 255, 0.038);
 }
 
-/* Male Cut (Pale Marble Statue): Deep Obsidian + Crisp Glacial Marble */
+/* Male Cut (Pale Marble Statue): Deep Obsidian + Glacial Marble */
 .coach-theme-cut {
   --stage-bg: #060b16;
   --stage-bg-rgb: 6, 11, 22;
   --stage-accent: #bae6fd;
   --stage-accent-soft: rgba(186, 230, 253, 0.12);
-  --stage-border: rgba(186, 230, 253, 0.22);
-  --stage-panel: rgba(11, 18, 32, 0.78);
-  --stage-cell: rgba(255, 255, 255, 0.045);
+  --stage-border: rgba(186, 230, 253, 0.18);
+  --stage-panel: rgba(11, 18, 32, 0.90);
+  --stage-cell: rgba(255, 255, 255, 0.038);
 }
 
-/* Female Programs: Slate Studio Navy + Soft Cool Sky */
+/* Female Programs: Deep Slate Navy + Soft Cool Sky */
 .coach-theme-female {
-  --stage-bg: #08101c;
-  --stage-bg-rgb: 8, 16, 28;
+  --stage-bg: #070e1b;
+  --stage-bg-rgb: 7, 14, 27;
   --stage-accent: #93c5fd;
   --stage-accent-soft: rgba(147, 197, 253, 0.13);
-  --stage-border: rgba(147, 197, 253, 0.24);
-  --stage-panel: rgba(13, 22, 36, 0.78);
-  --stage-cell: rgba(255, 255, 255, 0.05);
+  --stage-border: rgba(147, 197, 253, 0.18);
+  --stage-panel: rgba(12, 21, 36, 0.90);
+  --stage-cell: rgba(255, 255, 255, 0.042);
+}
+
+/* Supplements Studio Gallery */
+.coach-theme-studio {
+  --stage-bg: #060b16;
+  --stage-bg-rgb: 6, 11, 22;
+  --stage-accent: #38bdf8;
+  --stage-accent-soft: rgba(56, 189, 248, 0.12);
+  --stage-border: rgba(148, 197, 255, 0.14);
+  --stage-panel: rgba(12, 20, 36, 0.88);
+  --stage-cell: rgba(255, 255, 255, 0.038);
 }
 
 .coach-stage-fade {
   background: linear-gradient(
     to top,
     var(--stage-bg) 4%,
-    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.74) 26%,
-    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.18) 50%,
+    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.76) 26%,
+    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.16) 50%,
     rgba(var(--stage-bg-rgb, 6, 11, 22), 0) 68%,
-    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.32) 100%
+    rgba(var(--stage-bg-rgb, 6, 11, 22), 0.36) 100%
   );
 }
 
 .coach-stage-panel {
   background: var(--stage-panel);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
-  backdrop-filter: blur(18px) saturate(125%);
-  border: 1px solid var(--stage-border);
+  border: 1px solid rgba(255, 255, 255, 0.065);
 }
 
 .coach-stage-cell {
   background: var(--stage-cell);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-inline-start: 2.5px solid var(--stage-accent);
 }
 
-/* ===== CORE30: Unified Obsidian Telemetry & Studio Supplement Themes ===== */
-.coach-theme-core {
-  --stage-bg: #070d1a;
-  --stage-bg-rgb: 7, 13, 26;
-  --stage-accent: #7dd3fc;
-  --stage-accent-soft: rgba(125, 211, 252, 0.11);
-  --stage-border: rgba(148, 197, 255, 0.18);
-  --stage-panel: rgba(13, 21, 38, 0.78);
-  --stage-cell: rgba(255, 255, 255, 0.04);
-}
-
-.coach-theme-studio {
-  --stage-bg: #060b16;
-  --stage-bg-rgb: 6, 11, 22;
-  --stage-accent: #38bdf8;
-  --stage-accent-soft: rgba(56, 189, 248, 0.12);
-  --stage-border: rgba(148, 197, 255, 0.18);
-  --stage-panel: rgba(12, 20, 36, 0.80);
-  --stage-cell: rgba(255, 255, 255, 0.04);
-}
-
-/* Dark Studio Product Pedestal — refined radial rim light + grounded shadow (zero milky box) */
+/* Dark Studio Product Niche — blends decontaminated product edges into studio lighting */
 .coach-product-stage-dark {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.coach-product-stage-dark::before {
-  content: '';
-  position: absolute;
-  inset: 6% 4% 12% 4%;
-  border-radius: 9999px;
+  border-radius: 20px;
   background: radial-gradient(
-    circle at 50% 48%,
-    rgba(186, 230, 253, 0.17) 0%,
-    rgba(56, 189, 248, 0.08) 44%,
-    rgba(6, 11, 22, 0) 74%
+    circle at 50% 46%,
+    rgba(24, 44, 80, 0.68) 0%,
+    rgba(11, 20, 38, 0.42) 56%,
+    rgba(6, 11, 22, 0) 100%
   );
-  pointer-events: none;
-  z-index: 0;
 }
 
 .coach-product-stage-dark::after {
   content: '';
   position: absolute;
-  bottom: 2px;
-  left: 14%;
-  right: 14%;
-  height: 14px;
+  bottom: 6px;
+  left: 18%;
+  right: 18%;
+  height: 12px;
   border-radius: 9999px;
   background: radial-gradient(
     ellipse at center,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(0, 0, 0, 0.25) 52%,
-    rgba(0, 0, 0, 0) 78%
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.28) 54%,
+    rgba(0, 0, 0, 0) 80%
   );
   pointer-events: none;
   z-index: 0;
+}
+
+/* Fast GPU-only reveal with zero sluggish stagger delays */
+@keyframes coachFastReveal {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.coach-reveal,
+.coach-delay-1,
+.coach-delay-2,
+.coach-delay-3,
+.coach-delay-4 {
+  animation: coachFastReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach-reveal,
+  .coach-delay-1,
+  .coach-delay-2,
+  .coach-delay-3,
+  .coach-delay-4 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
