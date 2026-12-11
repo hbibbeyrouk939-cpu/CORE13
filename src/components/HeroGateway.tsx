@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Globe, Menu } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Globe, Menu, Sparkles } from 'lucide-react';
 import { COPY, Lang } from '../data/storeData';
 import { CoreLogo } from './BrandAssets';
 
@@ -10,6 +10,9 @@ interface HeroGatewayProps {
   onEnterStore: () => void;
   onOpenMenu: () => void;
   onToggleLang: () => void;
+  onNavigateCoach?: () => void;
+  onNavigateSection?: (section: 'catalog' | 'why-protein' | 'why-creatine') => void;
+  onNavigateTrust?: () => void;
 }
 
 type FeatureKey = 'quality' | 'performance' | 'results';
@@ -30,7 +33,6 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey }> = ({ featureKey }
         className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 text-white"
         aria-hidden="true"
       >
-        {/* Stage 1 (3.50s): Center stem & 3 diagonal veins draw first */}
         <path
           pathLength={100}
           className="hero-gw-icon-stroke hero-gw-icon-stroke--leaf-inner"
@@ -40,7 +42,6 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey }> = ({ featureKey }
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Stage 2 (3.62s): Outer tilted oval leaf contour wraps around */}
         <path
           pathLength={100}
           className="hero-gw-icon-stroke hero-gw-icon-stroke--leaf-outer"
@@ -63,7 +64,6 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey }> = ({ featureKey }
         className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 text-white"
         aria-hidden="true"
       >
-        {/* Stage 1 (3.90s): Top rim & conical Erlenmeyer flask body */}
         <path
           pathLength={100}
           className="hero-gw-icon-stroke hero-gw-icon-stroke--flask-body"
@@ -73,7 +73,6 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey }> = ({ featureKey }
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Stage 2 (4.08s): Liquid line & 3 tiny circular bubbles */}
         <path
           pathLength={100}
           className="hero-gw-icon-stroke hero-gw-icon-stroke--flask-detail"
@@ -121,7 +120,6 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey }> = ({ featureKey }
       className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 text-white"
       aria-hidden="true"
     >
-      {/* Stage 1 (4.18s): Curled fist & upper forearm */}
       <path
         pathLength={100}
         className="hero-gw-icon-stroke hero-gw-icon-stroke--arm-fist"
@@ -131,7 +129,6 @@ const GatewayFeatureIcon: React.FC<{ featureKey: FeatureKey }> = ({ featureKey }
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Stage 2 (4.34s): Bicep peak curve & lower arm base contour */}
       <path
         pathLength={100}
         className="hero-gw-icon-stroke hero-gw-icon-stroke--arm-bicep"
@@ -152,10 +149,14 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
   onEnterStore,
   onOpenMenu,
   onToggleLang,
+  onNavigateCoach,
+  onNavigateSection,
+  onNavigateTrust,
 }) => {
   const t = COPY[lang];
   const g = t.gateway;
   const isRtl = lang === 'ar';
+  const DesktopCtaArrow = isRtl ? ArrowLeft : ArrowRight;
 
   const [isExiting, setIsExiting] = useState(false);
   const exitTimerRef = useRef<number | null>(null);
@@ -168,29 +169,31 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
     };
   }, []);
 
-  const handleExploreClick = () => {
+  const triggerExitAndGo = (action: () => void) => {
     if (isExiting) return;
     if (reducedMotion) {
-      onEnterStore();
+      action();
       return;
     }
     setIsExiting(true);
     exitTimerRef.current = window.setTimeout(() => {
       exitTimerRef.current = null;
-      onEnterStore();
+      action();
     }, 220);
   };
+
+  const handleExploreClick = () => triggerExitAndGo(onEnterStore);
 
   return (
     <main
       id="main-content"
       tabIndex={-1}
       aria-label={g.ariaLabel}
-      className={`hero-gw-root relative h-[100dvh] w-full overflow-hidden bg-[#020713] text-white focus:outline-none ${
+      className={`hero-gw-root core-desktop-view-enter relative h-[100dvh] w-full overflow-hidden bg-[#020713] text-white focus:outline-none ${
         reducedMotion ? 'hero-gw-root--reduced' : ''
       } ${isExiting ? 'hero-gw-root--exiting' : ''}`}
     >
-      {/* Extended Deep Midnight-Navy Desktop Backdrop + Subtle Ambient Beam */}
+      {/* Extended Deep Midnight-Navy Backdrop + Subtle Ambient Beam */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="absolute inset-0"
@@ -202,20 +205,19 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
         <div className="hidden lg:block hero-gw-ambient-beam" />
       </div>
 
-      {/* Full-Bleed Mobile / Locked 9:16 Desktop Stage (Matches 941x1672 Reference) */}
-      <div className="relative mx-auto h-full w-full sm:max-w-[520px] lg:w-[min(100%,calc(100dvh*0.5628))] lg:max-w-[560px] overflow-hidden">
-        {/* UNIFIED CAMERA WRAPPER: Image + Masked Background Beam + Product Sheen/Rim Scale Together (Zero Drift) */}
+      {/* =====================================================================
+          MOBILE & TABLET (< 1024px): 100% UNTOUCHED ORIGINAL 9:16 GATEWAY STAGE
+          ===================================================================== */}
+      <div className="lg:hidden relative mx-auto h-full w-full sm:max-w-[520px] overflow-hidden">
         <div aria-hidden="true" className="hero-gw-camera pointer-events-none absolute inset-0 overflow-hidden">
           <svg width="0" height="0" className="absolute" aria-hidden="true">
             <defs>
-              {/* Inverted mask so diagonal blue beam sweeps STRICTLY BEHIND the shaker & protein tub */}
               <mask id="core-hero-beam-mask" maskContentUnits="objectBoundingBox">
                 <rect x="0" y="0" width="1" height="1" fill="white" />
                 <path d={SHAKER_CLIP_PATH} fill="black" />
                 <path d={TUB_CLIP_PATH} fill="black" />
               </mask>
 
-              {/* Exact objectBoundingBox product silhouettes for specular sweep & rim light */}
               <clipPath id="core-hero-shaker-clip" clipPathUnits="objectBoundingBox">
                 <path d={SHAKER_CLIP_PATH} />
               </clipPath>
@@ -225,7 +227,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             </defs>
           </svg>
 
-          {/* Existing Project Hero Background Photography (941x1672 Native 9:16, Center-Locked) */}
           <img
             src="/images/hero-gateway.webp"
             alt=""
@@ -237,7 +238,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             className="h-full w-full object-cover object-center"
           />
 
-          {/* Diagonal Electric-Blue Light Beam Masked Strictly Behind Both Supplements */}
           <div
             className="absolute inset-0 overflow-hidden"
             style={{
@@ -249,7 +249,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             <div className="hero-gw-beam" />
           </div>
 
-          {/* Scene 3 (2.50s–3.85s): Full-Container Specular Sheen & Delicate Blue Rim Lighting */}
           <div
             style={{
               clipPath: 'url(#core-hero-shaker-clip)',
@@ -273,7 +272,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
           </div>
         </div>
 
-        {/* Restrained Readability Vignettes (Products Crisp & Untouched) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -305,14 +303,10 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
           }}
         />
 
-        {/* Scene 1 (0.00s–0.55s): Cinematic Darkness Fade-In Veil */}
         <div aria-hidden="true" className="hero-gw-dark-veil pointer-events-none absolute inset-0" />
 
-        {/* Foreground Interface Layer (Bottom Strip Locked Onto Leather Bench Side-Panel at ~9.8% From Bottom; Zero Scroll Chevron) */}
         <div className="relative z-10 h-full w-full flex flex-col justify-between px-[6.4%] pt-[max(0.95rem,env(safe-area-inset-top))] pb-[max(4.75rem,calc(env(safe-area-inset-bottom)+8.8dvh))]">
-          {/* Top Block: Header + Editorial Row + Left-Anchored Headline, Copy, CTA & Category Line */}
           <div>
-            {/* Topbar (Locked LTR: Menu | FR Globe on Left, CORE Logo on Right) */}
             <header dir="ltr" className="hero-gw-topbar flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
@@ -344,7 +338,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
               </div>
             </header>
 
-            {/* Editorial Metadata Row */}
             <div
               dir="ltr"
               className="hero-gw-editorial mt-[4.2dvh] flex items-center gap-2 sm:gap-3 text-[8.5px] min-[380px]:text-[9.5px] sm:text-[10.5px] font-bold tracking-[0.09em] sm:tracking-[0.12em] uppercase"
@@ -357,7 +350,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
               <span className="text-white/75 whitespace-nowrap shrink-0 font-semibold">{g.indexTag}</span>
             </div>
 
-            {/* Hero Copy & CTA Block (Left-Anchored in Dark Negative Space Above Shaker) */}
             <div dir="ltr" className="mt-[2.4dvh] flex flex-col items-start">
               <h1
                 dir={isRtl ? 'rtl' : 'ltr'}
@@ -406,7 +398,6 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
             </div>
           </div>
 
-          {/* Scene 4 (3.50s–4.85s): Multi-Stroke SVG Line-Drawing Strip Seated on Leather Bench Band (No Bottom Scroll Chevron) */}
           <div
             dir="ltr"
             aria-label="CORE Quality Standards"
@@ -432,6 +423,201 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
               </React.Fragment>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* =====================================================================
+          DESKTOP (>= 1024px): FLAGSHIP WIDESCREEN EDITORIAL SPLIT-SCREEN STAGE
+          ===================================================================== */}
+      <div className="hidden lg:flex relative z-10 h-full w-full flex-col justify-between max-w-7xl mx-auto px-10 xl:px-12 py-7">
+        {/* Desktop Flagship Navigation Bar */}
+        <header className="flex items-center justify-between gap-6">
+          <div className="inline-flex items-center min-h-[44px]">
+            <CoreLogo className="h-7" color="white" ariaLabel="CORE" />
+          </div>
+
+          <nav aria-label={t.nav.ariaLabel} className="flex items-center gap-8 text-xs font-bold text-white/80">
+            <button
+              type="button"
+              onClick={handleExploreClick}
+              className="min-h-[40px] hover:text-white transition-colors"
+            >
+              {t.nav.catalog}
+            </button>
+            {onNavigateCoach ? (
+              <button
+                type="button"
+                onClick={() => triggerExitAndGo(onNavigateCoach)}
+                className="min-h-[40px] inline-flex items-center gap-1.5 text-sky-300 hover:text-sky-200 transition-colors"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.nav.coach}</span>
+              </button>
+            ) : null}
+            {onNavigateSection ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => triggerExitAndGo(() => onNavigateSection('why-protein'))}
+                  className="min-h-[40px] hover:text-white transition-colors"
+                >
+                  {t.nav.whyProtein}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerExitAndGo(() => onNavigateSection('why-creatine'))}
+                  className="min-h-[40px] hover:text-white transition-colors"
+                >
+                  {t.nav.whyCreatine}
+                </button>
+              </>
+            ) : null}
+            {onNavigateTrust ? (
+              <button
+                type="button"
+                onClick={() => triggerExitAndGo(onNavigateTrust)}
+                className="min-h-[40px] hover:text-white transition-colors"
+              >
+                {t.nav.delivery}
+              </button>
+            ) : null}
+          </nav>
+
+          <button
+            type="button"
+            onClick={onToggleLang}
+            aria-label={t.nav.switchLang}
+            className="min-h-[40px] inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 text-xs font-bold text-white hover:bg-white hover:text-[#040B1A] transition-colors"
+          >
+            <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{lang === 'ar' ? 'FR' : 'عربي'}</span>
+          </button>
+        </header>
+
+        {/* Widescreen 12-Column Split-Screen Content */}
+        <div className="grid grid-cols-12 items-center gap-10 xl:gap-14 my-auto">
+          {/* Editorial Copy & Dual Action Column (7 cols) */}
+          <div className="col-span-7 space-y-6">
+            <div
+              dir="ltr"
+              className="core-desktop-hero-stagger-1 flex items-center gap-3 text-[11px] font-bold tracking-[0.16em] uppercase max-w-md"
+            >
+              <span className="text-[#56D7F8] whitespace-nowrap">{g.brandTag}</span>
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-gradient-to-r from-[#56D7F8]/80 via-[#56D7F8]/30 to-transparent"
+              />
+              <span className="text-white/65 whitespace-nowrap">{g.indexTag}</span>
+            </div>
+
+            <div className="core-desktop-hero-stagger-1 space-y-3">
+              <h1 className="text-5xl xl:text-[3.75rem] font-extrabold leading-[1.1] tracking-tight text-white">
+                <span className="block">{g.titleLine1}</span>
+                <span className="block text-[#57C7FD] mt-1">{g.titleLine2}</span>
+              </h1>
+              <p className="text-base xl:text-lg text-slate-300 leading-relaxed max-w-xl">
+                {g.description}
+              </p>
+            </div>
+
+            <div className="core-desktop-hero-stagger-2 flex flex-wrap items-center gap-3.5 pt-1">
+              <button
+                type="button"
+                onClick={handleExploreClick}
+                className="group min-h-[52px] inline-flex items-center justify-center gap-2.5 rounded-full bg-[#57C7FD] px-8 py-3 text-base font-extrabold text-[#020C16] shadow-[0_14px_34px_rgba(87,199,253,0.32)] hover:bg-[#7AD3FE] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span>{g.cta}</span>
+                <DesktopCtaArrow
+                  className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                  strokeWidth={2.3}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {onNavigateCoach ? (
+                <button
+                  type="button"
+                  onClick={() => triggerExitAndGo(onNavigateCoach)}
+                  className="min-h-[52px] inline-flex items-center justify-center gap-2 rounded-full border border-sky-300/35 bg-white/[0.06] px-7 py-3 text-sm font-extrabold text-white hover:bg-sky-400/15 hover:border-sky-300/60 hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#57C7FD]"
+                >
+                  <Sparkles className="h-4 w-4 text-sky-300 shrink-0" aria-hidden="true" />
+                  <span>{t.nav.coach}</span>
+                </button>
+              ) : null}
+            </div>
+
+            <div
+              dir="ltr"
+              className="core-desktop-hero-stagger-3 inline-flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-white/60 uppercase pt-1"
+            >
+              <span aria-hidden="true" className="h-px w-10 bg-white/35" />
+              <span>{g.categoriesLine}</span>
+            </div>
+
+            {/* Quality Pillars Row */}
+            <div
+              dir="ltr"
+              className="core-desktop-hero-stagger-3 pt-5 border-t border-white/10 grid grid-cols-3 gap-5 max-w-xl"
+            >
+              {g.features.map((feat) => (
+                <div key={feat.key} className="flex items-center gap-2.5">
+                  <GatewayFeatureIcon featureKey={feat.key} />
+                  <span className="text-[10.5px] font-bold leading-snug tracking-[0.06em] text-white/90 uppercase">
+                    <span className="block">{feat.line1}</span>
+                    <span className="block text-slate-300">{feat.line2}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right/End Cinematic Framed Product Showcase (5 cols) */}
+          <div className="col-span-5 flex items-center justify-center">
+            <div className="core-desktop-card core-desktop-stage-float relative w-full max-w-[430px] aspect-[4/5] max-h-[76dvh] rounded-[32px] overflow-hidden border border-white/15 bg-[#040B1A] shadow-[0_30px_90px_rgba(2,8,24,0.85)]">
+              <img
+                src="/images/hero-gateway.webp"
+                alt={g.ariaLabel}
+                width={941}
+                height={1672}
+                loading="eager"
+                decoding="async"
+                className="core-desktop-media h-full w-full object-cover object-[50%_72%]"
+              />
+              {/* Top & Bottom subtle studio vignette */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(2,8,20,0.45) 0%, rgba(2,8,20,0) 28%, rgba(2,8,20,0) 68%, rgba(2,8,20,0.86) 100%)',
+                }}
+              />
+              <div
+                dir="ltr"
+                className="absolute top-4 inset-x-4 flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase"
+              >
+                <span className="rounded-full bg-[#040B1A]/75 border border-white/15 px-3 py-1 text-sky-200 backdrop-blur-md">
+                  CORE STUDIO
+                </span>
+                <span className="rounded-full bg-[#040B1A]/75 border border-white/15 px-3 py-1 text-white/80 backdrop-blur-md">
+                  01 / 2026
+                </span>
+              </div>
+              <div className="absolute bottom-5 inset-x-5 flex items-center justify-between gap-2 text-xs font-bold text-white/90">
+                <span>{isRtl ? 'مكملات أصلية · توصيل سريع في نواكشوط' : 'Originaux · Livraison rapide Nouakchott'}</span>
+                <span className="h-2 w-2 rounded-full bg-[#57C7FD] shadow-[0_0_12px_#57C7FD]" aria-hidden="true" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Minimal Desktop Footer Line */}
+        <div
+          dir="ltr"
+          className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.14em] text-white/45 uppercase"
+        >
+          <span>CORE | BUILD A STRONGER YOU</span>
+          <span>NOUAKCHOTT · MAURITANIA</span>
         </div>
       </div>
     </main>

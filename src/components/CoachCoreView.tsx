@@ -34,6 +34,8 @@ interface CoachCoreViewProps {
   onBackToStore: () => void;
   onNavigateHero: () => void;
   onOpenMenu: () => void;
+  onNavigateSection?: (section: 'catalog' | 'why-protein' | 'why-creatine') => void;
+  onNavigateTrust?: () => void;
 }
 
 const STORAGE_KEY = 'core_coach_state_v3';
@@ -65,6 +67,8 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
   onBackToStore,
   onNavigateHero,
   onOpenMenu,
+  onNavigateSection,
+  onNavigateTrust,
 }) => {
   const t = COPY[lang];
   const isAr = lang === 'ar';
@@ -220,30 +224,49 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
   ];
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#060B16] text-white overflow-x-clip flex flex-col">
-      {/* Unified Deep Obsidian Gym Backdrop across Input & Result views */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 select-none">
-        <img
-          src="/images/coach-gym-bg.webp"
-          alt=""
-          width={562}
-          height={1000}
-          loading="eager"
-          decoding="async"
-          className="h-full w-full object-cover object-bottom opacity-22"
-        />
+    <div className="core-desktop-view-enter relative min-h-[100dvh] bg-[#060B16] text-white overflow-x-clip flex flex-col">
+      {/* Statue-with-Sweatpants Atmospheric Hero Backdrop (Both Input & Result Pages)
+          Head & upper chest remain clearly visible; below upper chest dissolves gradually into deep navy #060B16 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-16 h-[790px] sm:h-[860px] lg:h-[900px] z-0 overflow-hidden select-none"
+      >
+        <div className="relative mx-auto h-full w-full max-w-[680px] lg:max-w-[780px]">
+          <img
+            src="/images/coach-statue-bg.webp"
+            alt=""
+            width={1080}
+            height={1920}
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover object-top opacity-90"
+          />
+
+          {/* Horizontal deep-navy vignette so desktop widescreen edges dissolve seamlessly into #060B16 */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, #060B16 0%, rgba(6, 11, 22, 0.35) 14%, rgba(6, 11, 22, 0) 28%, rgba(6, 11, 22, 0) 72%, rgba(6, 11, 22, 0.35) 86%, #060B16 100%)',
+            }}
+          />
+        </div>
+
+        {/* Vertical Deep Navy-Blue Gradient:
+            0%..35% (head & upper chest): crisp visibility with subtle top text-protection
+            38%..100% (below upper chest, abs & sweatpants): progressive deep navy blue merge into #060B16 */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(4, 8, 18, 0.95) 0%, rgba(6, 11, 22, 0.88) 45%, rgba(4, 8, 18, 0.96) 100%)',
+              'linear-gradient(180deg, rgba(6, 11, 22, 0.42) 0%, rgba(6, 11, 22, 0.10) 14%, rgba(6, 11, 22, 0.16) 32%, rgba(7, 17, 39, 0.56) 47%, rgba(6, 15, 34, 0.80) 63%, rgba(6, 12, 26, 0.94) 80%, #060B16 96%, #060B16 100%)',
           }}
         />
       </div>
 
-      {/* Single Top Header — Desktop uses Back-to-Store pill (fixes MobileMenu md:hidden scroll lock!) */}
-      <header className="sticky top-0 z-40 h-16 border-b border-white/15 bg-[#07142C]/75 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-2 px-3 min-[360px]:px-4 sm:px-6">
+      {/* Single Sticky Top Header — Mobile Menu on < md, Full Flagship Navbar on md+ */}
+      <header className="sticky top-0 z-40 h-16 border-b border-white/15 bg-[#060E1F]/80 backdrop-blur-md">
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-3 min-[360px]:px-4 sm:px-6 lg:px-8">
           {/* Mobile Menu Button (< md only) */}
           <button
             type="button"
@@ -254,16 +277,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
 
-          {/* Desktop Back-to-Store Pill (>= md only) */}
-          <button
-            type="button"
-            onClick={onBackToStore}
-            className="hidden md:inline-flex min-h-[42px] items-center gap-2 rounded-full border border-sky-300/30 bg-white/10 px-4 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <BackArrow className="h-4 w-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
-            <span>{t.nav.backToStore}</span>
-          </button>
-
+          {/* Brand Logo */}
           <button
             type="button"
             onClick={onNavigateHero}
@@ -273,6 +287,52 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
             <CoreLogo className="h-5 min-[360px]:h-6 sm:h-7" color="white" decorative />
           </button>
 
+          {/* Desktop Flagship Navigation Bar (md+) */}
+          <nav
+            aria-label={t.nav.ariaLabel}
+            className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-bold text-white/80"
+          >
+            <button
+              type="button"
+              onClick={onBackToStore}
+              className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+            >
+              {t.nav.catalog}
+            </button>
+            <span className="min-h-[36px] inline-flex items-center gap-1.5 rounded-full bg-sky-400/15 border border-sky-300/35 px-3.5 text-sky-200">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.nav.coach}</span>
+            </span>
+            {onNavigateSection ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigateSection('why-protein')}
+                  className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+                >
+                  {t.nav.whyProtein}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateSection('why-creatine')}
+                  className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+                >
+                  {t.nav.whyCreatine}
+                </button>
+              </>
+            ) : null}
+            {onNavigateTrust ? (
+              <button
+                type="button"
+                onClick={onNavigateTrust}
+                className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
+              >
+                {t.nav.delivery}
+              </button>
+            ) : null}
+          </nav>
+
+          {/* Right Controls: Language Toggle */}
           <button
             type="button"
             onClick={onToggleLang}
@@ -285,18 +345,18 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Main Content — Compact Mobile Column, Wide Flagship Stage on Desktop (lg:max-w-6xl) */}
       <main
         id="main-content"
         tabIndex={-1}
-        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-0 sm:px-6 pt-4 pb-16 focus:outline-none"
+        className="relative z-10 mx-auto w-full max-w-2xl lg:max-w-6xl flex-1 px-0 sm:px-6 lg:px-8 pt-4 pb-16 focus:outline-none"
       >
-        {/* Top Action Strip */}
+        {/* Top Action Strip (Preserves Original First Visual Layout) */}
         <div className="flex items-center justify-between gap-2 px-4 sm:px-0">
           <button
             type="button"
             onClick={step === 'result' ? goToInputStep : onBackToStore}
-            className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#07142C]/55 backdrop-blur-md px-3.5 text-xs font-bold text-white hover:bg-[#07142C]/80 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#07142C]/55 backdrop-blur-md px-3.5 text-xs font-bold text-white hover:bg-[#07142C]/80 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             <BackArrow className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" aria-hidden="true" />
             <span>
@@ -316,20 +376,20 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
           </span>
         </div>
 
-        {/* Clean Title + Numbered Progress Stepper */}
-        <div className="mt-4 text-center space-y-2.5 px-4 sm:px-0">
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white [text-wrap:balance] drop-shadow-[0_2px_16px_rgba(6,13,31,0.9)]">
+        {/* Clean Title + Interactive 2-Step Circular Indicator (Original Look + Fixed Active Step 2 Button!) */}
+        <div className="mt-4 lg:mt-6 text-center space-y-2.5 px-4 sm:px-0">
+          <h1 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-white [text-wrap:balance] drop-shadow-[0_2px_18px_rgba(6,11,22,0.95)]">
             {step === 'input' ? t.nav.coach : liveResult.planTitle[lang]}
           </h1>
 
           {step === 'input' ? (
-            <p className="text-xs sm:text-sm font-medium text-white/95 max-w-md mx-auto leading-relaxed drop-shadow-[0_1px_10px_rgba(6,13,31,0.9)]">
+            <p className="text-xs sm:text-sm lg:text-base font-medium text-white/95 max-w-md lg:max-w-lg mx-auto leading-relaxed drop-shadow-[0_1px_12px_rgba(6,11,22,0.95)]">
               {isAr
                 ? 'لنبدأ بالتعرف على جسمك وأهدافك لحساب خطتك بدقة.'
                 : 'Commençons par vos mesures et objectifs pour établir votre plan.'}
             </p>
           ) : (
-            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-[#07142C]/70 backdrop-blur-md border border-white/25 px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-sm">
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-[#07142C]/70 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-sm">
               {summaryItems.map((item, idx) => (
                 <React.Fragment key={idx}>
                   {idx > 0 ? <span className="text-[#38BDF8]">·</span> : null}
@@ -339,12 +399,18 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
             </div>
           )}
 
-          {/* Sleek 2-Step Luminous Indicator */}
-          <div className="pt-1 flex items-center justify-center gap-3 text-[11px] font-extrabold">
+          {/* Interactive 2-Step Luminous Circular Stepper — BOTH Buttons Fully Working with 44px Touch Targets */}
+          <div
+            role="tablist"
+            aria-label={isAr ? 'خطوات كوتش CORE' : 'Étapes Coach CORE'}
+            className="pt-0.5 flex items-center justify-center gap-2 text-[11.5px] sm:text-xs font-extrabold"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={step === 'input'}
               onClick={goToInputStep}
-              className="inline-flex items-center gap-1.5 focus-visible:outline-none"
+              className="min-h-[44px] px-2.5 rounded-full inline-flex items-center gap-1.5 cursor-pointer hover:bg-white/10 active:scale-95 transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               <span
                 className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold transition-all ${
@@ -355,41 +421,56 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               >
                 1
               </span>
-              <span className="text-white drop-shadow-[0_1px_4px_rgba(6,13,31,0.9)]">
+              <span
+                className={`drop-shadow-[0_1px_6px_rgba(6,11,22,0.95)] ${
+                  step === 'input' ? 'text-white' : 'text-white/80 hover:text-white'
+                }`}
+              >
                 {isAr ? 'الملف الشخصي' : 'Votre profil'}
               </span>
             </button>
 
             <span
               aria-hidden="true"
-              className={`h-0.5 w-10 rounded-full transition-colors ${
+              className={`h-0.5 w-8 sm:w-10 rounded-full transition-colors ${
                 step === 'result' ? 'bg-[#38BDF8]' : 'bg-white/35'
               }`}
             />
 
-            <span className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={step === 'result'}
+              disabled={liveResult.isBlockedBySafety}
+              onClick={goToResultStep}
+              className={`min-h-[44px] px-2.5 rounded-full inline-flex items-center gap-1.5 transition-all touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+                liveResult.isBlockedBySafety
+                  ? 'opacity-45 cursor-not-allowed'
+                  : 'cursor-pointer hover:bg-white/10 active:scale-95'
+              }`}
+            >
               <span
                 className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold transition-all ${
                   step === 'result'
                     ? 'bg-[#38BDF8] text-[#06142B] shadow-[0_0_14px_rgba(56,189,248,0.7)]'
-                    : 'bg-[#07142C]/65 text-white/75 border border-white/25'
+                    : 'bg-[#07142C]/75 text-white/85 border border-white/30'
                 }`}
               >
                 2
               </span>
               <span
-                className={`drop-shadow-[0_1px_4px_rgba(6,13,31,0.9)] ${
-                  step === 'result' ? 'text-white' : 'text-white/75'
+                className={`drop-shadow-[0_1px_6px_rgba(6,11,22,0.95)] ${
+                  step === 'result' ? 'text-white' : 'text-white/80 hover:text-white'
                 }`}
               >
                 {isAr ? 'النتائج والخطة' : 'Plan & résultats'}
               </span>
-            </span>
+            </button>
           </div>
         </div>
 
         {/* View Content */}
-        <div className="mt-5">
+        <div className="mt-4 lg:mt-8">
           {step === 'input' ? (
             <CoachInputForm
               lang={lang}
@@ -399,56 +480,108 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
               onSubmit={goToResultStep}
             />
           ) : (
-            <div className="space-y-0 sm:space-y-6">
-              {/* Dark Editorial Advice Summary Card — unified with 01 & 02 */}
-              <section className="coach-stage-card coach-theme-core coach-reveal w-full rounded-none sm:rounded-[26px] text-white px-4 pt-5 pb-3 sm:p-6 space-y-3">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"
-                />
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="font-display text-[10.5px] font-bold tracking-[0.18em] uppercase"
-                        style={{ color: 'var(--stage-accent)' }}
-                      >
-                        {isAr ? 'توجيه الكوتش' : 'CONSEIL COACH'}
+            <div className="space-y-0 sm:space-y-6 lg:space-y-7">
+              {/* TOP ROW: Advice Summary + Macro Telemetry Cockpit (Stacked seamlessly on mobile, 5+7 Split on Desktop) */}
+              <div className="space-y-0 sm:space-y-6 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch">
+                {/* Left/Start Column (lg:col-span-5): Advice Summary (Transparent over statue!) + Desktop Quick Action Panel */}
+                <div className="lg:col-span-5 flex flex-col lg:gap-5">
+                  <section className="coach-stage-card coach-over-statue coach-theme-core coach-reveal core-desktop-card w-full rounded-none sm:rounded-[26px] lg:coach-glass-surface text-white px-4 pt-4 pb-3 sm:p-6 space-y-3 lg:flex-1">
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="font-display text-[10.5px] font-bold tracking-[0.18em] uppercase"
+                            style={{ color: 'var(--stage-accent)' }}
+                          >
+                            {isAr ? 'توجيه الكوتش' : 'CONSEIL COACH'}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="h-[1.5px] w-12 rounded-full"
+                            style={{
+                              background: isAr
+                                ? 'linear-gradient(270deg, var(--stage-accent) 0%, transparent 100%)'
+                                : 'linear-gradient(90deg, var(--stage-accent) 0%, transparent 100%)',
+                            }}
+                          />
+                        </div>
+                        <h2 className="text-base sm:text-lg font-extrabold text-white leading-snug drop-shadow-[0_1px_10px_rgba(6,11,22,0.85)]">
+                          {isAr ? 'خلاصة النصيحة' : 'Conseil essentiel'}
+                        </h2>
+                      </div>
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/15 border border-sky-300/25 text-sky-300 backdrop-blur-sm">
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <span
-                        aria-hidden="true"
-                        className="h-[1.5px] w-12 rounded-full"
-                        style={{
-                          background: isAr
-                            ? 'linear-gradient(270deg, var(--stage-accent) 0%, transparent 100%)'
-                            : 'linear-gradient(90deg, var(--stage-accent) 0%, transparent 100%)',
-                        }}
-                      />
                     </div>
-                    <h2 className="text-base sm:text-lg font-extrabold text-white leading-snug">
-                      {isAr ? 'خلاصة النصيحة' : 'Conseil essentiel'}
-                    </h2>
+
+                    <div className="relative z-10 coach-glass-surface rounded-2xl border border-white/10 border-s-[2.5px] border-s-[#7DD3FC] p-3.5 sm:p-4">
+                      <p className="text-xs sm:text-sm text-slate-100/95 font-medium leading-relaxed">
+                        {liveResult.adviceSummary[lang]}
+                      </p>
+                    </div>
+                  </section>
+
+                  {/* Desktop-Only Quick PDF & Profile Controls Card (balances height next to Macro Cockpit!) */}
+                  <div className="hidden lg:flex flex-col justify-between coach-stage-card coach-theme-core core-desktop-card rounded-[26px] p-5 space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-sky-300">
+                        {isAr ? 'إجراءات سريعة لخطتك' : 'Actions rapides'}
+                      </span>
+                      <span className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-0.5 text-[10.5px] font-bold text-slate-300">
+                        PDF
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      disabled={pdfStatus === 'generating'}
+                      className="min-h-[48px] w-full rounded-full bg-gradient-to-l from-[#061A3A] via-[#0B2A54] to-[#0284C7] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_10px_26px_rgba(2,132,199,0.32)] border border-sky-300/45 inline-flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.985] disabled:opacity-75 transition-all"
+                    >
+                      {pdfStatus === 'generating' ? (
+                        <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
+                      ) : pdfStatus === 'done' ? (
+                        <CheckCircle2 className="h-4 w-4 text-sky-200 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Download className="h-4 w-4 text-sky-200 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>
+                        {pdfStatus === 'generating'
+                          ? isAr
+                            ? 'جاري تجهيز ملف PDF...'
+                            : 'Génération du PDF...'
+                          : pdfStatus === 'done'
+                          ? isAr
+                            ? 'تم تنزيل الخطة بنجاح'
+                            : 'Plan téléchargé (PDF)'
+                          : isAr
+                          ? 'تنزيل الخطة الكاملة (PDF)'
+                          : 'Télécharger le plan (PDF)'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goToInputStep}
+                      className="min-h-[42px] w-full rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-extrabold text-slate-200 inline-flex items-center justify-center gap-2 hover:bg-white/[0.09] hover:text-white transition-colors"
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                      <span>
+                        {isAr ? 'تعديل البيانات أو الهدف' : 'Modifier mes données'}
+                      </span>
+                    </button>
                   </div>
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/15 border border-sky-300/25 text-sky-300">
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  </span>
                 </div>
 
-                <div className="relative z-10 coach-stage-cell rounded-2xl p-3.5">
-                  <p className="text-xs sm:text-sm text-slate-100/95 font-medium leading-relaxed">
-                    {liveResult.adviceSummary[lang]}
-                  </p>
+                {/* Right/End Column (lg:col-span-7): Centerpiece Cinematic Macro Telemetry Stage */}
+                <div className="lg:col-span-7 flex">
+                  <CoachMacroStage
+                    lang={lang}
+                    result={liveResult}
+                    reducedMotion={reducedMotion}
+                  />
                 </div>
-              </section>
+              </div>
 
-              {/* Centerpiece Cinematic Macro Telemetry Stage */}
-              <CoachMacroStage
-                lang={lang}
-                result={liveResult}
-                reducedMotion={reducedMotion}
-              />
-
-              {/* Frosted Photo Nutrition, Workout & Recommendation Cards */}
+              {/* Photo Nutrition, Workout (Side-by-Side on Desktop) & Supplement Showcase Cards */}
               <CoachResultCards lang={lang} result={liveResult} />
 
               {/* Grounded Obsidian Action Dock (PDF Download + Edit + Disclaimer) */}
@@ -459,37 +592,50 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
                 />
 
                 <div className="relative z-10 space-y-3">
-                  <button
-                    type="button"
-                    onClick={handleDownloadPdf}
-                    disabled={pdfStatus === 'generating'}
-                    className="min-h-[54px] w-full rounded-full bg-gradient-to-l from-[#061A3A] via-[#0B2A54] to-[#0284C7] px-6 py-3 text-sm sm:text-base font-extrabold text-white shadow-[0_12px_30px_rgba(2,132,199,0.34)] border border-sky-300/45 inline-flex items-center justify-center gap-2.5 hover:brightness-110 active:scale-[0.985] disabled:opacity-75 transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F]"
-                  >
-                    {pdfStatus === 'generating' ? (
-                      <Loader2 className="h-5 w-5 animate-spin shrink-0" aria-hidden="true" />
-                    ) : pdfStatus === 'done' ? (
-                      <CheckCircle2 className="h-5 w-5 text-sky-200 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Download className="h-5 w-5 text-sky-200 shrink-0" aria-hidden="true" />
-                    )}
-                    <span>
-                      {pdfStatus === 'generating'
-                        ? isAr
-                          ? 'جاري تجهيز ملف PDF...'
-                          : 'Génération du PDF...'
-                        : pdfStatus === 'done'
-                        ? isAr
-                          ? 'تم تنزيل الخطة بنجاح (PDF)'
-                          : 'Plan téléchargé avec succès (PDF)'
-                        : pdfStatus === 'error'
-                        ? isAr
-                          ? 'تعذّر التنزيل — أعد المحاولة'
-                          : 'Échec — réessayer le téléchargement'
-                        : isAr
-                        ? 'تنزيل الخطة الغذائية والتدريبية (PDF)'
-                        : 'Télécharger mon plan complet (PDF)'}
-                    </span>
-                  </button>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      disabled={pdfStatus === 'generating'}
+                      className="min-h-[54px] w-full rounded-full bg-gradient-to-l from-[#061A3A] via-[#0B2A54] to-[#0284C7] px-6 py-3 text-sm sm:text-base font-extrabold text-white shadow-[0_12px_30px_rgba(2,132,199,0.34)] border border-sky-300/45 inline-flex items-center justify-center gap-2.5 hover:brightness-110 active:scale-[0.985] disabled:opacity-75 transition-all duration-150 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060D1F]"
+                    >
+                      {pdfStatus === 'generating' ? (
+                        <Loader2 className="h-5 w-5 animate-spin shrink-0" aria-hidden="true" />
+                      ) : pdfStatus === 'done' ? (
+                        <CheckCircle2 className="h-5 w-5 text-sky-200 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Download className="h-5 w-5 text-sky-200 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>
+                        {pdfStatus === 'generating'
+                          ? isAr
+                            ? 'جاري تجهيز ملف PDF...'
+                            : 'Génération du PDF...'
+                          : pdfStatus === 'done'
+                          ? isAr
+                            ? 'تم تنزيل الخطة بنجاح (PDF)'
+                            : 'Plan téléchargé avec succès (PDF)'
+                          : pdfStatus === 'error'
+                          ? isAr
+                            ? 'تعذّر التنزيل — أعد المحاولة'
+                            : 'Échec — réessayer le téléchargement'
+                          : isAr
+                          ? 'تنزيل الخطة الغذائية والتدريبية (PDF)'
+                          : 'Télécharger mon plan complet (PDF)'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={goToInputStep}
+                      className="min-h-[48px] lg:min-h-[54px] w-full rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-slate-100 inline-flex items-center justify-center gap-2 hover:bg-white/[0.09] hover:border-white/25 transition-colors touch-manipulation"
+                    >
+                      <SlidersHorizontal className="h-4 w-4 text-sky-300" aria-hidden="true" />
+                      <span>
+                        {isAr ? 'تعديل البيانات أو الهدف' : 'Modifier mes données ou mon objectif'}
+                      </span>
+                    </button>
+                  </div>
 
                   {pdfFallbackUrl ? (
                     <div className="flex justify-center">
@@ -510,18 +656,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
                     </div>
                   ) : null}
 
-                  <button
-                    type="button"
-                    onClick={goToInputStep}
-                    className="min-h-[48px] w-full rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-slate-100 inline-flex items-center justify-center gap-2 hover:bg-white/[0.09] hover:border-white/25 transition-colors touch-manipulation"
-                  >
-                    <SlidersHorizontal className="h-4 w-4 text-sky-300" aria-hidden="true" />
-                    <span>
-                      {isAr ? 'تعديل البيانات أو الهدف' : 'Modifier mes données ou mon objectif'}
-                    </span>
-                  </button>
-
-                  <p className="text-center text-[11px] font-medium text-slate-400 leading-relaxed pt-2 px-1">
+                  <p className="text-center text-[11px] font-medium text-slate-400 leading-relaxed pt-2 px-1 max-w-2xl mx-auto">
                     {liveResult.disclaimer[lang]}
                   </p>
 

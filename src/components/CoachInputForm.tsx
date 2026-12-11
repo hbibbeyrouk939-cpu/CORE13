@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  Droplets,
   Dumbbell,
   Flame,
   Home,
@@ -319,13 +320,20 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
   };
 
   const darkSectionShell =
-    'coach-stage-card coach-theme-core w-full rounded-none sm:rounded-[26px] text-white px-4 py-4 sm:p-6';
+    'coach-stage-card coach-theme-core core-desktop-card w-full rounded-none sm:rounded-[26px] text-white px-4 py-4 sm:p-6';
+
+  const statueOverlaySectionShell =
+    'coach-stage-card coach-over-statue coach-theme-core core-desktop-card w-full rounded-none sm:rounded-[26px] lg:coach-glass-surface text-white px-4 py-4 sm:p-6';
 
   const activePillClass =
-    'bg-gradient-to-l from-[#071D3F] via-[#0C2D5E] to-[#0284C7] text-white border-sky-300/60 shadow-[0_8px_22px_rgba(2,132,199,0.28)]';
+    'coach-glass-active text-white border-sky-300/60 shadow-[0_8px_22px_rgba(2,132,199,0.28)]';
 
   const inactivePillClass =
-    'bg-white/[0.04] text-slate-200 border-white/10 hover:bg-white/[0.08] hover:border-white/20';
+    'coach-glass-surface text-slate-200 border-white/15 hover:bg-white/10 hover:border-white/25';
+
+  const liveCalFormatter = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-US', {
+    maximumFractionDigits: 0,
+  });
 
   return (
     <form
@@ -335,10 +343,11 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           onSubmit();
         }
       }}
-      className="space-y-0 sm:space-y-6"
+      className="lg:grid lg:grid-cols-12 lg:gap-7 lg:items-start"
     >
-      {/* SECTION 01: Plan Mode + Gender */}
-      <section className={`${darkSectionShell} coach-reveal space-y-4`}>
+      <div className="lg:col-span-7 space-y-0 sm:space-y-6">
+      {/* SECTION 01: Plan Mode + Gender (Transparent over Statue Navy Gradient!) */}
+      <section className={`${statueOverlaySectionShell} coach-reveal space-y-4`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-0"
@@ -893,8 +902,8 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
         </div>
       ) : null}
 
-      {/* Grounded Primary Action Footer */}
-      <div className="coach-stage-card coach-theme-core w-full rounded-none sm:rounded-[26px] px-4 pt-3 pb-8 sm:p-6 space-y-3">
+      {/* Grounded Primary Action Footer (Mobile & Tablet) */}
+      <div className="lg:hidden coach-stage-card coach-theme-core w-full rounded-none sm:rounded-[26px] px-4 pt-3 pb-8 sm:p-6 space-y-3">
         <button
           type="submit"
           disabled={liveResult.isBlockedBySafety}
@@ -922,6 +931,110 @@ export const CoachInputForm: React.FC<CoachInputFormProps> = ({
           {liveResult.disclaimer[lang]}
         </p>
       </div>
+      </div>
+
+      {/* DESKTOP STICKY LIVE TELEMETRY PREVIEW SIDEBAR (lg:col-span-5) */}
+      <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <div className="coach-stage-card coach-theme-core core-desktop-card rounded-[26px] p-6 space-y-5 shadow-[0_24px_64px_rgba(2,9,24,0.65)]">
+          <div className="space-y-1.5 border-b border-white/10 pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-display text-[10.5px] font-bold tracking-[0.18em] uppercase text-sky-300">
+                {isAr ? 'معاينة فورية لخطتك' : 'APERÇU EN DIRECT'}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold ${getBmiBadgeClasses(
+                  liveResult.bmiCategory
+                )}`}
+              >
+                <BidiNum>{`BMI ${liveResult.bmi}`}</BidiNum>
+              </span>
+            </div>
+            <h3 className="text-lg font-extrabold text-white leading-snug">
+              {liveResult.planTitle[lang]}
+            </h3>
+          </div>
+
+          {/* Live Daily Calories Big Readout */}
+          <div className="coach-stage-panel rounded-[20px] p-4 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold text-slate-400 block">
+                {isAr ? 'السعرات اليومية المقترحة' : 'Calories cibles / jour'}
+              </span>
+              <BidiNum className="font-display text-3xl font-extrabold text-white tabular-nums">
+                {liveCalFormatter.format(liveResult.macros.targetCalories)}
+              </BidiNum>
+              <span className="text-[11px] font-semibold text-sky-300 block mt-0.5">
+                {isAr ? 'سعرة حرارية يومياً' : 'kcal / jour'}
+              </span>
+            </div>
+            <div className="text-end space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-[11px] font-bold text-sky-200">
+                <Droplets className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                <BidiNum>{liveResult.macros.waterLiters}</BidiNum>
+              </span>
+              <span className="block text-[10.5px] font-medium text-slate-400">
+                {isAr ? `${input.daysPerWeek} أيام تمرين أسبوعياً` : `${input.daysPerWeek} j / semaine`}
+              </span>
+            </div>
+          </div>
+
+          {/* Live Macros Mini-Capsules */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-2xl bg-sky-400/10 border border-sky-300/25 p-3 text-center">
+              <span className="text-[10.5px] font-bold text-sky-300 block">
+                {isAr ? 'البروتين' : 'Protéines'}
+              </span>
+              <BidiNum className="font-display text-lg font-extrabold text-white block mt-0.5">
+                {`${liveResult.macros.proteinGrams}g`}
+              </BidiNum>
+            </div>
+            <div className="rounded-2xl bg-white/[0.05] border border-white/15 p-3 text-center">
+              <span className="text-[10.5px] font-bold text-slate-300 block">
+                {isAr ? 'الكارب' : 'Glucides'}
+              </span>
+              <BidiNum className="font-display text-lg font-extrabold text-white block mt-0.5">
+                {`${liveResult.macros.carbsGrams}g`}
+              </BidiNum>
+            </div>
+            <div className="rounded-2xl bg-amber-400/10 border border-amber-300/25 p-3 text-center">
+              <span className="text-[10.5px] font-bold text-amber-200 block">
+                {isAr ? 'دهون صحية' : 'Lipides'}
+              </span>
+              <BidiNum className="font-display text-lg font-extrabold text-white block mt-0.5">
+                {`${liveResult.macros.fatsGrams}g`}
+              </BidiNum>
+            </div>
+          </div>
+
+          {/* Desktop Primary Submit CTA */}
+          <button
+            type="submit"
+            disabled={liveResult.isBlockedBySafety}
+            className={`min-h-[54px] w-full rounded-full px-6 py-3 flex items-center justify-center gap-2 text-sm font-extrabold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
+              liveResult.isBlockedBySafety
+                ? 'bg-white/10 text-white/50 cursor-not-allowed border border-white/15'
+                : 'bg-gradient-to-l from-[#061A3A] via-[#0B2A54] to-[#0284C7] text-white border border-sky-300/45 shadow-[0_12px_30px_rgba(2,132,199,0.34)] hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0'
+            }`}
+          >
+            <span>
+              {liveResult.isBlockedBySafety
+                ? isAr
+                  ? 'يرجى اختيار هدف آمن للمتابعة'
+                  : 'Veuillez choisir un objectif sûr'
+                : isAr
+                ? 'متابعة إلى خطة التدريب والتغذية'
+                : 'Continuer vers mon plan complet'}
+            </span>
+            {!liveResult.isBlockedBySafety ? (
+              <SubmitArrow className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : null}
+          </button>
+
+          <p className="text-center text-[11px] font-medium text-slate-400 leading-relaxed">
+            {liveResult.disclaimer[lang]}
+          </p>
+        </div>
+      </aside>
     </form>
   );
 };

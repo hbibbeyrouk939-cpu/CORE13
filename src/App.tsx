@@ -392,6 +392,9 @@ export default function App() {
             onEnterStore={() => navigateToStore('catalog')}
             onOpenMenu={() => setMobileMenuOpen(true)}
             onToggleLang={toggleLang}
+            onNavigateCoach={navigateToCoach}
+            onNavigateSection={(sec) => navigateToStore(sec)}
+            onNavigateTrust={navigateToTrustDelivery}
           />
         )}
 
@@ -542,7 +545,7 @@ export default function App() {
               </div>
             </header>
 
-            <main id="main-content" tabIndex={-1} className="focus:outline-none">
+            <main id="main-content" tabIndex={-1} className="core-desktop-view-enter focus:outline-none">
               <ProductCatalog
                 products={filteredProducts}
                 lang={lang}
@@ -595,6 +598,8 @@ export default function App() {
             onBackToStore={() => navigateToStore('catalog')}
             onNavigateHero={navigateToHero}
             onOpenMenu={() => setMobileMenuOpen(true)}
+            onNavigateSection={(sec) => navigateToStore(sec)}
+            onNavigateTrust={navigateToTrustDelivery}
           />
         )}
 

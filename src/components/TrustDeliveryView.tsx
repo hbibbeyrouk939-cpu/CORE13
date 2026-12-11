@@ -58,7 +58,7 @@ export const TrustDeliveryView: React.FC<TrustDeliveryViewProps> = ({
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <section id="trust-delivery" className="relative overflow-hidden py-14 sm:py-20 bg-[#050D20] text-white">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <img src="/images/supplements-shelf.webp" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-center opacity-[0.34] contrast-110 scale-105" />
+            <img src="/images/coach-gym-bg.webp" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-center opacity-[0.34] contrast-110 scale-105" />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, #050D20 0%, rgba(5,13,32,0.58) 20%, rgba(11,27,58,0.54) 52%, rgba(5,13,32,0.62) 82%, #050D20 98%)' }} />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 space-y-9">

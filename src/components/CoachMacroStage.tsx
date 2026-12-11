@@ -237,7 +237,7 @@ export const CoachMacroStage: React.FC<CoachMacroStageProps> = ({
           ? 'مسرح الاحتياجات اليومية من السعرات والماكروز'
           : 'Tableau de bord calories et macros'
       }
-      className="coach-stage-card coach-theme-core coach-reveal coach-delay-1 w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] p-4 sm:p-6"
+      className="coach-stage-card coach-over-statue-soft lg:!bg-[#070D1A] coach-theme-core coach-reveal coach-delay-1 core-desktop-card w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] p-4 sm:p-6 flex flex-col justify-between"
     >
       {/* Subtle grain texture matching 01 & 02 */}
       <div

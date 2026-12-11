@@ -241,11 +241,13 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
   };
 
   return (
-    <div className="space-y-0 sm:space-y-6">
+    <div className="space-y-0 sm:space-y-6 lg:space-y-7">
+      {/* DESKTOP 2-COLUMN EDITORIAL SHOWCASE: 01 Nutrition + 02 Workout Side-by-Side */}
+      <div className="space-y-0 sm:space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-stretch">
       {/* ===================================================================
           01 / NUTRITION — FULL-BLEED PHOTO + WARM COLOR-MATCHED EDITORIAL PANEL
           =================================================================== */}
-      <section className="coach-stage-card coach-theme-meal w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] coach-reveal coach-delay-2">
+      <section className="coach-stage-card coach-theme-meal core-desktop-card flex flex-col w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] coach-reveal coach-delay-2">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 editorial-grain-subtle opacity-20 z-[1]"
@@ -273,7 +275,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
         </div>
 
         {/* Full-bleed edge-to-edge Meal Photo (no small inset box!) */}
-        <div className="relative w-full aspect-[4/3.6] sm:aspect-[16/10] max-h-[440px] overflow-hidden">
+        <div className="relative w-full aspect-[4/3.6] sm:aspect-[4/3.4] lg:aspect-[4/3.75] max-h-[470px] overflow-hidden">
           <img
             src={mealVisual.src}
             alt={mealVisual.alt[lang]}
@@ -281,7 +283,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
             height={mealVisual.height}
             loading="lazy"
             decoding="async"
-            className={`h-full w-full object-cover ${mealVisual.objectPos}`}
+            className={`core-desktop-media h-full w-full object-cover ${mealVisual.objectPos}`}
           />
           <div
             aria-hidden="true"
@@ -352,7 +354,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
           02 / WORKOUT — FULL-BLEED UNIQUE ATHLETE + COLOR-MATCHED EDITORIAL PANEL
           =================================================================== */}
       <section
-        className={`coach-stage-card ${workoutVisual.themeClass} w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] coach-reveal coach-delay-3`}
+        className={`coach-stage-card ${workoutVisual.themeClass} core-desktop-card flex flex-col w-full rounded-none sm:rounded-[26px] text-white shadow-[0_22px_56px_rgba(4,9,20,0.52)] coach-reveal coach-delay-3`}
       >
         <div
           aria-hidden="true"
@@ -368,7 +370,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
         </div>
 
         {/* Full-bleed edge-to-edge Athlete Photo (shows almost the entire physique cleanly!) */}
-        <div className="relative w-full aspect-[4/4.6] sm:aspect-[16/10] max-h-[540px] overflow-hidden">
+        <div className="relative w-full aspect-[4/4.6] sm:aspect-[4/4.1] lg:aspect-[4/3.75] max-h-[540px] lg:max-h-[470px] overflow-hidden">
           <img
             src={workoutVisual.src}
             alt={workoutVisual.alt[lang]}
@@ -376,7 +378,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
             height={workoutVisual.height}
             loading="lazy"
             decoding="async"
-            className={`h-full w-full object-cover ${workoutVisual.objectPos} ${workoutVisual.gradeClass}`}
+            className={`core-desktop-media h-full w-full object-cover ${workoutVisual.objectPos} ${workoutVisual.gradeClass}`}
           />
           <div
             aria-hidden="true"
@@ -538,6 +540,8 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
         </div>
       </section>
 
+      </div>
+
       {/* ===================================================================
           03 / RECOMMENDATION — ECONOMIC PANTRY (COLOR-MATCHED STAGE) OR SUPPLEMENTS
           =================================================================== */}
@@ -594,7 +598,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
           </div>
 
           <div className="relative z-10 px-3 pb-5 pt-1 sm:px-5 sm:pb-6">
-            <div className="coach-stage-panel rounded-[22px] p-3.5 sm:p-4 space-y-2">
+            <div className="coach-stage-panel rounded-[22px] p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-2.5">
               {economicBasket.groups.map((grp, idx) => (
                 <div
                   key={idx}
@@ -645,8 +649,8 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
             </p>
           </div>
 
-          {/* Unified Studio Showcase Panel (Protein + Optional Creatine separated by whisper hairline) */}
-          <div className="relative z-10 mt-4 coach-stage-panel rounded-[22px] p-4 sm:p-5">
+          {/* Unified Studio Showcase Panel (Stacked on Mobile, Wide Side-by-Side Showcase on Desktop) */}
+          <div className={`relative z-10 mt-4 coach-stage-panel rounded-[22px] p-4 sm:p-5 lg:p-6 ${creatineAddon && creatineProduct ? 'lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center' : ''}`}>
             <div className="grid grid-cols-12 items-center gap-3 sm:gap-5">
               <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
                 <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 border border-sky-300/35 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-sky-200">
@@ -697,7 +701,7 @@ export const CoachResultCards: React.FC<CoachResultCardsProps> = ({ lang, result
 
             {/* Dedicated Optional Creatine Add-On (Healthy BMI + Muscle Goal) */}
             {creatineAddon && creatineProduct ? (
-              <div className="mt-5 pt-5 border-t border-white/[0.08]">
+              <div className="mt-5 pt-5 border-t border-white/[0.08] lg:mt-0 lg:pt-0 lg:border-t-0 lg:border-s lg:border-white/10 lg:ps-8">
                 <div className="grid grid-cols-12 items-center gap-3 sm:gap-5">
                 <div className="col-span-7 sm:col-span-8 space-y-2 min-w-0">
                   <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 border border-sky-300/35 px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold text-sky-200">

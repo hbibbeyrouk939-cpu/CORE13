@@ -20,7 +20,6 @@ export interface ProductAssetConstraints {
   maxDisplayHeight?: number;
   eligibility: ProductAssetEligibility;
   targetCutoutPath: string;
-  targetLifestylePath: string;
 }
 
 export interface ProductArtDirection {
@@ -46,7 +45,6 @@ export interface Product {
   themeVariant: CardThemeVariant;
   stageMetric: string;
   image: string;
-  lifestyleImage: string;
   assetConstraints: ProductAssetConstraints;
   artDirection: ProductArtDirection;
   badgeKey: 'bestValue' | 'popular' | 'favoriteTaste' | 'purePower' | 'gymEssential';
@@ -161,7 +159,6 @@ export const PRODUCTS: Product[] = [
     themeVariant: 'editorial',
     stageMetric: '76',
     image: '/images/bundle-whey-shaker.webp',
-    lifestyleImage: '/images/lifestyle-whey-large.webp',
     assetConstraints: {
       naturalWidth: 1400,
       naturalHeight: 1180,
@@ -169,7 +166,6 @@ export const PRODUCTS: Product[] = [
       maxDisplayHeight: 1180,
       eligibility: 'hero-eligible',
       targetCutoutPath: '/images/products/cutout/whey-large-76.webp',
-      targetLifestylePath: '/images/products/lifestyle/lifestyle-whey-large.webp',
     },
     artDirection: {
       stageBackground: 'linear-gradient(148deg, #BAE6FD 0%, #E0F2FE 52%, #FEE2E2 100%)',
@@ -253,7 +249,6 @@ export const PRODUCTS: Product[] = [
     themeVariant: 'editorial',
     stageMetric: '32',
     image: '/images/whey-medium-choco-shaker.webp',
-    lifestyleImage: '/images/lifestyle-whey-medium.webp',
     assetConstraints: {
       naturalWidth: 1400,
       naturalHeight: 1180,
@@ -261,7 +256,6 @@ export const PRODUCTS: Product[] = [
       maxDisplayHeight: 1180,
       eligibility: 'card-and-modal',
       targetCutoutPath: '/images/products/cutout/whey-medium-choco-32.webp',
-      targetLifestylePath: '/images/products/lifestyle/lifestyle-whey-medium.webp',
     },
     artDirection: {
       stageBackground: 'linear-gradient(168deg, #ECEAE4 0%, #F7F6F2 100%)',
@@ -343,7 +337,6 @@ export const PRODUCTS: Product[] = [
     themeVariant: 'editorial',
     stageMetric: '32',
     image: '/images/whey-medium-biscuit-shaker.webp',
-    lifestyleImage: '/images/lifestyle-bundle.webp',
     assetConstraints: {
       naturalWidth: 1400,
       naturalHeight: 1180,
@@ -351,7 +344,6 @@ export const PRODUCTS: Product[] = [
       maxDisplayHeight: 610,
       eligibility: 'card-and-modal',
       targetCutoutPath: '/images/products/cutout/whey-medium-biscuit-32.webp',
-      targetLifestylePath: '/images/products/lifestyle/lifestyle-bundle.webp',
     },
     artDirection: {
       stageBackground: 'linear-gradient(165deg, #F5EDE2 0%, #FCF9F4 100%)',
@@ -434,7 +426,6 @@ export const PRODUCTS: Product[] = [
     themeVariant: 'editorial',
     stageMetric: '40',
     image: '/images/creatine-ocn.webp',
-    lifestyleImage: '/images/lifestyle-creatine.webp',
     assetConstraints: {
       naturalWidth: 1200,
       naturalHeight: 1400,
@@ -442,7 +433,6 @@ export const PRODUCTS: Product[] = [
       maxDisplayHeight: 1400,
       eligibility: 'card-and-modal',
       targetCutoutPath: '/images/products/cutout/creatine-ocn.webp',
-      targetLifestylePath: '/images/products/lifestyle/lifestyle-creatine.webp',
     },
     artDirection: {
       stageBackground: 'linear-gradient(165deg, #E0F2FE 0%, #F0F9FF 55%, #FFFFFF 100%)',
@@ -524,7 +514,6 @@ export const PRODUCTS: Product[] = [
     themeVariant: 'cobalt',
     stageMetric: '500',
     image: '/images/shaker-ocn.webp',
-    lifestyleImage: '/images/lifestyle-whey-large.webp',
     assetConstraints: {
       // Studio-cleaned & upscaled to unified 1200x1400 RGBA canvas (handle gap cut & floor blob removed)
       naturalWidth: 1200,
@@ -533,7 +522,6 @@ export const PRODUCTS: Product[] = [
       maxDisplayHeight: 650,
       eligibility: 'card-and-modal',
       targetCutoutPath: '/images/products/cutout/shaker-ocn.webp',
-      targetLifestylePath: '/images/products/lifestyle/lifestyle-whey-large.webp',
     },
     artDirection: {
       stageBackground: 'linear-gradient(175deg, #E8F1FF 0%, #F8FBFF 100%)',
