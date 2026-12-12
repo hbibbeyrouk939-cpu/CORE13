@@ -14,7 +14,6 @@ import { CoreLogo, SnapchatIcon, WhatsAppIcon } from './BrandAssets';
 import { DeliverySignalCard } from './DeliverySignalCard';
 import { BidiAutoText, BidiLtr } from './BidiText';
 import { SiteHeader } from './SiteHeader';
-import { SiteFooter } from './SiteFooter';
 import { NavTarget } from './MobileMenu';
 
 interface TrustDeliveryViewProps {
@@ -151,7 +150,7 @@ export const TrustDeliveryView: React.FC<TrustDeliveryViewProps> = ({
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-[#060B16] text-white pt-10 sm:pt-14 pb-12 sm:pb-16">
+        <section className="relative overflow-hidden bg-[#060B16] text-white pt-10 sm:pt-14 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
           <div aria-hidden="true" className="lg:hidden pointer-events-none absolute inset-0 overflow-hidden">
             <img
               src="/images/delivery-handover.webp"
@@ -235,8 +234,10 @@ export const TrustDeliveryView: React.FC<TrustDeliveryViewProps> = ({
                 </a>
               </div>
 
-              {/* Cross-Navigation Actions (Back to Store + Coach CORE) */}
-              <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+            </div>
+
+            <div className="pt-6 border-t border-white/10 flex flex-col items-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={onBackToStore}
@@ -255,16 +256,14 @@ export const TrustDeliveryView: React.FC<TrustDeliveryViewProps> = ({
                   <span>{t.nav.coach}</span>
                 </button>
               </div>
+
+              <p className="text-center text-xs text-white/65">
+                <BidiAutoText text={t.footer.rights} />
+              </p>
             </div>
           </div>
         </section>
       </main>
-
-      <SiteFooter
-        lang={lang}
-        onNavigateTarget={onNavigateTarget}
-        onToggleLang={onToggleLang}
-      />
     </div>
   );
 };

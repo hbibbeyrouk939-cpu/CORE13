@@ -17,34 +17,18 @@ import { ProductStageModal } from './components/ProductStageModal';
 import { EducationalFeatureSection } from './components/EducationalFeatureSection';
 import { TrustDeliveryView } from './components/TrustDeliveryView';
 import { SiteHeader } from './components/SiteHeader';
-import { SiteFooter } from './components/SiteFooter';
-import { CoachDiscoveryBanner } from './components/CoachDiscoveryBanner';
 import { CoachCoreView } from './components/CoachCoreView';
 
-export type ActiveView = 'hero' | 'store' | 'coach' | 'trust-delivery';
-type StoreSectionId = 'catalog' | 'why-protein' | 'why-creatine';
+import {
+  ActiveView,
+  StoreSectionId,
+  resolveProductionOrigin,
+  resolveRouteFromHash,
+} from './utils/routing';
+
+export type { ActiveView };
 
 const LANG_STORAGE_KEY = 'core_storefront_lang';
-
-function resolveProductionOrigin(raw?: string): string | null {
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw.trim());
-    const host = parsed.hostname.toLowerCase();
-    if (
-      parsed.protocol !== 'https:' ||
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === 'example.com' ||
-      host.endsWith('.example.com')
-    ) {
-      return null;
-    }
-    return parsed.origin;
-  } catch {
-    return null;
-  }
-}
 
 function getInitialLang(): Lang {
   try {
@@ -57,29 +41,6 @@ function getInitialLang(): Lang {
     return 'fr';
   }
   return 'ar';
-}
-
-function resolveRouteFromHash(rawHash: string): {
-  view: ActiveView;
-  section: StoreSectionId | null;
-} {
-  let clean = '';
-  try {
-    clean = decodeURIComponent(rawHash.replace(/^#/, '')).trim().toLowerCase();
-  } catch {
-    clean = rawHash.replace(/^#/, '').trim().toLowerCase();
-  }
-
-  if (clean === 'catalog' || clean === 'why-protein' || clean === 'why-creatine') {
-    return { view: 'store', section: clean };
-  }
-  if (clean === 'coach' || clean === 'coach-result') {
-    return { view: 'coach', section: null };
-  }
-  if (clean === 'trust-delivery') {
-    return { view: 'trust-delivery', section: null };
-  }
-  return { view: 'hero', section: null };
 }
 
 function snapWindowTopInstant(): void {
@@ -429,7 +390,7 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 2: Main Storefront (Catalog -> Coach Discovery -> Why Protein -> Why Creatine -> Footer) */}
+        {/* VIEW 2: Main Storefront (Catalog -> Why Protein -> Why Creatine) */}
         {activeView === 'store' && (
           <>
             <SiteHeader
@@ -458,7 +419,6 @@ export default function App() {
                 onInspect={handleInspectProduct}
               />
 
-              <CoachDiscoveryBanner lang={lang} onOpenCoach={navigateToCoach} />
 
               <EducationalFeatureSection
                 id="why-protein"
@@ -489,11 +449,6 @@ export default function App() {
               />
             </main>
 
-            <SiteFooter
-              lang={lang}
-              onNavigateTarget={handleNavigateTarget}
-              onToggleLang={toggleLang}
-            />
           </>
         )}
 

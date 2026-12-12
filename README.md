@@ -1,50 +1,52 @@
-# CORE — PROTEIN & CREATINE | Premium Athletic Editorial Storefront
+# CORE — PROTEIN & CREATINE | Athletic Storefront & Coach CORE
 
-واجهة عرض تفاعلية لمتجر **CORE — Protein & Creatine** باللغتين العربية (`RTL`) والفرنسية (`LTR`)، مع الأسعار بالأوقية الجديدة (`MRU`)، والطلب المباشر عبر WhatsApp (`49 12 09 59`) والتواصل عبر Snapchat (`core.co`).
+واجهة متجر تفاعلية ومستشار رياضي وغذائي (**كوتش CORE**) لمتجر **CORE — Protein & Creatine** في موريتانيا باللغتين العربية (`RTL`) والفرنسية (`LTR`)، مع التسعير بالأوقية الجديدة (`MRU`)، والطلب المباشر عبر WhatsApp (`49 12 09 59`) والتواصل عبر Snapchat (`core.co`).
 
-## التشغيل المحلي
+---
 
-```bash
-pnpm install
-pnpm dev
-```
-
-*(أو باستخدام `npm install` ثم `npm run dev`).*
-
-## البناء والتحقق قبل النشر على Vercel
+## الأوامر الأساسية
 
 ```bash
-npx tsc --noEmit
-pnpm build
-pnpm preview
+# تثبيت الحزم
+npm install
+
+# تشغيل بيئة التطوير المحلية
+npm run dev
+
+# فحص الأنواع (TypeScript Strict)
+npm run typecheck
+
+# تشغيل الاختبارات الآلية (Vitest — 80 سيناريو لكوتش CORE + المتجر + التوجيه + PDF)
+npm test
+
+# فحص سلامة الصور والأصول وترويسات الأمان
+npm run verify:assets
+
+# بوابة التحقق الشاملة قبل النشر (TypeScript + Vitest + Assets + Production Build)
+npm run verify
 ```
+
+---
+
+## البنية الهندسية للمشروع
+
+* **`src/components/HeroGateway.tsx`**: بوابة الدخول السينمائية (إصدار الهاتف `9:16` مستقل + شاشة الحاسوب العريضة `Split-Screen`).
+* **`src/components/SiteHeader.tsx`**: شريط تنقل علوي موحّد عبر جميع الصفحات مع تمييز الصفحة النشطة (`aria-current="page"`).
+* **`src/components/ProductCatalog.tsx` & `src/components/EducationalFeatureSection.tsx`**: عرض المنتجات والفلاتر والأقسام التثقيفية (لماذا البروتين؟ ولماذا الكرياتين؟).
+* **`src/components/CoachCoreView.tsx` + `CoachInputForm.tsx` + `CoachMacroStage.tsx` + `CoachResultCards.tsx`**: مستشار **كوتش CORE** بصفحتيه، التبديل المباشر بين الخطوتين، لوحة المعاينة الحيّة على الحاسوب، وتصدير خطة `PDF` بصفحتين `A4`.
+* **`src/components/TrustDeliveryView.tsx`**: صفحة الثقة والتوصيل المجاني المرتبطة بشريط التنقل العلوي الموحّد مع روابط العودة للمتجر وكوتش CORE.
+* **`src/data/coachEngine.ts`**: محرّك حساب `BMI` و`Mifflin-St Jeor` والماكروز وبوابات الأمان الصحي وحماية اليافعين والخطة الاقتصادية.
+* **`src/utils/routing.ts` & `src/utils/coachPdfExport.ts`**: توجيه المسارات عبر الـ Hash ومولّد ملفات `PDF-1.4` النقي.
+* **`src/__tests__/` & `scripts/verify-assets.mjs`**: منظومة الاختبارات الآلية وفحص الأصول والأداء.
+
+---
 
 ## النشر على GitHub وVercel
 
-1. ارفع محتوى مجلد `core-storefront` إلى مستودع GitHub.
-2. اربط المستودع بمشروع جديد في Vercel (Framework Preset: `Vite`، Build Command: `npm run build` أو `pnpm build`، Output Directory: `dist`).
-3. عند اعتماد نطاق الإنتاج النهائي (`https://...`)، أضف متغير البيئة `VITE_SITE_URL` في إعدادات Vercel لتفعيل الروابط المطلقة تلقائيًا في `JSON-LD`، وحدّث `og:image` و`twitter:image` في `index.html`.
-
-## ملخص التحسينات المطبّقة (المراحل 1–7)
-
-- **البيانات والأصول الحرجة (`P0`):**
-  - إخفاء منتج الكرياتين (`creatine-ocn-120`) مؤقتًا دون حذف بياناته من `src/data/storeData.ts` بسبب تعارض الصورة (`NET WT. 300g`) مع البيانات (`120g`)، وإخفاء فلاتر الكرياتين/القوة تلقائيًا حتى توفير صورة `120g` مطابقة أو بيانات `300g` موثقة.
-  - توثيق جميع الصور الـ 16 بأبعادها الحقيقية وقنوات الألوان في `src/data/assetManifest.ts`.
-  - تقييد `whey-medium-biscuit-32.webp` (`290×433`) كـ `Card-only` وتقييد `shaker-ocn.webp` (`264×428`) بسقف أقل من دقتهما الطبيعية داخل `SafeImage.tsx`.
-- **الاتجاه الفني والبطاقات (`P1`):**
-  - إضافة `ProductArtDirection` متمايزة لكل فئة، إزالة الحلقات الدائرية والـ Glow المكرر، ربط الـ Stage بالمعلومات عبر جسر لوني، حذف زر «استكشف المنتج» المكرر، وتوازن الشبكة.
-- **Hero والأقسام التعليمية (`P1`):**
-  - إعادة بناء `HeroProductStage` كمشهد Product Launch صافٍ بلا طفو مستمر وبلا تكرار لرسالة التوصيل (مع إبقاء `DeliverySignalCard` في `#trust-delivery`).
-  - توحيد المعالجة اللونية والأقنعة الاتجاهية (`RTL`/`LTR`) لـ `why-protein.webp` و`why-creatine.webp` وتخصيص إيقاع هاتف قصير ومريح.
-- **الهاتف والوصول والموشن (`P0`/`P1`/`P2`):**
-  - `focus trap` كامل و`Escape` وإعادة التركيز في `ProductStageModal` و`MobileMenu`، `drag handle` و`safe-area` ومنع تداخل `sticky CTA`، ومناطق لمس `>= 44×44px`، وفتح WhatsApp مباشر دون `setTimeout`.
-  - حذف `productFloat` اللانهائي نهائيًا، توحيد هرمية ومدد `MotionPresets.ts`، حماية `prefers-reduced-motion`، وتأمين `layoutId`، مع تطبيق صقل `P2` في البطاقات والأقسام التعليمية والـ Footer.
-  - الحفاظ الكامل على شعار `CoreLogo` الرسمي و`SnapchatIcon` و`WhatsAppIcon` داخل `src/components/BrandAssets.tsx` دون تعديل.
-- **الأداء وSEO:**
-  - تفعيل `noUnusedLocals` و`noUnusedParameters` في `tsconfig.json`، إزالة `availability: InStock` الثابت والمسارات النسبية من `JSON-LD`، وأبعاد صريحة للصور.
-
-## خطوة خارج الكود مطلوبة محليًا للصور
-
-تم تنظيف حواف وعزل صور العبوات الخمس (`whey-large-76`, `whey-medium-choco-32`, `whey-medium-biscuit-32`, `shaker-ocn`, `creatine-ocn`) وإزالة الهالات والانعكاسات السفلية المدمجة وفتحة مقبض الشيكر وتوحيدها على Canvas قياسي `1200×1400 RGBA` مع رفع الحدة والوضوح دون أي إعادة رسم بالذكاء الاصطناعي؛ والنسخ الخام الأصلية محفوظة داخل `raw-assets-backup/images/` (ومستثناة من النشر عبر `.gitignore`). قبل الإطلاق النهائي:
-1. شغّل `node scripts/audit-and-backup-assets.mjs` لأخذ نسخة خام احتياطية في `raw-assets-backup/images/`.
-2. نظّف الهالات الفاتحة والانعكاس الأرضي المدمج لصور العبوات في أداة تحرير صور محافظة واختبرها فوق خلفيات `#060D1F` و`#F7F6F2` و`#FFFFFF` دون إعادة رسم أي نص أو شعار.
+1. شغّل `npm run verify` محلياً للتأكد من نجاح الفحوصات الأربعة دون أي أخطاء.
+2. ادفع التغييرات إلى مستودع GitHub عبر **GitHub Desktop**.
+3. في Vercel:
+   * **Framework Preset:** `Vite`
+   * **Build Command:** `npm run build`
+   * **Output Directory:** `dist`
+   * ترويسات الأمان والتخزين المؤقت (`Cache-Control`) مُعدّة مسبقاً في `vercel.json`.

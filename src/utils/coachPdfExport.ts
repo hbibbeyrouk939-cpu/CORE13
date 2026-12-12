@@ -6,7 +6,7 @@ export interface ExportedPdfHandle {
   blobUrl: string;
 }
 
-interface PdfPageImage {
+export interface PdfPageImage {
   jpegBytes: Uint8Array;
   widthPx: number;
   heightPx: number;
@@ -17,7 +17,11 @@ interface PdfPageImage {
  * Wraps high-DPI JPEG pages rendered via the browser's native BiDi shaping engine
  * so Arabic RTL ligatures and French Latin accents render with 100% clarity.
  */
-function buildMultiPagePdfFromJpegs(pages: PdfPageImage[]): Blob {
+export function getCoachPdfFilename(lang: Lang): string {
+  return lang === 'ar' ? 'CORE-Coach-Plan-AR.pdf' : 'CORE-Coach-Plan-FR.pdf';
+}
+
+export function buildMultiPagePdfFromJpegs(pages: PdfPageImage[]): Blob {
   const pageWidthPt = 595.28;
   const pageHeightPt = 841.89;
 
@@ -763,8 +767,7 @@ export async function exportCoachPlanPdf(
     canvasToJpegPage(p2.canvas),
   ]);
 
-  const filename =
-    lang === 'ar' ? 'CORE-Coach-Plan-AR.pdf' : 'CORE-Coach-Plan-FR.pdf';
+  const filename = getCoachPdfFilename(lang);
   const blobUrl = URL.createObjectURL(pdfBlob);
 
   try {
