@@ -1,3 +1,11 @@
+/* ===== CORE33: Unified Dark Canvas Design Tokens ===== */
+:root {
+  --core-bg-canvas: #060b16;
+  --core-bg-elevated: #0a1326;
+  --core-accent: #38bdf8;
+  --core-border-subtle: rgba(148, 197, 255, 0.14);
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Globe, Menu } from 'lucide-react';
 import {
   AVAILABLE_CATEGORIES,
   BRAND_LINKS,
@@ -11,13 +10,15 @@ import {
   isProductVisible,
 } from './data/storeData';
 import { useIsMobileViewport, useReducedMotionSafe } from './hooks/useReducedMotionSafe';
-import { CoreLogo, WhatsAppIcon } from './components/BrandAssets';
 import { HeroGateway } from './components/HeroGateway';
 import { MobileMenu, NavTarget } from './components/MobileMenu';
 import { ProductCatalog } from './components/ProductCatalog';
 import { ProductStageModal } from './components/ProductStageModal';
 import { EducationalFeatureSection } from './components/EducationalFeatureSection';
 import { TrustDeliveryView } from './components/TrustDeliveryView';
+import { SiteHeader } from './components/SiteHeader';
+import { SiteFooter } from './components/SiteFooter';
+import { CoachDiscoveryBanner } from './components/CoachDiscoveryBanner';
 import { CoachCoreView } from './components/CoachCoreView';
 
 export type ActiveView = 'hero' | 'store' | 'coach' | 'trust-delivery';
@@ -220,10 +221,40 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
-    document.title = t.metaTitle;
+
+    const viewTitles: Record<ActiveView, Record<Lang, string>> = {
+      hero: { ar: COPY.ar.metaTitle, fr: COPY.fr.metaTitle },
+      store: {
+        ar: 'المكملات الرياضية — CORE | بروتين وكرياتين في موريتانيا',
+        fr: 'Catalogue — CORE | Protéines & Créatine en Mauritanie',
+      },
+      coach: {
+        ar: 'كوتش CORE — احسب سعراتك وخطتك الغذائية والتدريبية مجاناً',
+        fr: 'Coach CORE — Votre plan nutrition & entraînement gratuit',
+      },
+      'trust-delivery': {
+        ar: 'التوصيل والثقة — CORE | توصيل مجاني في نواكشوط وموريتانيا',
+        fr: 'Livraison & Confiance — CORE | Livraison gratuite Nouakchott',
+      },
+    };
+
+    const viewDescs: Record<ActiveView, Record<Lang, string>> = {
+      hero: { ar: COPY.ar.metaDesc, fr: COPY.fr.metaDesc },
+      store: { ar: COPY.ar.metaDesc, fr: COPY.fr.metaDesc },
+      coach: {
+        ar: 'مستشار CORE المجاني لحساب السعرات والماكروز وبرنامج التمرين والوجبات مع تصدير PDF فوري.',
+        fr: 'Conseiller Coach CORE gratuit : calories, macros, repas, entraînement et export PDF immédiat.',
+      },
+      'trust-delivery': {
+        ar: 'مكملات أصلية مختارة وتوصيل مجاني في نواكشوط وإلى مختلف ولايات موريتانيا مع دعم مباشر عبر WhatsApp.',
+        fr: 'Compléments authentiques et livraison gratuite à Nouakchott et dans les régions de Mauritanie.',
+      },
+    };
+
+    document.title = viewTitles[activeView][lang];
 
     const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', t.metaDesc);
+    if (metaDesc) metaDesc.setAttribute('content', viewDescs[activeView][lang]);
 
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -280,7 +311,7 @@ export default function App() {
         },
       ],
     });
-  }, [lang, t.metaTitle, t.metaDesc]);
+  }, [lang, activeView]);
 
   const filteredProducts = useMemo(() => {
     return VISIBLE_PRODUCTS.filter((p) => category === 'all' || p.category === category);
@@ -374,7 +405,7 @@ export default function App() {
   const hasActiveOverlay = mobileMenuOpen || Boolean(selectedProduct);
 
   return (
-    <div className="min-h-screen bg-[#050D20] text-[#141413] overflow-x-clip">
+    <div className="min-h-screen bg-[#060B16] text-[#141413] overflow-x-clip">
       <div aria-hidden={hasActiveOverlay || undefined}>
         <a
           href="#main-content"
@@ -398,152 +429,21 @@ export default function App() {
           />
         )}
 
-        {/* VIEW 2: Main Storefront (Catalog -> Why Protein -> Why Creatine ONLY) */}
+        {/* VIEW 2: Main Storefront (Catalog -> Coach Discovery -> Why Protein -> Why Creatine -> Footer) */}
         {activeView === 'store' && (
           <>
-            <header
-              className={`fixed top-0 inset-x-0 z-40 border-b core-sticky-header ${
-                isLightHeader
-                  ? 'core-sticky-header--light'
-                  : scrolled
-                    ? 'bg-[#081120]/35 backdrop-blur-md border-white/[0.06] opacity-90 hover:opacity-100'
-                    : 'bg-[#081120]/45 backdrop-blur-xl border-white/10'
-              }`}
-            >
-              <div
-                className={`mx-auto max-w-6xl px-3 min-[360px]:px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 transition-all duration-300 ${
-                  scrolled ? 'h-14' : 'h-16'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={navigateToHero}
-                  aria-label={t.nav.homeLabel}
-                  className={`inline-flex items-center min-h-[44px] shrink-0 touch-manipulation rounded-lg core-logo-adaptive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
-                    isLightHeader
-                      ? 'core-logo-adaptive--dark focus-visible:ring-offset-[#F8FAFC]'
-                      : 'drop-shadow-[0_2px_8px_rgba(8,17,32,0.55)] focus-visible:ring-offset-[#081120]'
-                  }`}
-                >
-                  <CoreLogo className="h-5 min-[360px]:h-6 sm:h-7" color="white" decorative />
-                </button>
-
-                <nav
-                  aria-label={t.nav.ariaLabel}
-                  className={`hidden md:flex items-center gap-6 lg:gap-7 text-xs font-bold transition-colors duration-300 ${
-                    isLightHeader
-                      ? 'text-[#081120]/80'
-                      : 'text-white/85 drop-shadow-[0_1px_6px_rgba(8,17,32,0.6)]'
-                  }`}
-                >
-                  <a
-                    href="#catalog"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToStore('catalog');
-                    }}
-                    className={`min-h-[44px] inline-flex items-center transition-colors ${
-                      isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
-                    }`}
-                  >
-                    {t.nav.catalog}
-                  </a>
-                  <a
-                    href="#coach"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToCoach();
-                    }}
-                    className={`min-h-[44px] inline-flex items-center transition-colors ${
-                      isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
-                    }`}
-                  >
-                    {t.nav.coach}
-                  </a>
-                  <a
-                    href="#why-protein"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToStore('why-protein');
-                    }}
-                    className={`min-h-[44px] inline-flex items-center transition-colors ${
-                      isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
-                    }`}
-                  >
-                    {t.nav.whyProtein}
-                  </a>
-                  <a
-                    href="#why-creatine"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToStore('why-creatine');
-                    }}
-                    className={`min-h-[44px] inline-flex items-center transition-colors ${
-                      isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
-                    }`}
-                  >
-                    {t.nav.whyCreatine}
-                  </a>
-                  <a
-                    href="#trust-delivery"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToTrustDelivery();
-                    }}
-                    className={`min-h-[44px] inline-flex items-center transition-colors ${
-                      isLightHeader ? 'hover:text-[#081120]' : 'hover:text-white'
-                    }`}
-                  >
-                    {t.nav.delivery}
-                  </a>
-                </nav>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={toggleLang}
-                    aria-label={t.nav.switchLang}
-                    className={`min-h-[40px] min-w-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 min-[360px]:px-3.5 text-xs font-bold transition-colors duration-300 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
-                      isLightHeader
-                        ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120] hover:text-white focus-visible:ring-offset-[#F8FAFC]'
-                        : 'border-white/25 bg-[#081120]/35 backdrop-blur-md text-white hover:bg-white hover:text-[#081120] focus-visible:ring-offset-[#081120]'
-                    }`}
-                  >
-                    <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{lang === 'ar' ? 'FR' : 'عربي'}</span>
-                  </button>
-
-                  <a
-                    href={BRAND_LINKS.whatsappBase}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`hidden sm:inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-4 text-xs font-bold text-[#081120] hover:bg-emerald-400 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
-                      isLightHeader
-                        ? 'focus-visible:ring-offset-[#F8FAFC]'
-                        : 'focus-visible:ring-offset-[#081120]'
-                    }`}
-                  >
-                    <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                    <span>{t.nav.whatsapp}</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => setMobileMenuOpen(true)}
-                    aria-label={t.nav.openMenu}
-                    aria-expanded={mobileMenuOpen}
-                    aria-controls="mobile-navigation-drawer"
-                    className={`md:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${
-                      isLightHeader
-                        ? 'border-[#081120]/20 bg-[#081120]/[0.05] text-[#081120] hover:bg-[#081120]/10 focus-visible:ring-offset-[#F8FAFC]'
-                        : 'border-white/25 bg-[#081120]/35 backdrop-blur-md text-white hover:bg-white/15 focus-visible:ring-offset-[#081120]'
-                    }`}
-                  >
-                    <Menu className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </header>
+            <SiteHeader
+              lang={lang}
+              activeTarget="catalog"
+              position="fixed"
+              scrolled={scrolled}
+              isLight={isLightHeader}
+              menuOpen={mobileMenuOpen}
+              onNavigateHero={navigateToHero}
+              onNavigateTarget={handleNavigateTarget}
+              onToggleLang={toggleLang}
+              onOpenMenu={() => setMobileMenuOpen(true)}
+            />
 
             <main id="main-content" tabIndex={-1} className="core-desktop-view-enter focus:outline-none">
               <ProductCatalog
@@ -557,6 +457,8 @@ export default function App() {
                 onResetFilters={() => setCategory('all')}
                 onInspect={handleInspectProduct}
               />
+
+              <CoachDiscoveryBanner lang={lang} onOpenCoach={navigateToCoach} />
 
               <EducationalFeatureSection
                 id="why-protein"
@@ -586,6 +488,12 @@ export default function App() {
                 isMobile={isMobile}
               />
             </main>
+
+            <SiteFooter
+              lang={lang}
+              onNavigateTarget={handleNavigateTarget}
+              onToggleLang={toggleLang}
+            />
           </>
         )}
 
@@ -594,12 +502,12 @@ export default function App() {
           <CoachCoreView
             lang={lang}
             disableEscape={hasActiveOverlay}
+            menuOpen={mobileMenuOpen}
             onToggleLang={toggleLang}
             onBackToStore={() => navigateToStore('catalog')}
             onNavigateHero={navigateToHero}
+            onNavigateTarget={handleNavigateTarget}
             onOpenMenu={() => setMobileMenuOpen(true)}
-            onNavigateSection={(sec) => navigateToStore(sec)}
-            onNavigateTrust={navigateToTrustDelivery}
           />
         )}
 
@@ -608,9 +516,12 @@ export default function App() {
           <TrustDeliveryView
             lang={lang}
             disableEscape={hasActiveOverlay}
+            menuOpen={mobileMenuOpen}
             onBackToStore={() => navigateToStore('catalog')}
             onNavigateHero={navigateToHero}
+            onNavigateTarget={handleNavigateTarget}
             onToggleLang={toggleLang}
+            onOpenMenu={() => setMobileMenuOpen(true)}
           />
         )}
       </div>

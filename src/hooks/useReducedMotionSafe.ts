@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
 
 export function useReducedMotionSafe(): boolean {
-  const fmReduced = useReducedMotion();
   const [mqReduced, setMqReduced] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,7 +20,7 @@ export function useReducedMotionSafe(): boolean {
     return () => mediaQuery.removeListener(onChange);
   }, []);
 
-  return Boolean(fmReduced || mqReduced);
+  return mqReduced;
 }
 
 export function useIsMobileViewport(breakpoint = 768): boolean {

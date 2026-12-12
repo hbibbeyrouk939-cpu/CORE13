@@ -189,7 +189,7 @@ export const HeroGateway: React.FC<HeroGatewayProps> = ({
       id="main-content"
       tabIndex={-1}
       aria-label={g.ariaLabel}
-      className={`hero-gw-root core-desktop-view-enter relative h-[100dvh] w-full overflow-hidden bg-[#020713] text-white focus:outline-none ${
+      className={`hero-gw-root core-desktop-view-enter relative h-[100dvh] w-full overflow-hidden bg-[#060B16] text-white focus:outline-none ${
         reducedMotion ? 'hero-gw-root--reduced' : ''
       } ${isExiting ? 'hero-gw-root--exiting' : ''}`}
     >

@@ -5,9 +5,7 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
-  Globe,
   Loader2,
-  Menu,
   SlidersHorizontal,
   Sparkles,
   User,
@@ -21,21 +19,22 @@ import {
 } from '../data/coachEngine';
 import { useReducedMotionSafe } from '../hooks/useReducedMotionSafe';
 import { exportCoachPlanPdf } from '../utils/coachPdfExport';
-import { CoreLogo } from './BrandAssets';
 import { CoachInputForm } from './CoachInputForm';
 import { CoachMacroStage } from './CoachMacroStage';
 import { CoachResultCards } from './CoachResultCards';
 import { BidiNum } from './BidiText';
+import { SiteHeader } from './SiteHeader';
+import { NavTarget } from './MobileMenu';
 
 interface CoachCoreViewProps {
   lang: Lang;
   disableEscape?: boolean;
+  menuOpen?: boolean;
   onToggleLang: () => void;
   onBackToStore: () => void;
   onNavigateHero: () => void;
+  onNavigateTarget: (target: NavTarget) => void;
   onOpenMenu: () => void;
-  onNavigateSection?: (section: 'catalog' | 'why-protein' | 'why-creatine') => void;
-  onNavigateTrust?: () => void;
 }
 
 const STORAGE_KEY = 'core_coach_state_v3';
@@ -63,12 +62,12 @@ function loadSavedCoachState(): SavedCoachState | null {
 export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
   lang,
   disableEscape = false,
+  menuOpen = false,
   onToggleLang,
   onBackToStore,
   onNavigateHero,
+  onNavigateTarget,
   onOpenMenu,
-  onNavigateSection,
-  onNavigateTrust,
 }) => {
   const t = COPY[lang];
   const isAr = lang === 'ar';
@@ -128,7 +127,7 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
 
   const goToInputStep = useCallback(() => {
     if (window.location.hash !== '#coach') {
-      window.history.replaceState({ view: 'coach', step: 'input' }, '', '#coach');
+      window.history.pushState({ view: 'coach', step: 'input' }, '', '#coach');
     }
     snapScrollToTop();
     setStep('input');
@@ -264,86 +263,16 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
         />
       </div>
 
-      {/* Single Sticky Top Header — Mobile Menu on < md, Full Flagship Navbar on md+ */}
-      <header className="sticky top-0 z-40 h-16 border-b border-white/15 bg-[#060E1F]/80 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-3 min-[360px]:px-4 sm:px-6 lg:px-8">
-          {/* Mobile Menu Button (< md only) */}
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            aria-label={t.nav.openMenu}
-            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
-
-          {/* Brand Logo */}
-          <button
-            type="button"
-            onClick={onNavigateHero}
-            aria-label={t.nav.homeLabel}
-            className="inline-flex items-center min-h-[44px] shrink-0 rounded-lg px-2 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <CoreLogo className="h-5 min-[360px]:h-6 sm:h-7" color="white" decorative />
-          </button>
-
-          {/* Desktop Flagship Navigation Bar (md+) */}
-          <nav
-            aria-label={t.nav.ariaLabel}
-            className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-bold text-white/80"
-          >
-            <button
-              type="button"
-              onClick={onBackToStore}
-              className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
-            >
-              {t.nav.catalog}
-            </button>
-            <span className="min-h-[36px] inline-flex items-center gap-1.5 rounded-full bg-sky-400/15 border border-sky-300/35 px-3.5 text-sky-200">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t.nav.coach}</span>
-            </span>
-            {onNavigateSection ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onNavigateSection('why-protein')}
-                  className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
-                >
-                  {t.nav.whyProtein}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigateSection('why-creatine')}
-                  className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
-                >
-                  {t.nav.whyCreatine}
-                </button>
-              </>
-            ) : null}
-            {onNavigateTrust ? (
-              <button
-                type="button"
-                onClick={onNavigateTrust}
-                className="min-h-[44px] inline-flex items-center hover:text-white transition-colors"
-              >
-                {t.nav.delivery}
-              </button>
-            ) : null}
-          </nav>
-
-          {/* Right Controls: Language Toggle */}
-          <button
-            type="button"
-            onClick={onToggleLang}
-            aria-label={t.nav.switchLang}
-            className="min-h-[40px] min-w-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-[#07142C]/50 px-3 text-xs font-bold text-white hover:bg-white hover:text-[#07142C] transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{isAr ? 'FR' : 'عربي'}</span>
-          </button>
-        </div>
-      </header>
+      <SiteHeader
+        lang={lang}
+        activeTarget="coach"
+        position="sticky"
+        menuOpen={menuOpen}
+        onNavigateHero={onNavigateHero}
+        onNavigateTarget={onNavigateTarget}
+        onToggleLang={onToggleLang}
+        onOpenMenu={onOpenMenu}
+      />
 
       {/* Main Content — Compact Mobile Column, Wide Flagship Stage on Desktop (lg:max-w-6xl) */}
       <main
@@ -356,7 +285,9 @@ export const CoachCoreView: React.FC<CoachCoreViewProps> = ({
           <button
             type="button"
             onClick={step === 'result' ? goToInputStep : onBackToStore}
-            className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#07142C]/55 backdrop-blur-md px-3.5 text-xs font-bold text-white hover:bg-[#07142C]/80 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            className={`${
+              step === 'input' ? 'md:invisible md:pointer-events-none ' : ''
+            }min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#07142C]/55 backdrop-blur-md px-3.5 text-xs font-bold text-white hover:bg-[#07142C]/80 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]`}
           >
             <BackArrow className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" aria-hidden="true" />
             <span>

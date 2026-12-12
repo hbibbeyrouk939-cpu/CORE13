@@ -49,14 +49,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       id="catalog"
       className="scroll-mt-20 flow-root relative lg:z-10 pt-20 sm:pt-24 pb-14 sm:pb-20 bg-[#F8FAFC] text-[#0B132B]"
     >
-      {/* Full-Quality Original Gym Backdrop (100% lossless PNG, softly veiled behind header, filters & card gaps) */}
+      {/* Full-Quality Original Gym Backdrop (Optimized WebP, softly veiled behind header, filters & card gaps) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-clip select-none"
       >
         <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
           <img
-            src="/images/catalog-gym-bg.png"
+            src="/images/catalog-gym-bg.webp"
             alt=""
             width={941}
             height={1672}
